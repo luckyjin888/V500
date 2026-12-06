@@ -67,7 +67,7 @@ jobs:
       - name: Upload installable ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: cross-platform-manager-0.1.0-${{ matrix.os }}
-          path: mobile-plugin/dist/cross-platform-manager-0.1.0.zip
+          name: cross-platform-manager-${{ matrix.os }}
+          path: mobile-plugin/dist/cross-platform-manager-*.zip
           if-no-files-found: error
           retention-days: 14
