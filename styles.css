@@ -20,3 +20,9 @@
 .plugin-catalog-release {
   margin-top: 0.5rem;
 }
+
+.v500-shared-policy-editor,
+.v500-shared-policy-preview,
+.v500-shared-policy-select {
+  width: 100%;
+}

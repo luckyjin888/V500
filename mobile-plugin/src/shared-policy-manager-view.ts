@@ -42,7 +42,7 @@ export class SharedPolicyManagerModal extends Modal {
 
     const editor = contentEl.createEl("textarea");
     editor.rows = 16;
-    editor.style.width = "100%";
+    editor.addClass("v500-shared-policy-editor");
     editor.setAttribute("aria-label", "Shared plugin policy JSON");
     editor.value = JSON.stringify({
       schema_version: 1,
@@ -154,7 +154,7 @@ export class SharedPolicyManagerModal extends Modal {
     contentEl.createEl("hr");
     contentEl.createEl("h3", { text: "Restore from a verified backup" });
     const backupSelect = contentEl.createEl("select");
-    backupSelect.style.width = "100%";
+    backupSelect.addClass("v500-shared-policy-select");
     backupSelect.createEl("option", { text: "Choose a valid backup…", attr: { value: "" } });
     const restoreDetails = contentEl.createEl("p", { cls: "setting-item-description" });
     const restoreButton = contentEl.createEl("button", { text: "Preview and restore selected backup" });
