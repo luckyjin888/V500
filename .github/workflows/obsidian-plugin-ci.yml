@@ -69,6 +69,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: v500-${{ matrix.os }}
-          path: mobile-plugin/dist/cross-platform-manager-0.1.0.zip
+          path: mobile-plugin/dist/cross-platform-manager-*.zip
           if-no-files-found: error
           retention-days: 14
