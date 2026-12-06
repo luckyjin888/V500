@@ -211,7 +211,7 @@ export class SharedPolicyPreviewModal extends Modal {
             output.setAttribute("readonly", "readonly");
             output.setAttribute("aria-label", "Proposed shared policy JSON preview");
             output.rows = 12;
-            output.style.width = "100%";
+            output.addClass("v500-shared-policy-preview");
             previewButton.addEventListener("click", () => {
               const choices: Record<string, "current" | "candidate" | "remove"> = {};
               for (const [id, select] of selectors) {
