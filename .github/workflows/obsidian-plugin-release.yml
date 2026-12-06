@@ -19,10 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Read release version
         id: version
         run: |
-          VERSION="$(python -c 'import json; print(json.load(open("manifest.json", encoding="utf-8"))["version"])')"
+          VERSION="$(jq -r .version manifest.json)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Validate release metadata
         run: python tools/validate_obsidian_release.py --check-tag "${{ steps.version.outputs.version }}"
@@ -45,10 +48,6 @@ jobs:
         if: steps.release.outputs.skip != 'true'
         with:
           node-version: "20"
-      - uses: actions/setup-python@v5
-        if: steps.release.outputs.skip != 'true'
-        with:
-          python-version: "3.12"
       - name: Install plugin build dependencies
         if: steps.release.outputs.skip != 'true'
         working-directory: mobile-plugin
