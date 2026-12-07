@@ -44,6 +44,9 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /不会上传或计入公共排行榜/);
   assert.match(hub, /仅本地保存/);
   assert.match(hub, /safeHttpsUrl/);
+  assert.match(hub, /行业排行榜/);
+  assert.match(hub, /selectedIndustry/);
+  assert.match(hub, /item\.industries\.includes/);
 });
 
 test("resource hub is the primary ribbon and settings entry while plugin catalogue remains available", () => {
