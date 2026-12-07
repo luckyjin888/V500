@@ -88,23 +88,30 @@ def validate(data: object) -> list[str]:
                 errors.append(f"{prefix}.github_snapshot fields do not match the snapshot schema")
             else:
                 for metric in ("stars", "forks", "open_issues", "watchers", "release_downloads", "release_count_scanned"):
+                    if metric == "watchers" and snapshot[metric] is None:
+                        continue
                     if not isinstance(snapshot[metric], int) or isinstance(snapshot[metric], bool) or snapshot[metric] < 0:
-                        errors.append(f"{prefix}.github_snapshot.{metric} must be a non-negative integer")
+                        errors.append(f"{prefix}.github_snapshot.{metric} must be a non-negative integer or null for unverified historical data")
                 if not isinstance(snapshot["repository"], str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", snapshot["repository"]):
                     errors.append(f"{prefix}.github_snapshot.repository is invalid")
                 if not isinstance(snapshot["archived"], bool):
                     errors.append(f"{prefix}.github_snapshot.archived must be boolean")
                 if not isinstance(snapshot["license"], str) or not snapshot["license"].strip():
                     errors.append(f"{prefix}.github_snapshot.license must be non-empty")
-                if snapshot["pushed_at"] is not None and not isinstance(snapshot["pushed_at"], str):
-                    errors.append(f"{prefix}.github_snapshot.pushed_at must be a string or null")
+                if snapshot["pushed_at"] is not None and (not isinstance(snapshot["pushed_at"], str) or "T" not in snapshot["pushed_at"]):
+                    errors.append(f"{prefix}.github_snapshot.pushed_at must be an ISO date-time or null")
                 if snapshot["latest_release"] is not None and not isinstance(snapshot["latest_release"], str):
                     errors.append(f"{prefix}.github_snapshot.latest_release must be a string or null")
-                for date_field in ("created_at", "updated_at"):
+                for date_field in ("created_at", "updated_at", "pushed_at"):
+                    if snapshot[date_field] is None and date_field == "pushed_at":
+                        continue
                     try:
                         from datetime import datetime
-                        datetime.fromisoformat(snapshot[date_field].replace("Z", "+00:00"))
-                    except (ValueError, AttributeError):
+                        value = snapshot[date_field]
+                        if not isinstance(value, str) or "T" not in value:
+                            raise ValueError
+                        datetime.fromisoformat(value.replace("Z", "+00:00"))
+                    except (ValueError, AttributeError, TypeError):
                         errors.append(f"{prefix}.github_snapshot.{date_field} must be an ISO timestamp")
                 try:
                     if date.fromisoformat(snapshot["collected_at"]).isoformat() != snapshot["collected_at"]:
