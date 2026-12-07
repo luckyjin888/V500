@@ -439,6 +439,132 @@
       "evidence_status": "official license source linked; commercial restrictions apply; use-case review required",
       "catalogued_at": "2026-12-07",
       "license_url": "https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md"
+    },
+    {
+      "id": "quant-backtesting-py",
+      "name": "backtesting.py",
+      "type": "open-source-project",
+      "summary": "Python 策略回测框架，适合快速研究和验证基于历史价格数据的交易策略。",
+      "official_url": "https://github.com/kernc/backtesting.py",
+      "source_url": "https://github.com/kernc/backtesting.py",
+      "industries": [
+        "金融量化",
+        "编程与开发"
+      ],
+      "tasks": [
+        "策略回测",
+        "交易研究",
+        "Python 量化"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "Python 回测工具代表性入口；序位仅用于目录导航，不代表收益能力或投资表现。",
+      "license": "AGPL-3.0",
+      "pricing": "free; license obligations apply",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; strategy correctness and security not independently audited."
+    },
+    {
+      "id": "quant-vectorbt",
+      "name": "vectorbt",
+      "type": "open-source-project",
+      "summary": "面向量化研究的向量化回测与分析工具，适合批量策略探索。",
+      "official_url": "https://github.com/polakowo/vectorbt",
+      "source_url": "https://github.com/polakowo/vectorbt",
+      "industries": [
+        "金融量化",
+        "数据分析"
+      ],
+      "tasks": [
+        "向量化回测",
+        "策略研究",
+        "参数探索"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "向量化量化研究工具代表；需先核实所选版本的许可证和功能边界。",
+      "license": "unknown; GitHub API returned NOASSERTION",
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; license not asserted by repository metadata."
+    },
+    {
+      "id": "quant-quantlib",
+      "name": "QuantLib",
+      "type": "open-source-project",
+      "summary": "用于量化金融定价、模型和风险分析的 C++ 库，并提供多语言接口生态。",
+      "official_url": "https://github.com/lballabio/QuantLib",
+      "source_url": "https://github.com/lballabio/QuantLib",
+      "industries": [
+        "金融量化",
+        "科研教育"
+      ],
+      "tasks": [
+        "衍生品定价",
+        "固定收益建模",
+        "风险分析"
+      ],
+      "editorial_rank": 3,
+      "rank_reason": "量化金融基础库代表；具体组件、绑定和使用场景需独立核验。",
+      "license": "unknown; GitHub API returned NOASSERTION",
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; license not asserted by repository metadata."
+    },
+    {
+      "id": "quant-freqtrade",
+      "name": "Freqtrade",
+      "type": "open-source-project",
+      "summary": "可自托管的加密资产交易机器人，包含策略开发、回测和模拟交易功能。",
+      "official_url": "https://github.com/freqtrade/freqtrade",
+      "source_url": "https://github.com/freqtrade/freqtrade",
+      "industries": [
+        "金融量化",
+        "加密资产"
+      ],
+      "tasks": [
+        "交易自动化",
+        "策略回测",
+        "模拟交易"
+      ],
+      "editorial_rank": 4,
+      "rank_reason": "加密资产自动化交易项目代表；交易风险、交易所规则和部署安全需单独评估。",
+      "license": "GPL-3.0",
+      "pricing": "free; license obligations apply",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; no trading-performance or security endorsement."
+    },
+    {
+      "id": "quant-ccxt",
+      "name": "CCXT",
+      "type": "open-source-project",
+      "summary": "统一多家交易所 API 的开发库，支持多语言，适用于行情与交易系统集成。",
+      "official_url": "https://github.com/ccxt/ccxt",
+      "source_url": "https://github.com/ccxt/ccxt",
+      "industries": [
+        "金融量化",
+        "加密资产",
+        "编程与开发"
+      ],
+      "tasks": [
+        "交易所 API 集成",
+        "行情数据",
+        "交易执行接口"
+      ],
+      "editorial_rank": 5,
+      "rank_reason": "多交易所 API 集成库代表；交易权限、API 密钥和订单风险必须由使用者自行管理。",
+      "license": "MIT",
+      "pricing": "free; commercial support may vary",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; exchange behavior and operational safety not independently audited."
     }
   ]
 }
