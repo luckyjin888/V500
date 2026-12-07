@@ -25,6 +25,7 @@ interface ResourceRecord {
   editorial_rank?: number;
   rank_reason: string;
   license: string;
+  license_url: string | null;
   pricing: string;
   maintenance_status: string;
   catalogued_at: string;
@@ -89,6 +90,7 @@ const resourceRecords: ResourceRecord[] = [
     tasks: plugin.capabilities || [],
     rank_reason: "来自 V500 现有插件目录；不是用户评分或跨类型排名。",
     license: "unknown",
+    license_url: null,
     pricing: "unknown",
     maintenance_status: "unknown",
     catalogued_at: "2026-12-07",
@@ -359,6 +361,15 @@ export class ResourceHubModal extends Modal {
         source.addEventListener("click", () => {
           const win = this.containerEl.ownerDocument.defaultView;
           win?.open(sourceUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      const licenseUrl = safeHttpsUrl(item.license_url || "");
+      if (licenseUrl) {
+        const license = actions.createEl("button", { text: "许可证来源" });
+        license.addEventListener("click", () => {
+          const win = this.containerEl.ownerDocument.defaultView;
+          win?.open(licenseUrl, "_blank", "noopener,noreferrer");
         });
       }
 
