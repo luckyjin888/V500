@@ -43,7 +43,7 @@ function safeHttpsUrl(value: string | null | undefined): string | null {
   }
 }
 
-function menuButtonHasItems(upstreamUrl: string | null, links: Array<{ url: string | null }>): boolean {
+function menuButtonHasItems(upstreamUrl: string | null, links: ReadonlyArray<{ url: string | null }>): boolean {
   return Boolean(upstreamUrl || links.some((entry) => entry.url));
 }
 
