@@ -5,6 +5,100 @@
   "disclaimer": "首期资源样例目录。序位仅用于展示 V500 编辑精选入口，不代表已完成独立评测、用户投票或实时排行榜。许可证、价格、维护状态和兼容性未核验时均标记为未知。",
   "resources": [
     {
+      "id": "model-qwen",
+      "name": "Qwen",
+      "type": "ai-model-service",
+      "summary": "通义千问模型系列入口；具体模型能力、许可、价格和部署方式需按版本核验。",
+      "official_url": "https://qwen.ai/",
+      "source_url": "https://github.com/QwenLM",
+      "industries": [
+        "AI 与大模型",
+        "编程与开发"
+      ],
+      "tasks": [
+        "文本生成",
+        "代码辅助",
+        "多模态任务"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "主流模型系列的候选目录入口；不是当前模型能力排名。",
+      "license": "varies-by-model",
+      "pricing": "varies-by-service-and-model",
+      "maintenance_status": "unknown",
+      "last_verified": "2026-12-08",
+      "evidence_status": "official-source-linked; version-specific review pending"
+    },
+    {
+      "id": "model-ollama",
+      "name": "Ollama",
+      "type": "ai-model-service",
+      "summary": "本地运行和管理多种开源模型的工具；它本身不是单一 AI 模型。",
+      "official_url": "https://ollama.com/",
+      "source_url": "https://github.com/ollama/ollama",
+      "industries": [
+        "AI 与大模型",
+        "编程与开发"
+      ],
+      "tasks": [
+        "本地模型运行",
+        "模型管理"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "本地模型运行工具代表；具体模型许可需分别核验。",
+      "license": "project-and-model-licenses-vary",
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "last_verified": "2026-12-08",
+      "evidence_status": "official-source-linked; detailed review pending"
+    },
+    {
+      "id": "dataset-hf",
+      "name": "Hugging Face Datasets",
+      "type": "dataset",
+      "summary": "机器学习数据集的发现、加载和共享平台；数据集许可各不相同。",
+      "official_url": "https://huggingface.co/datasets",
+      "source_url": "https://huggingface.co/docs/datasets/index",
+      "industries": [
+        "AI 与大模型",
+        "数据分析",
+        "科研教育"
+      ],
+      "tasks": [
+        "数据集发现",
+        "模型训练与评测"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "机器学习数据集发现入口；每个数据集必须单独审查来源和许可。",
+      "license": "varies-by-dataset",
+      "pricing": "free-and-paid-options-may-vary",
+      "maintenance_status": "unknown",
+      "last_verified": "2026-12-08",
+      "evidence_status": "official-source-linked; dataset-level review pending"
+    },
+    {
+      "id": "dataset-uci",
+      "name": "UCI Machine Learning Repository",
+      "type": "dataset",
+      "summary": "机器学习研究常用数据集仓库，提供数据集说明和引用信息。",
+      "official_url": "https://archive.ics.uci.edu/",
+      "source_url": "https://archive.ics.uci.edu/about",
+      "industries": [
+        "数据分析",
+        "科研教育"
+      ],
+      "tasks": [
+        "机器学习实验",
+        "基准测试"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "经典研究数据集目录入口；数据集许可和更新时间需逐项核验。",
+      "license": "varies-by-dataset",
+      "pricing": "free-access",
+      "maintenance_status": "unknown",
+      "last_verified": "2026-12-08",
+      "evidence_status": "official-source-linked; dataset-level review pending"
+    },
+    {
       "id": "kb-wikidata",
       "name": "Wikidata",
       "type": "knowledge-base",
@@ -45,6 +139,30 @@
       "editorial_rank": 2,
       "rank_reason": "开放教材资源代表；具体教材许可需逐项查看。",
       "license": "varies-by-title",
+      "pricing": "free-access",
+      "maintenance_status": "unknown",
+      "last_verified": "2026-12-08",
+      "evidence_status": "official-source-linked; detailed review pending"
+    },
+    {
+      "id": "kb-freecad-docs",
+      "name": "FreeCAD Documentation",
+      "type": "knowledge-base",
+      "summary": "FreeCAD 官方文档与用户手册入口，适合 CAD 建模、工作台和参数化设计学习。",
+      "official_url": "https://www.freecad.org/",
+      "source_url": "https://wiki.freecad.org/",
+      "industries": [
+        "工程设计与 CAD",
+        "科研教育"
+      ],
+      "tasks": [
+        "CAD 建模学习",
+        "参数化设计",
+        "工作台文档查询"
+      ],
+      "editorial_rank": 3,
+      "rank_reason": "面向 CAD 学习与使用的官方文档入口；内容深度和版本覆盖仍需专项评测。",
+      "license": "documentation-license-review-required",
       "pricing": "free-access",
       "maintenance_status": "unknown",
       "last_verified": "2026-12-08",
@@ -100,53 +218,6 @@
       "evidence_status": "official-project-links; detailed review pending"
     },
     {
-      "id": "model-qwen",
-      "name": "Qwen",
-      "type": "ai-model-service",
-      "summary": "通义千问模型系列入口；具体模型能力、许可、价格和部署方式需按版本核验。",
-      "official_url": "https://qwen.ai/",
-      "source_url": "https://github.com/QwenLM",
-      "industries": [
-        "AI 与大模型",
-        "编程与开发"
-      ],
-      "tasks": [
-        "文本生成",
-        "代码辅助",
-        "多模态任务"
-      ],
-      "editorial_rank": 1,
-      "rank_reason": "主流模型系列的候选目录入口；不是当前模型能力排名。",
-      "license": "varies-by-model",
-      "pricing": "varies-by-service-and-model",
-      "maintenance_status": "unknown",
-      "last_verified": "2026-12-08",
-      "evidence_status": "official-source-linked; version-specific review pending"
-    },
-    {
-      "id": "model-ollama",
-      "name": "Ollama",
-      "type": "ai-model-service",
-      "summary": "本地运行和管理多种开源模型的工具；它本身不是单一 AI 模型。",
-      "official_url": "https://ollama.com/",
-      "source_url": "https://github.com/ollama/ollama",
-      "industries": [
-        "AI 与大模型",
-        "编程与开发"
-      ],
-      "tasks": [
-        "本地模型运行",
-        "模型管理"
-      ],
-      "editorial_rank": 2,
-      "rank_reason": "本地模型运行工具代表；具体模型许可需分别核验。",
-      "license": "project-and-model-licenses-vary",
-      "pricing": "unknown",
-      "maintenance_status": "unknown",
-      "last_verified": "2026-12-08",
-      "evidence_status": "official-source-linked; detailed review pending"
-    },
-    {
       "id": "tool-blender",
       "name": "Blender",
       "type": "software-tool",
@@ -194,6 +265,52 @@
       "evidence_status": "official-source-linked; detailed review pending"
     },
     {
+      "id": "template-obsidian",
+      "name": "Obsidian Help & Community Resources",
+      "type": "template-resource",
+      "summary": "Obsidian 官方帮助与社区资源入口，可作为模板和知识管理方案的发现起点。",
+      "official_url": "https://obsidian.md/",
+      "source_url": "https://help.obsidian.md/",
+      "industries": [
+        "知识管理",
+        "办公与自动化"
+      ],
+      "tasks": [
+        "知识库搭建",
+        "笔记模板设计"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "与 V500 当前 Obsidian 场景直接相关的官方资源入口；不是单一模板包。",
+      "license": "varies-by-resource",
+      "pricing": "free-and-commercial-resources-may-vary",
+      "maintenance_status": "unknown",
+      "last_verified": "2026-12-08",
+      "evidence_status": "official-source-linked; individual-resource review pending"
+    },
+    {
+      "id": "template-github",
+      "name": "GitHub Template Repositories",
+      "type": "template-resource",
+      "summary": "GitHub 模板仓库发现方式，可用于项目脚手架和可复用代码模板。",
+      "official_url": "https://github.com/",
+      "source_url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository",
+      "industries": [
+        "编程与开发",
+        "商业与创业"
+      ],
+      "tasks": [
+        "项目脚手架",
+        "代码模板复用"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "模板仓库机制入口；具体模板的质量和许可证必须逐个审查。",
+      "license": "varies-by-repository",
+      "pricing": "free-and-commercial-resources-may-vary",
+      "maintenance_status": "unknown",
+      "last_verified": "2026-12-08",
+      "evidence_status": "official-documentation-linked; individual-template-review-pending"
+    },
+    {
       "id": "agent-dify",
       "name": "Dify",
       "type": "workflow-agent",
@@ -239,99 +356,6 @@
       "maintenance_status": "unknown",
       "last_verified": "2026-12-08",
       "evidence_status": "official-project-links; detailed review pending"
-    },
-    {
-      "id": "dataset-hf",
-      "name": "Hugging Face Datasets",
-      "type": "dataset",
-      "summary": "机器学习数据集的发现、加载和共享平台；数据集许可各不相同。",
-      "official_url": "https://huggingface.co/datasets",
-      "source_url": "https://huggingface.co/docs/datasets/index",
-      "industries": [
-        "AI 与大模型",
-        "数据分析",
-        "科研教育"
-      ],
-      "tasks": [
-        "数据集发现",
-        "模型训练与评测"
-      ],
-      "editorial_rank": 1,
-      "rank_reason": "机器学习数据集发现入口；每个数据集必须单独审查来源和许可。",
-      "license": "varies-by-dataset",
-      "pricing": "free-and-paid-options-may-vary",
-      "maintenance_status": "unknown",
-      "last_verified": "2026-12-08",
-      "evidence_status": "official-source-linked; dataset-level review pending"
-    },
-    {
-      "id": "dataset-uci",
-      "name": "UCI Machine Learning Repository",
-      "type": "dataset",
-      "summary": "机器学习研究常用数据集仓库，提供数据集说明和引用信息。",
-      "official_url": "https://archive.ics.uci.edu/",
-      "source_url": "https://archive.ics.uci.edu/about",
-      "industries": [
-        "数据分析",
-        "科研教育"
-      ],
-      "tasks": [
-        "机器学习实验",
-        "基准测试"
-      ],
-      "editorial_rank": 2,
-      "rank_reason": "经典研究数据集目录入口；数据集许可和更新时间需逐项核验。",
-      "license": "varies-by-dataset",
-      "pricing": "free-access",
-      "maintenance_status": "unknown",
-      "last_verified": "2026-12-08",
-      "evidence_status": "official-source-linked; dataset-level review pending"
-    },
-    {
-      "id": "template-obsidian",
-      "name": "Obsidian Help & Community Resources",
-      "type": "template-resource",
-      "summary": "Obsidian 官方帮助与社区资源入口，可作为模板和知识管理方案的发现起点。",
-      "official_url": "https://obsidian.md/",
-      "source_url": "https://help.obsidian.md/",
-      "industries": [
-        "知识管理",
-        "办公与自动化"
-      ],
-      "tasks": [
-        "知识库搭建",
-        "笔记模板设计"
-      ],
-      "editorial_rank": 1,
-      "rank_reason": "与 V500 当前 Obsidian 场景直接相关的官方资源入口；不是单一模板包。",
-      "license": "varies-by-resource",
-      "pricing": "free-and-commercial-resources-may-vary",
-      "maintenance_status": "unknown",
-      "last_verified": "2026-12-08",
-      "evidence_status": "official-source-linked; individual-resource review pending"
-    },
-    {
-      "id": "template-github",
-      "name": "GitHub Template Repositories",
-      "type": "template-resource",
-      "summary": "GitHub 模板仓库发现方式，可用于项目脚手架和可复用代码模板。",
-      "official_url": "https://github.com/",
-      "source_url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository",
-      "industries": [
-        "编程与开发",
-        "商业与创业"
-      ],
-      "tasks": [
-        "项目脚手架",
-        "代码模板复用"
-      ],
-      "editorial_rank": 2,
-      "rank_reason": "模板仓库机制入口；具体模板的质量和许可证必须逐个审查。",
-      "license": "varies-by-repository",
-      "pricing": "free-and-commercial-resources-may-vary",
-      "maintenance_status": "unknown",
-      "last_verified": "2026-12-08",
-      "evidence_status": "official-documentation-linked; individual-template-review-pending"
     }
   ]
 }
