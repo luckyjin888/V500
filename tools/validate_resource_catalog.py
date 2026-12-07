@@ -24,7 +24,7 @@ RESOURCE_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 EXPECTED_FIELDS = {
     "id", "name", "type", "summary", "official_url", "source_url",
     "industries", "tasks", "editorial_rank", "rank_reason", "license",
-    "pricing", "maintenance_status", "catalogued_at", "last_verified", "evidence_status",
+    "pricing", "maintenance_status", "catalogued_at", "last_verified", "license_url", "evidence_status",
 }
 
 
@@ -91,6 +91,8 @@ def validate(data: object) -> list[str]:
         for field in ("official_url", "source_url"):
             if not is_https(item.get(field)):
                 errors.append(f"{prefix}.{field} must be an absolute HTTPS URL")
+        if item.get("license_url") is not None and not is_https(item.get("license_url")):
+            errors.append(f"{prefix}.license_url must be an absolute HTTPS URL or null")
         for field in ("industries", "tasks"):
             values = item.get(field)
             if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v.strip() for v in values):
