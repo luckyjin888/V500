@@ -1,9 +1,9 @@
 {
   "id": "cross-platform-manager",
   "name": "V500",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "minAppVersion": "1.13.2",
-  "description": "Discover and install community plugins with platform compatibility checks and verified backups.",
+  "description": "Discover and compare digital resources with curated rankings and safe plugin installation.",
   "author": "luckyjin888",
   "isDesktopOnly": false
 }
