@@ -27,7 +27,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; version-specific review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "model-ollama",
@@ -51,7 +52,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "dataset-hf",
@@ -76,7 +78,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; dataset-level review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "dataset-uci",
@@ -100,7 +103,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; dataset-level review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "kb-wikidata",
@@ -125,7 +129,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "kb-openstax",
@@ -148,7 +153,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "kb-freecad-docs",
@@ -173,7 +179,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "oss-comfyui",
@@ -198,7 +205,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-project-links; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "oss-freecad",
@@ -224,7 +232,8 @@
       "maintenance_status": "unknown",
       "catalogued_at": "2026-12-07",
       "last_verified": null,
-      "evidence_status": "official project links; detailed technical and license review pending"
+      "evidence_status": "official project links; detailed technical and license review pending",
+      "license_url": null
     },
     {
       "id": "tool-blender",
@@ -249,7 +258,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "tool-obs",
@@ -273,7 +283,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "template-obsidian",
@@ -297,7 +308,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-source-linked; individual-resource review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "template-github",
@@ -321,7 +333,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-documentation-linked; individual-template-review-pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "workflow-n8n",
@@ -347,7 +360,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official license source linked; commercial restrictions apply; use-case review required",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": "https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md"
     },
     {
       "id": "agent-dify",
@@ -372,7 +386,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-project-links; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     },
     {
       "id": "agent-flowise",
@@ -396,7 +411,8 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-project-links; detailed review pending",
-      "catalogued_at": "2026-12-07"
+      "catalogued_at": "2026-12-07",
+      "license_url": null
     }
   ]
 }
