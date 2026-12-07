@@ -432,7 +432,7 @@ export class ResourceHubModal extends Modal {
         });
       }
       rating.createEl("span", {
-        text: "仅保存在本 Vault 的 V500 个人数据中，不会上传或计入公共排行榜。",
+        text: "由 V500 保存在当前 Vault 的插件数据中，不发送到 V500 服务器，也不会计入公共排行榜；若开启 Obsidian 设置同步，可能随 Obsidian 同步。",
         cls: "setting-item-description",
       });
 
