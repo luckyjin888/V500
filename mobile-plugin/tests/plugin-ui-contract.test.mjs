@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("V500 registers a named Obsidian settings tab alongside the ribbon entry", () => {
+  const main = read("../src/main.ts");
+  const settings = read("../src/settings-tab.ts");
+  assert.match(main, /this\.addRibbonIcon\(/);
+  assert.match(main, /this\.addSettingTab\(new V500SettingTab\(/);
+  assert.match(settings, /extends PluginSettingTab/);
+  assert.match(settings, /super\(app, plugin\)/);
+  assert.match(settings, /icon = "blocks"/);
+});
+
+test("catalogue options expose safe project and optional resource links", () => {
+  const view = read("../src/catalog-view.ts");
+  for (const label of ["项目主页", "使用文档", "问题反馈", "更新日志", "复制分享链接", "捐赠作者"]) {
+    assert.ok(view.includes(label), `missing options menu item: ${label}`);
+  }
+  assert.match(view, /parsed\.protocol === "https:"/);
+  assert.match(view, /item\.win\.navigator\.clipboard/);
+  assert.match(view, /openPluginLink\(upstreamUrl, item\.win\)/);
+});
