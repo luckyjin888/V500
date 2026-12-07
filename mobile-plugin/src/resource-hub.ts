@@ -66,7 +66,7 @@ export interface ResourceHubState {
 }
 
 interface GitHubMetrics {
-  repository: string; stars: number; forks: number; openIssues: number; watchers: number;
+  repository: string; stars: number; forks: number; openIssues: number;
   createdAt: string; updatedAt: string; pushedAt: string | null; license: string;
   archived: boolean; latestRelease: string | null; releaseDownloads: number; releasesScanned: number; checkedAt: string;
 }
@@ -315,11 +315,11 @@ export class ResourceHubModal extends Modal {
       ]);
       if (repoResponse.status < 200 || repoResponse.status >= 300) throw new Error(`GitHub API 返回 ${repoResponse.status}`);
       if (releasesResponse.status < 200 || releasesResponse.status >= 300) throw new Error(`Release API 返回 ${releasesResponse.status}`);
-      const repo = repoResponse.json as { stargazers_count:number; forks_count:number; open_issues_count:number; watchers_count:number; created_at:string; updated_at:string; pushed_at:string|null; license:{spdx_id:string|null}|null; archived:boolean };
+      const repo = repoResponse.json as { stargazers_count:number; forks_count:number; open_issues_count:number; created_at:string; updated_at:string; pushed_at:string|null; license:{spdx_id:string|null}|null; archived:boolean };
       const releases = releasesResponse.json as Array<{ tag_name:string; assets:Array<{download_count:number}> }>;
       this.state.githubMetrics[resourceId] = {
         repository, stars: repo.stargazers_count, forks: repo.forks_count,
-        openIssues: repo.open_issues_count, watchers: repo.watchers_count,
+        openIssues: repo.open_issues_count,
         createdAt: repo.created_at, updatedAt: repo.updated_at, pushedAt: repo.pushed_at,
         license: repo.license?.spdx_id || "unknown", archived: repo.archived,
         latestRelease: releases[0]?.tag_name || null,
@@ -423,7 +423,7 @@ export class ResourceHubModal extends Modal {
         const github = card.createDiv({ cls: "v500-resource-github" });
         github.createEl("strong", { text: "GitHub 社区数据" });
         if (metrics) {
-          github.createEl("p", { text: `★ Stars：${metrics.stars.toLocaleString()} · Forks：${metrics.forks.toLocaleString()} · 开放 Issues/PRs：${metrics.openIssues.toLocaleString()} · Watchers：${metrics.watchers.toLocaleString()}` });
+          github.createEl("p", { text: `★ Stars：${metrics.stars.toLocaleString()} · Forks：${metrics.forks.toLocaleString()} · 开放 Issues/PRs：${metrics.openIssues.toLocaleString()}` });
           github.createEl("p", { text: `最新 Release：${metrics.latestRelease || "无/未发布"} · Release 附件下载：${metrics.releaseDownloads.toLocaleString()}（扫描最近 ${metrics.releasesScanned} 个 Release）` });
           github.createEl("p", { text: `创建：${metrics.createdAt.slice(0,10)} · 最近更新：${metrics.updatedAt.slice(0,10)} · 最近推送：${metrics.pushedAt?.slice(0,10) || "未知"} · 许可证：${metrics.license} · 已归档：${metrics.archived ? "是" : "否"}` });
           github.createEl("p", { text: `数据检查时间：${metrics.checkedAt}。Stars 代表关注度，不代表质量或真实用户数；下载量不是安装人数。`, cls: "setting-item-description" });
