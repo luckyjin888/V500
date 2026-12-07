@@ -4,7 +4,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current development version: `0.1.3` (bump for the next release only after CI passes)
+- Current development version: `0.2.0` (bump for the next release only after CI passes)
 - License: GPL-3.0-only
 
 ## Features in this adapter
