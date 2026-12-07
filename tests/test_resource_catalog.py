@@ -25,7 +25,7 @@ class ResourceCatalogTests(unittest.TestCase):
         self.assertEqual(types, validator.RESOURCE_TYPES)
 
     def test_http_and_malformed_urls_are_rejected(self):
-        for value in ("http://example.com", "javascript:alert(1)", "https:///missing-host"):
+        for value in ("http://example.com", "javascript:alert(1)", "https:///missing-host", "https://example.com:abc", "https://example.com:65536"):
             with self.subTest(value=value):
                 self.assertFalse(validator.is_https(value))
 
@@ -33,6 +33,16 @@ class ResourceCatalogTests(unittest.TestCase):
         candidate = dict(self.catalog)
         candidate["resources"] = [dict(self.catalog["resources"][0]), dict(self.catalog["resources"][0])]
         self.assertTrue(any("duplicate resource id" in error for error in validator.validate(candidate)))
+
+    def test_source_available_n8n_is_not_classified_as_osi_open_source(self):
+        n8n = next(item for item in self.catalog["resources"] if item["id"] == "oss-n8n")
+        self.assertEqual(n8n["type"], "workflow-agent")
+        self.assertIn("Sustainable Use License", n8n["license"])
+
+    def test_unverified_resources_do_not_claim_a_verification_date(self):
+        for item in self.catalog["resources"]:
+            self.assertIsNone(item["last_verified"])
+            self.assertTrue(item["catalogued_at"])
 
     def test_editorial_order_is_not_misrepresented_as_a_quality_score(self):
         self.assertEqual(self.catalog["ranking_policy"], "seed_editorial_order_not_a_quality_score")
