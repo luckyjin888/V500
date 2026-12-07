@@ -35,7 +35,7 @@ The installer writes only the selected plugin's allowlisted runtime files under 
 - The bundled cross-category catalogue is an initial curated starter set. Its editorial order is not a live popularity ranking, benchmark score, or completed independent evaluation.
 - Public accounts, cross-user reviews, public review moderation, global ranking aggregation, and a hosted recommendation backend are not implemented in this adapter.
 - Personal ratings, favorites, usage states, and notes are local to this Vault and stored only in V500's own plugin data.
-- Resource metadata is not continuously synchronized; each record shows its last review date and evidence status. Unknown fields remain unknown.
+- Resource metadata is not continuously synchronized; each record shows its catalogue date, explicit verification date (or “not verified”), and evidence status. Unknown fields remain unknown.
 - This adapter currently installs **one plugin at a time**; batch installation is not implemented.
 - It does not enable, disable, or uninstall third-party plugins. Use Obsidian's native Community plugins controls for those lifecycle actions.
 - It does not back up or restore arbitrary third-party plugin settings or credentials.
