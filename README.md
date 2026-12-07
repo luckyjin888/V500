@@ -4,7 +4,7 @@
 
 This repository is the single product source of truth. V500 has two coordinated runtime forms: a Python-based desktop manager and an Obsidian TypeScript adapter in `mobile-plugin/`. They share product direction and reusable data/models while keeping platform-specific dependencies, builds, and tests separate. Obsidian is an adapter/runtime form of V500, not a separate product.
 
-**Current Obsidian adapter scope:** V500 resource discovery hub with a starter cross-category catalogue, category filters, curated editorial ordering, local favorites/status/ratings/notes; plus the existing plugin catalogue, evidence-based platform/risk labels, release inspection, SHA-256 and manifest verification, user-confirmed single-plugin installation with backups/rollback, and current-Vault desired-plugin policy management.
+**Current Obsidian adapter scope:** V500 resource discovery hub with a starter cross-category catalogue, category and industry filters, curated editorial ordering, side-by-side comparison of up to four resources, type-specific evaluation criteria, local favorites/status/ratings/notes; plus the existing plugin catalogue, evidence-based platform/risk labels, release inspection, SHA-256 and manifest verification, user-confirmed single-plugin installation with backups/rollback, and current-Vault desired-plugin policy management.
 
 **Ranking and review transparency:** the initial cross-category catalogue is a curated starter set, not a live popularity ranking or independently verified quality ranking. Local ratings and notes are stored in this Vault's V500 plugin data only; they are not uploaded or counted in public rankings. Global accounts, public reviews, public ranking aggregation, and a hosted recommendation backend are not part of this adapter release.
 
@@ -21,9 +21,9 @@ This repository is the single product source of truth. V500 has two coordinated 
 After installing and enabling V500 from Settings → Community plugins:
 
 1. Click the **blocks icon** in Obsidian's left ribbon to open the V500 resource hub.
-2. Browse the cross-category curated starter list or filter by plugins, knowledge bases, open-source projects, AI models, software tools, workflows, datasets, and templates.
+2. Browse the cross-category curated starter list or filter by plugins, knowledge bases, open-source projects, AI models, software tools, workflows, datasets, and templates; use the industry selector for video production, CAD/engineering, finance, research, design, and other available industries.
 3. Use each resource's official/source links. Unknown pricing, license, and maintenance fields are intentionally not guessed.
-4. Save personal favorites, usage status, a 1–5 personal rating, and private notes. These remain in this Vault's V500 plugin data.
+4. Compare up to four resources side by side, then save personal favorites, usage status, a 1–5 personal rating, and private notes. These remain in this Vault's V500 plugin data.
 5. Open **插件目录** from V500 settings or the command palette to use the existing plugin compatibility and safe-install workflow.
 
 The resource hub's first curated order is editorial navigation only. It must not be presented as a real-time leaderboard or a measured quality score. Resource-level review, pricing, license, and maintenance evidence must be completed before making stronger claims.
