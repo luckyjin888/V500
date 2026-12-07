@@ -4,7 +4,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current development version: `0.2.0` (bump for the next release only after CI passes)
+- Current development version: `0.2.1` (bump for the next release only after CI passes)
 - License: GPL-3.0-only
 
 ## Features in this adapter
@@ -83,3 +83,8 @@ The CI workflow packages a flat ZIP containing `main.js`, `manifest.json`, and `
 ## Official release status
 
 A GitHub Release is separate from Obsidian's Community Directory review and in-app Browse availability. Do not claim official directory approval until Obsidian accepts the listing.
+
+
+- Obsidian Vaults are discoverable in a dedicated category with subcategories.
+- GitHub metrics can be refreshed on demand and cached locally: Stars, Forks, open Issues/PRs, latest Release, Release asset downloads (up to 100 releases), license, archive state, and repository timestamps.
+- GitHub metrics are public community signals, not quality scores or unique install/user counts. No Vault note content or credentials are sent.
