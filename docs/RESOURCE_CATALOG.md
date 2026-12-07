@@ -1,10 +1,11 @@
-# V500 Resource Catalogue — 0.2.0 Candidate
+# V500 Resource Catalogue — 0.2.1
 
 ## Resource domains
 
 The starter catalogue uses separate type values and evaluation criteria for:
 - Plugins (reused from `shared/plugin-catalog.json`)
-- Knowledge bases
+- General knowledge bases
+- Dedicated Obsidian knowledge bases and Vaults (with subcategories)
 - Open-source projects
 - AI models and services
 - Software tools
@@ -28,6 +29,14 @@ Important fields:
 - `last_verified`: null until a person or automated source has actually checked the relevant metadata.
 - `evidence_status`: what has and has not been reviewed.
 - `editorial_rank`: per-type starter ordering only; it is not a measured quality score.
+
+## Obsidian knowledge bases
+
+Obsidian Vaults are a dedicated top-level resource type, not mixed into generic software projects. Each record may declare a subcategory such as general Vault templates, academic research, AI/LLM knowledge bases, technical knowledge bases, official help, or Vault discovery indexes. The initial records are discovery examples, not a claim that every Vault has been independently reviewed.
+
+## GitHub community metrics
+
+Resources with a GitHub repository may include a dated metadata snapshot and an on-demand refresh in the Obsidian adapter. Displayed fields include Stars, Forks, open Issues/PRs (GitHub's open_issues_count includes pull requests), watchers, repository creation/update/push timestamps, detected license, archive status, latest Release, and summed Release asset downloads from up to the latest 100 Releases. Metrics are community interest/activity signals only; they are not quality scores, actual user counts, installs, or endorsements. The Obsidian adapter refreshes public metadata only after a user action and stores the snapshot in V500's own local plugin data. GitHub unauthenticated rate limits may apply.
 
 ## Ranking and evaluation
 

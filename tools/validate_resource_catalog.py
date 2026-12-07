@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "shared" / "resource-catalog.json"
 RESOURCE_TYPES = {
     "knowledge-base",
+    "obsidian-knowledge-base",
     "open-source-project",
     "ai-model-service",
     "software-tool",
@@ -26,6 +27,7 @@ EXPECTED_FIELDS = {
     "industries", "tasks", "editorial_rank", "rank_reason", "license",
     "pricing", "maintenance_status", "catalogued_at", "last_verified", "license_url", "evidence_status",
 }
+OPTIONAL_FIELDS = {"subcategories", "github_snapshot"}
 
 
 def is_https(value: object) -> bool:
@@ -74,8 +76,41 @@ def validate(data: object) -> list[str]:
         if not isinstance(item, dict):
             errors.append(f"{prefix} must be an object")
             continue
-        if set(item) != EXPECTED_FIELDS:
+        if not EXPECTED_FIELDS.issubset(item) or set(item) - EXPECTED_FIELDS - OPTIONAL_FIELDS:
             errors.append(f"{prefix} fields do not match the resource schema")
+        subcategories = item.get("subcategories")
+        if subcategories is not None and (not isinstance(subcategories, list) or not subcategories or any(not isinstance(v, str) or not v.strip() for v in subcategories)):
+            errors.append(f"{prefix}.subcategories must be a non-empty array of strings when present")
+        snapshot = item.get("github_snapshot")
+        if snapshot is not None:
+            required_snapshot = {"repository", "stars", "forks", "open_issues", "watchers", "created_at", "updated_at", "pushed_at", "license", "archived", "latest_release", "release_downloads", "release_count_scanned", "collected_at"}
+            if not isinstance(snapshot, dict) or set(snapshot) != required_snapshot:
+                errors.append(f"{prefix}.github_snapshot fields do not match the snapshot schema")
+            else:
+                for metric in ("stars", "forks", "open_issues", "watchers", "release_downloads", "release_count_scanned"):
+                    if not isinstance(snapshot[metric], int) or isinstance(snapshot[metric], bool) or snapshot[metric] < 0:
+                        errors.append(f"{prefix}.github_snapshot.{metric} must be a non-negative integer")
+                if not isinstance(snapshot["repository"], str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", snapshot["repository"]):
+                    errors.append(f"{prefix}.github_snapshot.repository is invalid")
+                if not isinstance(snapshot["archived"], bool):
+                    errors.append(f"{prefix}.github_snapshot.archived must be boolean")
+                if not isinstance(snapshot["license"], str) or not snapshot["license"].strip():
+                    errors.append(f"{prefix}.github_snapshot.license must be non-empty")
+                if snapshot["pushed_at"] is not None and not isinstance(snapshot["pushed_at"], str):
+                    errors.append(f"{prefix}.github_snapshot.pushed_at must be a string or null")
+                if snapshot["latest_release"] is not None and not isinstance(snapshot["latest_release"], str):
+                    errors.append(f"{prefix}.github_snapshot.latest_release must be a string or null")
+                for date_field in ("created_at", "updated_at"):
+                    try:
+                        from datetime import datetime
+                        datetime.fromisoformat(snapshot[date_field].replace("Z", "+00:00"))
+                    except (ValueError, AttributeError):
+                        errors.append(f"{prefix}.github_snapshot.{date_field} must be an ISO timestamp")
+                try:
+                    if date.fromisoformat(snapshot["collected_at"]).isoformat() != snapshot["collected_at"]:
+                        raise ValueError
+                except (ValueError, TypeError):
+                    errors.append(f"{prefix}.github_snapshot.collected_at must be a valid YYYY-MM-DD date")
         rid = item.get("id")
         if not isinstance(rid, str) or not RESOURCE_ID.fullmatch(rid):
             errors.append(f"{prefix}.id is invalid")

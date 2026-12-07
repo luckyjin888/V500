@@ -1,3 +1,17 @@
+## [0.2.1] - 2026-12-08
+
+### Added
+- Add a dedicated Obsidian knowledge-base and Vault category with subcategories for templates, research, AI/LLM, technical notes, official help, and Vault discovery indexes.
+- Add curated public Obsidian Vault resources, including Blue Topaz, researcher templates, Obsidian Mind, Karpathy LLM Wiki, and an Awesome Vault index.
+- Add GitHub repository snapshots for Stars, Forks, open Issues/PRs, watchers, latest Release, Release asset downloads, license, archive state, and timestamps.
+- Add on-demand GitHub metric refresh using Obsidian's requestUrl API, with Vault-local caching and sort modes for Stars, Release downloads, and recent pushes.
+- Clarify that GitHub popularity metrics are community signals, not quality scores or actual unique user counts.
+
+### Transparency and privacy
+- GitHub metrics are read-only public repository metadata; refreshes do not send Vault notes, personal ratings, API keys, or private configuration.
+- Release download totals are summed from up to the latest 100 GitHub Releases; they are not unique users or total installations.
+- Cached snapshots display their collection date; rate limits and unavailable repositories remain explicitly visible.
+
 ## [0.1.3] - 2026-12-08
 
 ### Added

@@ -1,9 +1,9 @@
 {
   "id": "cross-platform-manager",
   "name": "V500",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAppVersion": "1.13.2",
-  "description": "Discover and compare digital resources with curated rankings and safe plugin installation.",
+  "description": "Discover and compare digital resources with GitHub community metrics and safe plugin installation.",
   "author": "luckyjin888",
   "isDesktopOnly": false
 }
