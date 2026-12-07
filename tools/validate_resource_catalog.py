@@ -14,6 +14,7 @@ CATALOG_PATH = ROOT / "shared" / "resource-catalog.json"
 RESOURCE_TYPES = {
     "knowledge-base",
     "obsidian-knowledge-base",
+    "obsidian-knowledge-base",
     "open-source-project",
     "ai-model-service",
     "software-tool",
@@ -22,6 +23,7 @@ RESOURCE_TYPES = {
     "template-resource",
 }
 RESOURCE_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+OPTIONAL_FIELDS = {"subcategories"}
 EXPECTED_FIELDS = {
     "id", "name", "type", "summary", "official_url", "source_url",
     "industries", "tasks", "editorial_rank", "rank_reason", "license",
@@ -75,8 +77,11 @@ def validate(data: object) -> list[str]:
         if not isinstance(item, dict):
             errors.append(f"{prefix} must be an object")
             continue
-        if set(item) != EXPECTED_FIELDS:
+        if not EXPECTED_FIELDS.issubset(item) or set(item) - EXPECTED_FIELDS - OPTIONAL_FIELDS:
             errors.append(f"{prefix} fields do not match the resource schema")
+        subcategories = item.get("subcategories")
+        if subcategories is not None and (not isinstance(subcategories, list) or not subcategories or any(not isinstance(value, str) or not value.strip() for value in subcategories)):
+            errors.append(f"{prefix}.subcategories must be a non-empty array of strings when present")
         rid = item.get("id")
         if not isinstance(rid, str) or not RESOURCE_ID.fullmatch(rid):
             errors.append(f"{prefix}.id is invalid")
