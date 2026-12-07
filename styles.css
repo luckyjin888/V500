@@ -134,3 +134,13 @@
   text-align: left;
   vertical-align: top;
 }
+
+.v500-resource-github {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+  background: var(--background-secondary);
+}
+.v500-resource-github p { margin: 6px 0; overflow-wrap: anywhere; }
+.v500-resource-github button { margin-top: 6px; }
