@@ -8,6 +8,22 @@
 ### Safety
 - Keep third-party plugin enable, disable, and uninstall actions in Obsidian's native controls; V500 does not delete third-party plugin data.
 
+## [0.2.0] - 2026-12-08
+
+### Added
+- Add the V500 cross-category resource hub as the primary Obsidian ribbon and Settings entry.
+- Add starter catalogues for knowledge bases, open-source projects, AI models/services, software tools, workflows/agents, datasets, and templates/resources, while retaining the existing plugin catalogue.
+- Add industry filters, including video production and CAD/engineering knowledge documentation.
+- Add side-by-side comparison for up to four resources and expose type-specific V500 evaluation criteria.
+- Add Vault-local favorites, usage states, personal ratings, and private notes in V500's own plugin data.
+
+### Transparency and privacy
+- Clearly label the starter ordering as editorial navigation, not a measured quality score, public ranking, or completed independent review.
+- Keep local ratings and notes in the current Vault; do not upload them or include them in public rankings.
+- Mark unknown license, price, and maintenance data as unknown rather than inferring values.
+- Preserve the existing plugin installation safety workflow and do not modify third-party plugin settings or data.json files.
+- Public accounts, cross-user reviews, global ranking aggregation, and a hosted recommendation backend remain outside this adapter release.
+
 # Changelog
 
 ## [Unreleased]

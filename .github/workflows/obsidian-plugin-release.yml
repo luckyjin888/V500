@@ -29,6 +29,8 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Validate release metadata
         run: python tools/validate_obsidian_release.py --check-tag "${{ steps.version.outputs.version }}"
+      - name: Validate shared resource catalogue
+        run: python tools/validate_resource_catalog.py
       - name: Check whether this release is already complete
         id: release
         env:

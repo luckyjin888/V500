@@ -90,3 +90,29 @@ Until these gates are evidenced, this is a release-candidate foundation, not a c
 7. Do not claim approval until Obsidian accepts the listing.
 
 No repository visibility changes, tag pushes, formal releases, PR merges, or Community Directory submissions are performed by this preparation workflow.
+
+
+## V500 0.2.0 resource hub candidate
+
+The 0.2.0 candidate adds a cross-category resource hub to the Obsidian adapter while preserving the existing plugin catalogue and safe-install flow.
+
+Candidate scope:
+- Bundled starter catalogue for knowledge bases, open-source projects, AI models/services, software tools, workflows/agents, datasets, and templates/resources; plugins are surfaced from the existing reviewed plugin catalogue.
+- Resource type and industry filters, search, official/source links, and comparison of up to four resources.
+- Type-specific evaluation criteria are displayed, but records remain “pending evaluation” until evidence-based reviews are completed.
+- Personal favorites, usage state, ratings, and notes are stored in V500's own plugin data for the current Vault only.
+- Personal ratings and notes are not uploaded or aggregated into public rankings.
+
+Release claims that are not permitted for this candidate:
+- Do not call the curated starter ordering a real-time, community, or objectively measured ranking.
+- Do not claim public reviews, cross-user reputation, global ranking aggregation, accounts, or a hosted recommendation backend.
+- Do not claim every resource's license, pricing, maintenance, or security has been independently verified. Unknown values remain unknown.
+- Do not claim CI runner success proves physical Obsidian compatibility on Windows, macOS, iOS, iPadOS, or Android.
+
+Acceptance for 0.2.0:
+1. Root and adapter manifests, package version, and `versions.json` must agree.
+2. Resource catalogue validator and Python tests must pass.
+3. Obsidian adapter typecheck, UI contract tests, build, package, and runtime boundary checks must pass.
+4. Root Community Directory bundle build and metadata validation must pass.
+5. Release assets must contain `main.js`, `manifest.json`, and `styles.css`.
+6. Physical device tests remain a separate evidence requirement; do not infer them from CI.

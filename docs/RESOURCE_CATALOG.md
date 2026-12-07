@@ -1,0 +1,55 @@
+# V500 Resource Catalogue — 0.2.0 Candidate
+
+## Resource domains
+
+The starter catalogue uses separate type values and evaluation criteria for:
+- Plugins (reused from `shared/plugin-catalog.json`)
+- Knowledge bases
+- Open-source projects
+- AI models and services
+- Software tools
+- Workflows and agents
+- Datasets
+- Templates and resource packs
+
+Industry filters are derived from each record's `industries` values. The initial records include video production, CAD/engineering, finance/quantitative research, AI, knowledge management, design, and education.
+
+## Resource record contract
+
+The shared JSON schema is `shared/resource-catalog.schema.json`. The catalogue is `shared/resource-catalog.json`.
+
+Important fields:
+- `id`: stable, lowercase resource identifier.
+- `type`: resource-specific category.
+- `official_url` and `source_url`: absolute HTTPS destinations.
+- `license` and optional `license_url`: license statement and evidence link.
+- `pricing`: explicit known pricing model or `unknown`.
+- `catalogued_at`: when the record was added to this starter catalogue.
+- `last_verified`: null until a person or automated source has actually checked the relevant metadata.
+- `evidence_status`: what has and has not been reviewed.
+- `editorial_rank`: per-type starter ordering only; it is not a measured quality score.
+
+## Ranking and evaluation
+
+The 0.2.0 starter ordering is editorial navigation, not a live leaderboard, popularity ranking, public vote, or completed independent review. Different resource types use different assessment criteria. A record remains pending evaluation until evidence is collected and a review is completed.
+
+V500 distinguishes user ratings, editorial evaluations, maintenance signals, and security findings. Local ratings in the Obsidian adapter are stored in V500's own plugin data and are not sent to V500 servers or aggregated. Obsidian Sync may synchronize plugin data if the user enables settings sync.
+
+## License classification
+
+Do not label source-available or fair-code software as OSI open source when its license restricts fields of use. For example, n8n is listed under workflows/agents, not open-source projects, because its Sustainable Use License is a fair-code/source-available license with commercial restrictions. See the [official n8n community license documentation](https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md).
+
+## Validation
+
+Run:
+
+```sh
+python tools/validate_resource_catalog.py
+python -m unittest tests.test_resource_catalog -v
+```
+
+The validator checks IDs, duplicate records, resource types, HTTPS URLs (including malformed ports), date fields, and license evidence URLs. CI also runs the repository-wide test suite and Obsidian adapter checks.
+
+## Future work
+
+The starter catalogue does not provide public user accounts, cross-user reviews, global ranking aggregation, hosted recommendations, continuous source ingestion, or moderation. These require shared V500 services, hosting, privacy/security design, and operational governance. Do not advertise them as implemented by this adapter.

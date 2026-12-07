@@ -1,6 +1,7 @@
 name: Obsidian Plugin CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, "feature/**"]
     paths:
@@ -8,6 +9,9 @@ on:
       - "package.json"
       - "tools/copy_obsidian_bundle.mjs"
       - "shared/plugin-catalog.json"
+      - "shared/resource-catalog.json"
+      - "shared/resource-catalog.schema.json"
+      - "tools/validate_resource_catalog.py"
       - "tools/check_mobile_runtime.py"
       - "tools/validate_mobile_manifest.py"
       - "tools/validate_obsidian_release.py"
@@ -19,6 +23,9 @@ on:
       - "package.json"
       - "tools/copy_obsidian_bundle.mjs"
       - "shared/plugin-catalog.json"
+      - "shared/resource-catalog.json"
+      - "shared/resource-catalog.schema.json"
+      - "tools/validate_resource_catalog.py"
       - "tools/check_mobile_runtime.py"
       - "tools/validate_mobile_manifest.py"
       - "tools/validate_obsidian_release.py"

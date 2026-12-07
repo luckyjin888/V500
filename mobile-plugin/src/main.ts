@@ -2,14 +2,25 @@ import { Notice, Plugin } from "obsidian";
 import { V500SettingTab } from "./settings-tab";
 import { detectRuntimePlatform, isMobileRuntime } from "./platform";
 import { PluginCatalogModal } from "./catalog-view";
+import { ResourceHubModal, type ResourceHubState } from "./resource-hub";
 import { SharedPolicyBackupPreviewModal, SharedPolicyPreviewModal } from "./shared-policy-view";
 import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 
 export default class CrossPlatformPluginManager extends Plugin {
   async onload(): Promise<void> {
     const openCatalogue = (): void => new PluginCatalogModal(this.app).open();
-    this.addRibbonIcon("blocks", "Open V500 plugin catalogue", openCatalogue);
-    this.addSettingTab(new V500SettingTab(this.app, this, openCatalogue));
+    const openResourceHub = (): void => {
+      void this.openResourceHub();
+    };
+
+    this.addRibbonIcon("blocks", "Open V500 resource hub", openResourceHub);
+    this.addSettingTab(new V500SettingTab(this.app, this, openResourceHub, openCatalogue));
+
+    this.addCommand({
+      id: "open-v500-resource-hub",
+      name: "Open V500 resource hub",
+      callback: openResourceHub,
+    });
 
     this.addCommand({
       id: "show-device-platform",
@@ -42,7 +53,29 @@ export default class CrossPlatformPluginManager extends Plugin {
     this.addCommand({
       id: "open-plugin-compatibility-catalogue",
       name: "Open plugin compatibility catalogue",
-      callback: () => new PluginCatalogModal(this.app).open(),
+      callback: openCatalogue,
     });
+  }
+
+  private async openResourceHub(): Promise<void> {
+    try {
+      const stored = await this.loadData();
+      const savedState = stored && typeof stored === "object"
+        ? (stored as Record<string, unknown>).resourceHub as Partial<ResourceHubState> | undefined
+        : undefined;
+
+      const modal = new ResourceHubModal(this.app, savedState, async (state) => {
+        const latest = await this.loadData();
+        const next = latest && typeof latest === "object"
+          ? { ...(latest as Record<string, unknown>) }
+          : {};
+        next.resourceHub = state;
+        await this.saveData(next);
+      });
+      modal.open();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      new Notice(`V500 resource hub could not open: ${message}`);
+    }
   }
 }

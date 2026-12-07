@@ -1,0 +1,575 @@
+{
+  "catalog_version": 1,
+  "generated_at": "2026-12-07",
+  "ranking_policy": "seed_editorial_order_not_a_quality_score",
+  "disclaimer": "首期资源样例目录。序位仅用于展示 V500 编辑精选入口；它不是质量评分、不是独立评测结果、不是用户投票，也不是实时排行榜。许可证、价格、维护状态和兼容性未核验时均标记为未知。",
+  "resources": [
+    {
+      "id": "model-qwen",
+      "name": "Qwen",
+      "type": "ai-model-service",
+      "summary": "通义千问模型系列入口；具体模型能力、许可、价格和部署方式需按版本核验。",
+      "official_url": "https://qwen.ai/",
+      "source_url": "https://github.com/QwenLM",
+      "industries": [
+        "AI 与大模型",
+        "编程与开发"
+      ],
+      "tasks": [
+        "文本生成",
+        "代码辅助",
+        "多模态任务"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "主流模型系列的候选目录入口；不是当前模型能力排名。",
+      "license": "varies-by-model",
+      "pricing": "varies-by-service-and-model",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; version-specific review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "model-ollama",
+      "name": "Ollama",
+      "type": "ai-model-service",
+      "summary": "本地运行和管理多种开源模型的工具；它本身不是单一 AI 模型。",
+      "official_url": "https://ollama.com/",
+      "source_url": "https://github.com/ollama/ollama",
+      "industries": [
+        "AI 与大模型",
+        "编程与开发"
+      ],
+      "tasks": [
+        "本地模型运行",
+        "模型管理"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "本地模型运行工具代表；具体模型许可需分别核验。",
+      "license": "project-and-model-licenses-vary",
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "dataset-hf",
+      "name": "Hugging Face Datasets",
+      "type": "dataset",
+      "summary": "机器学习数据集的发现、加载和共享平台；数据集许可各不相同。",
+      "official_url": "https://huggingface.co/datasets",
+      "source_url": "https://huggingface.co/docs/datasets/index",
+      "industries": [
+        "AI 与大模型",
+        "数据分析",
+        "科研教育"
+      ],
+      "tasks": [
+        "数据集发现",
+        "模型训练与评测"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "机器学习数据集发现入口；每个数据集必须单独审查来源和许可。",
+      "license": "varies-by-dataset",
+      "pricing": "free-and-paid-options-may-vary",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; dataset-level review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "dataset-uci",
+      "name": "UCI Machine Learning Repository",
+      "type": "dataset",
+      "summary": "机器学习研究常用数据集仓库，提供数据集说明和引用信息。",
+      "official_url": "https://archive.ics.uci.edu/",
+      "source_url": "https://archive.ics.uci.edu/about",
+      "industries": [
+        "数据分析",
+        "科研教育"
+      ],
+      "tasks": [
+        "机器学习实验",
+        "基准测试"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "经典研究数据集目录入口；数据集许可和更新时间需逐项核验。",
+      "license": "varies-by-dataset",
+      "pricing": "free-access",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; dataset-level review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "kb-wikidata",
+      "name": "Wikidata",
+      "type": "knowledge-base",
+      "summary": "可协作编辑的结构化知识库，适合实体、关系和跨语言知识查询。",
+      "official_url": "https://www.wikidata.org/",
+      "source_url": "https://www.wikidata.org/wiki/Wikidata:Introduction",
+      "industries": [
+        "知识管理",
+        "科研教育",
+        "数据分析"
+      ],
+      "tasks": [
+        "结构化知识检索",
+        "实体关系查询"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "作为开放结构化知识资源的代表性入口；本序位不是质量评分。",
+      "license": "unknown",
+      "pricing": "free-access; terms vary by data",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "kb-openstax",
+      "name": "OpenStax",
+      "type": "knowledge-base",
+      "summary": "开放教育教材资源，适合系统学习和教学参考。",
+      "official_url": "https://openstax.org/",
+      "source_url": "https://openstax.org/subjects",
+      "industries": [
+        "科研教育"
+      ],
+      "tasks": [
+        "课程学习",
+        "教材检索"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "开放教材资源代表；具体教材许可需逐项查看。",
+      "license": "varies-by-title",
+      "pricing": "free-access",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "kb-freecad-docs",
+      "name": "FreeCAD Documentation",
+      "type": "knowledge-base",
+      "summary": "FreeCAD 官方文档与用户手册入口，适合 CAD 建模、工作台和参数化设计学习。",
+      "official_url": "https://www.freecad.org/",
+      "source_url": "https://wiki.freecad.org/",
+      "industries": [
+        "工程设计与 CAD",
+        "科研教育"
+      ],
+      "tasks": [
+        "CAD 建模学习",
+        "参数化设计",
+        "工作台文档查询"
+      ],
+      "editorial_rank": 3,
+      "rank_reason": "面向 CAD 学习与使用的官方文档入口；内容深度和版本覆盖仍需专项评测。",
+      "license": "documentation-license-review-required",
+      "pricing": "free-access",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "oss-comfyui",
+      "name": "ComfyUI",
+      "type": "open-source-project",
+      "summary": "基于节点图的生成式 AI 工作流界面，常用于图像生成流程编排。",
+      "official_url": "https://www.comfy.org/",
+      "source_url": "https://github.com/comfyanonymous/ComfyUI",
+      "industries": [
+        "视频制作",
+        "设计与创作",
+        "AI 与大模型"
+      ],
+      "tasks": [
+        "图像生成工作流",
+        "节点式 AI 编排"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "节点式生成工作流代表；模型和自定义节点需单独审查。",
+      "license": "source-license-review-required",
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-project-links; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "oss-freecad",
+      "name": "FreeCAD",
+      "type": "open-source-project",
+      "summary": "面向工程设计的参数化 3D CAD 建模项目，提供可扩展工作台和脚本化能力。",
+      "official_url": "https://www.freecad.org/",
+      "source_url": "https://github.com/FreeCAD/FreeCAD",
+      "industries": [
+        "工程设计与 CAD",
+        "科研教育",
+        "设计与创作"
+      ],
+      "tasks": [
+        "参数化 CAD 建模",
+        "机械设计",
+        "工程原型"
+      ],
+      "editorial_rank": 3,
+      "rank_reason": "CAD 开源项目代表入口；具体工作台、版本和依赖许可仍需逐项评测。",
+      "license": "LGPL-2.1-or-later (verify component-specific terms)",
+      "pricing": "free",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-07",
+      "last_verified": null,
+      "evidence_status": "official project links; detailed technical and license review pending",
+      "license_url": null
+    },
+    {
+      "id": "oss-lean",
+      "name": "QuantConnect LEAN",
+      "type": "open-source-project",
+      "summary": "面向量化研究和交易策略的开源算法交易引擎，支持回测与实盘交易集成。",
+      "official_url": "https://www.quantconnect.com/lean",
+      "source_url": "https://github.com/QuantConnect/Lean",
+      "industries": [
+        "金融与量化",
+        "编程与开发"
+      ],
+      "tasks": [
+        "量化回测",
+        "算法交易",
+        "策略研究"
+      ],
+      "editorial_rank": 4,
+      "rank_reason": "金融量化开源引擎候选入口；券商、数据源和实盘执行能力需按环境分别核验。",
+      "license": "unknown",
+      "license_url": null,
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-07",
+      "last_verified": null,
+      "evidence_status": "official project links; compatibility, license, and data-source review pending"
+    },
+    {
+      "id": "tool-blender",
+      "name": "Blender",
+      "type": "software-tool",
+      "summary": "开源 3D 创作软件，覆盖建模、动画、渲染和视频编辑等工作流。",
+      "official_url": "https://www.blender.org/",
+      "source_url": "https://www.blender.org/about/",
+      "industries": [
+        "视频制作",
+        "设计与创作"
+      ],
+      "tasks": [
+        "3D 建模",
+        "动画制作",
+        "渲染"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "综合 3D 创作工具代表；并非所有工作流都适合初学者。",
+      "license": "GPL-3.0-or-later",
+      "pricing": "free",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "tool-obs",
+      "name": "OBS Studio",
+      "type": "software-tool",
+      "summary": "用于录屏、直播和视频采集的开源软件。",
+      "official_url": "https://obsproject.com/",
+      "source_url": "https://github.com/obsproject/obs-studio",
+      "industries": [
+        "视频制作"
+      ],
+      "tasks": [
+        "录屏",
+        "直播",
+        "视频采集"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "录屏与直播工具代表；设备和编码器兼容性需实测。",
+      "license": "GPL-2.0-or-later",
+      "pricing": "free",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "template-obsidian",
+      "name": "Obsidian Help & Community Resources",
+      "type": "template-resource",
+      "summary": "Obsidian 官方帮助与社区资源入口，可作为模板和知识管理方案的发现起点。",
+      "official_url": "https://obsidian.md/",
+      "source_url": "https://help.obsidian.md/",
+      "industries": [
+        "知识管理",
+        "办公与自动化"
+      ],
+      "tasks": [
+        "知识库搭建",
+        "笔记模板设计"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "与 V500 当前 Obsidian 场景直接相关的官方资源入口；不是单一模板包。",
+      "license": "varies-by-resource",
+      "pricing": "free-and-commercial-resources-may-vary",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-source-linked; individual-resource review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "template-github",
+      "name": "GitHub Template Repositories",
+      "type": "template-resource",
+      "summary": "GitHub 模板仓库发现方式，可用于项目脚手架和可复用代码模板。",
+      "official_url": "https://github.com/",
+      "source_url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository",
+      "industries": [
+        "编程与开发",
+        "商业与创业"
+      ],
+      "tasks": [
+        "项目脚手架",
+        "代码模板复用"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "模板仓库机制入口；具体模板的质量和许可证必须逐个审查。",
+      "license": "varies-by-repository",
+      "pricing": "free-and-commercial-resources-may-vary",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-documentation-linked; individual-template-review-pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "agent-dify",
+      "name": "Dify",
+      "type": "workflow-agent",
+      "summary": "用于构建 AI 应用和工作流的平台，具体能力取决于部署版本与服务方案。",
+      "official_url": "https://dify.ai/",
+      "source_url": "https://github.com/langgenius/dify",
+      "industries": [
+        "AI 与大模型",
+        "办公与自动化"
+      ],
+      "tasks": [
+        "AI 应用构建",
+        "RAG 应用",
+        "Agent 工作流"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "AI 应用编排平台代表；需核对开源许可与云服务差异。",
+      "license": "source-license-review-required",
+      "pricing": "community-and-commercial-offerings",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-project-links; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "agent-flowise",
+      "name": "Flowise",
+      "type": "workflow-agent",
+      "summary": "可视化构建 LLM 流程和 AI Agent 的开源工具。",
+      "official_url": "https://flowiseai.com/",
+      "source_url": "https://github.com/FlowiseAI/Flowise",
+      "industries": [
+        "AI 与大模型",
+        "办公与自动化"
+      ],
+      "tasks": [
+        "LLM 流程编排",
+        "Agent 原型"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "可视化 LLM 流程工具代表；安全部署需单独评估。",
+      "license": "source-license-review-required",
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official-project-links; detailed review pending",
+      "catalogued_at": "2026-12-07",
+      "license_url": null
+    },
+    {
+      "id": "workflow-n8n",
+      "name": "n8n",
+      "type": "workflow-agent",
+      "summary": "可自托管的工作流自动化平台，连接应用、API 与 AI 工作流。",
+      "official_url": "https://n8n.io/",
+      "source_url": "https://github.com/n8n-io/n8n",
+      "industries": [
+        "办公与自动化",
+        "AI 与大模型",
+        "商业与创业"
+      ],
+      "tasks": [
+        "工作流自动化",
+        "API 集成",
+        "AI 流程"
+      ],
+      "editorial_rank": 3,
+      "rank_reason": "自动化领域代表性项目；需按部署方式核对许可和功能边界。",
+      "license": "Sustainable Use License (fair-code; source-available, not OSI open source)",
+      "pricing": "self-hosted Community edition and paid commercial/cloud offerings",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official license source linked; commercial restrictions apply; use-case review required",
+      "catalogued_at": "2026-12-07",
+      "license_url": "https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md"
+    },
+    {
+      "id": "quant-backtesting-py",
+      "name": "backtesting.py",
+      "type": "open-source-project",
+      "summary": "Python 策略回测框架，适合快速研究和验证基于历史价格数据的交易策略。",
+      "official_url": "https://github.com/kernc/backtesting.py",
+      "source_url": "https://github.com/kernc/backtesting.py",
+      "industries": [
+        "金融量化",
+        "编程与开发"
+      ],
+      "tasks": [
+        "策略回测",
+        "交易研究",
+        "Python 量化"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "Python 回测工具代表性入口；序位仅用于目录导航，不代表收益能力或投资表现。",
+      "license": "AGPL-3.0",
+      "pricing": "free; license obligations apply",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; strategy correctness and security not independently audited.",
+      "license_url": null
+    },
+    {
+      "id": "quant-vectorbt",
+      "name": "vectorbt",
+      "type": "open-source-project",
+      "summary": "面向量化研究的向量化回测与分析工具，适合批量策略探索。",
+      "official_url": "https://github.com/polakowo/vectorbt",
+      "source_url": "https://github.com/polakowo/vectorbt",
+      "industries": [
+        "金融量化",
+        "数据分析"
+      ],
+      "tasks": [
+        "向量化回测",
+        "策略研究",
+        "参数探索"
+      ],
+      "editorial_rank": 2,
+      "rank_reason": "向量化量化研究工具代表；需先核实所选版本的许可证和功能边界。",
+      "license": "unknown; GitHub API returned NOASSERTION",
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; license not asserted by repository metadata.",
+      "license_url": null
+    },
+    {
+      "id": "quant-quantlib",
+      "name": "QuantLib",
+      "type": "open-source-project",
+      "summary": "用于量化金融定价、模型和风险分析的 C++ 库，并提供多语言接口生态。",
+      "official_url": "https://github.com/lballabio/QuantLib",
+      "source_url": "https://github.com/lballabio/QuantLib",
+      "industries": [
+        "金融量化",
+        "科研教育"
+      ],
+      "tasks": [
+        "衍生品定价",
+        "固定收益建模",
+        "风险分析"
+      ],
+      "editorial_rank": 3,
+      "rank_reason": "量化金融基础库代表；具体组件、绑定和使用场景需独立核验。",
+      "license": "unknown; GitHub API returned NOASSERTION",
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; license not asserted by repository metadata.",
+      "license_url": null
+    },
+    {
+      "id": "quant-freqtrade",
+      "name": "Freqtrade",
+      "type": "open-source-project",
+      "summary": "可自托管的加密资产交易机器人，包含策略开发、回测和模拟交易功能。",
+      "official_url": "https://github.com/freqtrade/freqtrade",
+      "source_url": "https://github.com/freqtrade/freqtrade",
+      "industries": [
+        "金融量化",
+        "加密资产"
+      ],
+      "tasks": [
+        "交易自动化",
+        "策略回测",
+        "模拟交易"
+      ],
+      "editorial_rank": 4,
+      "rank_reason": "加密资产自动化交易项目代表；交易风险、交易所规则和部署安全需单独评估。",
+      "license": "GPL-3.0",
+      "pricing": "free; license obligations apply",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; no trading-performance or security endorsement.",
+      "license_url": null
+    },
+    {
+      "id": "quant-ccxt",
+      "name": "CCXT",
+      "type": "open-source-project",
+      "summary": "统一多家交易所 API 的开发库，支持多语言，适用于行情与交易系统集成。",
+      "official_url": "https://github.com/ccxt/ccxt",
+      "source_url": "https://github.com/ccxt/ccxt",
+      "industries": [
+        "金融量化",
+        "加密资产",
+        "编程与开发"
+      ],
+      "tasks": [
+        "交易所 API 集成",
+        "行情数据",
+        "交易执行接口"
+      ],
+      "editorial_rank": 5,
+      "rank_reason": "多交易所 API 集成库代表；交易权限、API 密钥和订单风险必须由使用者自行管理。",
+      "license": "MIT",
+      "pricing": "free; commercial support may vary",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; exchange behavior and operational safety not independently audited.",
+      "license_url": null
+    }
+  ]
+}

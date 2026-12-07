@@ -1,0 +1,92 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("V500 resource hub covers every planned resource domain", () => {
+  const catalog = JSON.parse(read("../../shared/resource-catalog.json"));
+  const types = new Set(catalog.resources.map((resource) => resource.type));
+  for (const type of [
+    "knowledge-base",
+    "open-source-project",
+    "ai-model-service",
+    "software-tool",
+    "workflow-agent",
+    "dataset",
+    "template-resource",
+  ]) {
+    assert.ok(types.has(type), `missing resource type: ${type}`);
+  }
+  assert.equal(catalog.ranking_policy, "seed_editorial_order_not_a_quality_score");
+  assert.match(catalog.disclaimer, /质量评分|用户投票/);
+});
+
+test("resource records have stable IDs and safe official/source HTTPS links", () => {
+  const catalog = JSON.parse(read("../../shared/resource-catalog.json"));
+  const ids = new Set();
+  for (const resource of catalog.resources) {
+    assert.match(resource.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.ok(!ids.has(resource.id), `duplicate resource id: ${resource.id}`);
+    ids.add(resource.id);
+    assert.match(resource.official_url, /^https:\/\//);
+    assert.match(resource.source_url, /^https:\/\//);
+    assert.ok(resource.rank_reason);
+    assert.ok(resource.evidence_status);
+  }
+});
+
+test("resource hub keeps personal ratings and notes local to V500 plugin data", () => {
+  const main = read("../src/main.ts");
+  const hub = read("../src/resource-hub.ts");
+  assert.match(main, /this\.loadData\(\)/);
+  assert.match(main, /this\.saveData\(next\)/);
+  assert.match(hub, /不发送到 V500 服务器/);
+  assert.match(hub, /仅本地保存/);
+  assert.match(hub, /safeHttpsUrl/);
+  assert.match(hub, /行业筛选/);
+  assert.match(hub, /selectedIndustry/);
+  assert.match(hub, /item\.industries\.includes/);
+  assert.match(hub, /renderComparison/);
+  assert.match(hub, /我的资源库/);
+  assert.match(hub, /this\.showFavorites/);
+  assert.match(hub, /最多选择 4 项资源/);
+  assert.match(hub, /V500 独立评测：待评测/);
+  assert.match(hub, /许可证来源/);
+});
+
+test("resource hub is the primary ribbon and settings entry while plugin catalogue remains available", () => {
+  const main = read("../src/main.ts");
+  const settings = read("../src/settings-tab.ts");
+  assert.match(main, /Open V500 resource hub/);
+  assert.match(main, /open-plugin-compatibility-catalogue/);
+  assert.match(settings, /打开资源中心/);
+  assert.match(settings, /打开插件目录/);
+});
+
+
+
+test("resource hub exposes industry discovery and bounded comparison", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /行业筛选/);
+  assert.match(hub, /按行业筛选资源/);
+  assert.match(hub, /this\.selectedIndustry === "all"/);
+  assert.match(hub, /item\.industries\.includes/);
+  assert.match(hub, /最多选择 4 项资源/);
+  assert.match(hub, /this\.compareIds\.length < 4/);
+});
+
+test("cross-type featured view does not claim a single cross-type quality rank", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /非跨类型排名/);
+  assert.match(hub, /labels\[a\.type\]\.localeCompare/);
+});
+
+
+test("personal resource library can show only the current Vault's favorites", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /我的资源库/);
+  assert.match(hub, /this\.showFavorites = !this\.showFavorites/);
+  assert.match(hub, /!this\.showFavorites \|\| this\.state\.favorites\.includes/);
+  assert.match(hub, /我的资源库还是空的/);
+});
