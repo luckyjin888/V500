@@ -27,7 +27,8 @@ interface ResourceRecord {
   license: string;
   pricing: string;
   maintenance_status: string;
-  last_verified: string;
+  catalogued_at: string;
+  last_verified: string | null;
   evidence_status: string;
 }
 
@@ -90,7 +91,8 @@ const resourceRecords: ResourceRecord[] = [
     license: "unknown",
     pricing: "unknown",
     maintenance_status: "unknown",
-    last_verified: "2026-12-08",
+    catalogued_at: "2026-12-07",
+    last_verified: null,
     evidence_status: `插件风险等级：${plugin.risk_level}。平台兼容性必须以目录证据为准。`,
   })),
 ];
@@ -256,7 +258,8 @@ export class ResourceHubModal extends Modal {
       { label: "价格", value: (item) => item.pricing },
       { label: "许可证", value: (item) => item.license },
       { label: "维护状态", value: (item) => item.maintenance_status },
-      { label: "最后核验", value: (item) => item.last_verified },
+      { label: "目录收录日期", value: (item) => item.catalogued_at },
+      { label: "最后核验", value: (item) => item.last_verified || "未核验" },
       { label: "证据状态", value: (item) => item.evidence_status },
     ];
     for (const row of rows) {
@@ -337,7 +340,8 @@ export class ResourceHubModal extends Modal {
       metadata.createEl("span", { text: `许可：${item.license}` });
       metadata.createEl("span", { text: `价格：${item.pricing}` });
       metadata.createEl("span", { text: `维护：${item.maintenance_status}` });
-      metadata.createEl("span", { text: `核验：${item.last_verified}` });
+      metadata.createEl("span", { text: `收录：${item.catalogued_at}` });
+      metadata.createEl("span", { text: `核验：${item.last_verified || "未核验"}` });
       metadata.createEl("p", { text: `证据状态：${item.evidence_status}`, cls: "setting-item-description" });
 
       const actions = card.createDiv({ cls: "v500-resource-actions" });
