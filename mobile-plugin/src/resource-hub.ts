@@ -1,4 +1,4 @@
-import { App, Modal, Notice } from "obsidian";
+import { App, Modal, Notice, requestUrl } from "obsidian";
 import resourceData from "../../shared/resource-catalog.json";
 import pluginData from "../../shared/plugin-catalog.json";
 
@@ -6,6 +6,7 @@ type ResourceType =
   | "all"
   | "plugin"
   | "knowledge-base"
+  | "obsidian-knowledge-base"
   | "open-source-project"
   | "ai-model-service"
   | "software-tool"
@@ -31,6 +32,7 @@ interface ResourceRecord {
   catalogued_at: string;
   last_verified: string | null;
   evidence_status: string;
+  subcategories?: string[];
 }
 
 interface ResourceCatalog {
@@ -60,6 +62,13 @@ export interface ResourceHubState {
   status: Record<string, "want-to-try" | "using" | "retired">;
   ratings: Record<string, number>;
   notes: Record<string, string>;
+  githubMetrics: Record<string, GitHubMetrics>;
+}
+
+interface GitHubMetrics {
+  repository: string; stars: number; forks: number; openIssues: number; watchers: number;
+  createdAt: string; updatedAt: string; pushedAt: string | null; license: string;
+  archived: boolean; latestRelease: string | null; releaseDownloads: number; releasesScanned: number; checkedAt: string;
 }
 
 const catalog = resourceData as ResourceCatalog;
@@ -69,6 +78,7 @@ const labels: Record<ResourceType, string> = {
   all: "综合精选",
   plugin: "插件",
   "knowledge-base": "知识库",
+  "obsidian-knowledge-base": "Obsidian 知识库与 Vault",
   "open-source-project": "开源项目",
   "ai-model-service": "AI 模型与服务",
   "software-tool": "软件工具",
@@ -114,6 +124,7 @@ function normalizeState(value: Partial<ResourceHubState> | null | undefined): Re
     status: value?.status && typeof value.status === "object" ? value.status : {},
     ratings: value?.ratings && typeof value.ratings === "object" ? value.ratings : {},
     notes: value?.notes && typeof value.notes === "object" ? value.notes : {},
+    githubMetrics: value?.githubMetrics && typeof value.githubMetrics === "object" ? value.githubMetrics : {},
   };
 }
 
@@ -126,6 +137,8 @@ export class ResourceHubModal extends Modal {
   private query = "";
   private compareIds: string[] = [];
   private showComparison = false;
+  private selectedSubcategory = "all";
+  private sortBy: "editorial" | "stars" | "downloads" | "recent" = "editorial";
 
   constructor(
     app: App,
@@ -167,7 +180,7 @@ export class ResourceHubModal extends Modal {
       return;
     }
     contentEl.createEl("p", {
-      text: "发现插件、知识库、开源项目、AI 模型、软件工具、工作流、数据集与模板。",
+      text: "发现插件、Obsidian Vault、知识库、开源项目、AI 模型、软件工具、工作流、数据集与模板。",
       cls: "setting-item-description",
     });
 
@@ -213,6 +226,19 @@ export class ResourceHubModal extends Modal {
       this.selectedIndustry = industrySelect.value;
       this.render();
     });
+
+    if (this.selectedType === "obsidian-knowledge-base") {
+      const subcategory = contentEl.createEl("select", { attr: { "aria-label": "Obsidian 知识库细分类别" } });
+      subcategory.createEl("option", { value: "all", text: "全部 Obsidian 知识库" });
+      const categories = [...new Set(resourceRecords.filter((item) => item.type === "obsidian-knowledge-base").flatMap((item) => item.subcategories || []))].sort();
+      for (const value of categories) subcategory.createEl("option", { value, text: value });
+      subcategory.value = this.selectedSubcategory;
+      subcategory.addEventListener("change", () => { this.selectedSubcategory = subcategory.value; this.render(); });
+    }
+    const sort = contentEl.createEl("select", { attr: { "aria-label": "资源排序方式" } });
+    for (const option of [{value:"editorial",label:"V500 编辑顺序"},{value:"stars",label:"GitHub Stars 从高到低"},{value:"downloads",label:"Release 下载量从高到低"},{value:"recent",label:"最近推送优先"}]) sort.createEl("option", { value: option.value, text: option.label });
+    sort.value = this.sortBy;
+    sort.addEventListener("change", () => { this.sortBy = sort.value as typeof this.sortBy; this.renderResults(); });
 
     const libraryButton = contentEl.createEl("button", {
       text: this.showFavorites ? "返回全部资源" : `我的资源库（${this.state.favorites.length}）`,
@@ -271,6 +297,42 @@ export class ResourceHubModal extends Modal {
     }
   }
 
+  private githubRepository(value: string): string | null {
+    try {
+      const url = new URL(value);
+      if (url.hostname.toLowerCase() !== "github.com") return null;
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (parts.length < 2 || ["topics", "orgs", "users", "collections", "marketplace"].includes(parts[0])) return null;
+      return `${parts[0]}/${parts[1].replace(/\.git$/, "")}`;
+    } catch { return null; }
+  }
+
+  private async refreshGitHubMetrics(resourceId: string, repository: string): Promise<void> {
+    try {
+      const [repoResponse, releasesResponse] = await Promise.all([
+        requestUrl({ url: `https://api.github.com/repos/${repository}`, headers: { Accept: "application/vnd.github+json" } }),
+        requestUrl({ url: `https://api.github.com/repos/${repository}/releases?per_page=100`, headers: { Accept: "application/vnd.github+json" } }),
+      ]);
+      if (repoResponse.status < 200 || repoResponse.status >= 300) throw new Error(`GitHub API 返回 ${repoResponse.status}`);
+      if (releasesResponse.status < 200 || releasesResponse.status >= 300) throw new Error(`Release API 返回 ${releasesResponse.status}`);
+      const repo = repoResponse.json as { stargazers_count:number; forks_count:number; open_issues_count:number; watchers_count:number; created_at:string; updated_at:string; pushed_at:string|null; license:{spdx_id:string|null}|null; archived:boolean };
+      const releases = releasesResponse.json as Array<{ tag_name:string; assets:Array<{download_count:number}> }>;
+      this.state.githubMetrics[resourceId] = {
+        repository, stars: repo.stargazers_count, forks: repo.forks_count,
+        openIssues: repo.open_issues_count, watchers: repo.watchers_count,
+        createdAt: repo.created_at, updatedAt: repo.updated_at, pushedAt: repo.pushed_at,
+        license: repo.license?.spdx_id || "unknown", archived: repo.archived,
+        latestRelease: releases[0]?.tag_name || null,
+        releaseDownloads: releases.reduce((sum, release) => sum + release.assets.reduce((n, asset) => n + asset.download_count, 0), 0),
+        releasesScanned: releases.length, checkedAt: new Date().toISOString(),
+      };
+      await this.persist();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "未知错误";
+      new Notice(`V500 获取 GitHub 指标失败：${message}。可能受到公开 API 限流影响。`);
+    }
+  }
+
   private renderResults(): void {
     const list = this.contentEl.querySelector(".v500-resource-hub-results") as HTMLDivElement | null;
     if (!list) return;
@@ -279,6 +341,7 @@ export class ResourceHubModal extends Modal {
     const normalized = this.query.trim().toLowerCase();
     const matches = resourceRecords
       .filter((item) => this.selectedType === "all" || item.type === this.selectedType)
+      .filter((item) => this.selectedSubcategory === "all" || (item.subcategories || []).includes(this.selectedSubcategory))
       .filter((item) => this.selectedIndustry === "all" || item.industries.includes(this.selectedIndustry))
       .filter((item) => !this.showFavorites || this.state.favorites.includes(item.id))
       .filter((item) => {
@@ -287,6 +350,11 @@ export class ResourceHubModal extends Modal {
         return haystack.includes(normalized);
       })
       .sort((a, b) => {
+        const metricA = this.state.githubMetrics[a.id];
+        const metricB = this.state.githubMetrics[b.id];
+        if (this.sortBy === "stars") return (metricB?.stars ?? -1) - (metricA?.stars ?? -1);
+        if (this.sortBy === "downloads") return (metricB?.releaseDownloads ?? -1) - (metricA?.releaseDownloads ?? -1);
+        if (this.sortBy === "recent") return (metricB?.pushedAt || "").localeCompare(metricA?.pushedAt || "");
         if (this.selectedType === "all") {
           return labels[a.type].localeCompare(labels[b.type])
             || (a.editorial_rank ?? 999) - (b.editorial_rank ?? 999)
@@ -322,6 +390,7 @@ export class ResourceHubModal extends Modal {
       const evaluationCriteria: Record<Exclude<ResourceType, "all">, string> = {
         plugin: "功能、易用性、稳定性、兼容性、维护、安全",
         "knowledge-base": "来源可信度、准确性、覆盖度、更新频率、检索效果、许可",
+        "obsidian-knowledge-base": "Vault 完整度、结构设计、可复用性、维护状态、插件权限与许可",
         "open-source-project": "代码质量、文档、测试、维护、许可证、安全",
         "ai-model-service": "任务能力、延迟、成本、可靠性、隐私",
         "software-tool": "核心功能、体验、稳定性、平台支持、价格、数据可迁移性",
@@ -338,6 +407,8 @@ export class ResourceHubModal extends Modal {
         cls: "setting-item-description",
       });
 
+      if (item.subcategories?.length) card.createEl("p", { text: `细分类别：${item.subcategories.join("、")}`, cls: "setting-item-description" });
+
       const metadata = card.createDiv({ cls: "v500-resource-metadata" });
       metadata.createEl("span", { text: `许可：${item.license}` });
       metadata.createEl("span", { text: `价格：${item.pricing}` });
@@ -345,6 +416,21 @@ export class ResourceHubModal extends Modal {
       metadata.createEl("span", { text: `收录：${item.catalogued_at}` });
       metadata.createEl("span", { text: `核验：${item.last_verified || "未核验"}` });
       metadata.createEl("p", { text: `证据状态：${item.evidence_status}`, cls: "setting-item-description" });
+
+      const githubRepository = this.githubRepository(item.source_url);
+      if (githubRepository) {
+        const metrics = this.state.githubMetrics[item.id];
+        const github = card.createDiv({ cls: "v500-resource-github" });
+        github.createEl("strong", { text: "GitHub 社区数据" });
+        if (metrics) {
+          github.createEl("p", { text: `★ Stars：${metrics.stars.toLocaleString()} · Forks：${metrics.forks.toLocaleString()} · 开放 Issues/PRs：${metrics.openIssues.toLocaleString()} · Watchers：${metrics.watchers.toLocaleString()}` });
+          github.createEl("p", { text: `最新 Release：${metrics.latestRelease || "无/未发布"} · Release 附件下载：${metrics.releaseDownloads.toLocaleString()}（扫描最近 ${metrics.releasesScanned} 个 Release）` });
+          github.createEl("p", { text: `创建：${metrics.createdAt.slice(0,10)} · 最近更新：${metrics.updatedAt.slice(0,10)} · 最近推送：${metrics.pushedAt?.slice(0,10) || "未知"} · 许可证：${metrics.license} · 已归档：${metrics.archived ? "是" : "否"}` });
+          github.createEl("p", { text: `数据检查时间：${metrics.checkedAt}。Stars 代表关注度，不代表质量或真实用户数；下载量不是安装人数。`, cls: "setting-item-description" });
+        } else github.createEl("p", { text: "尚未获取 GitHub 实时数据。点击刷新后读取公开仓库指标。", cls: "setting-item-description" });
+        const refresh = github.createEl("button", { text: metrics ? "刷新 GitHub 指标" : "获取 GitHub 指标" });
+        refresh.addEventListener("click", async () => { refresh.disabled = true; refresh.setText("正在读取…"); await this.refreshGitHubMetrics(item.id, githubRepository); this.renderResults(); });
+      }
 
       const actions = card.createDiv({ cls: "v500-resource-actions" });
       const officialUrl = safeHttpsUrl(item.official_url);
