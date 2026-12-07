@@ -15,15 +15,14 @@ This repository is the single product source of truth. V500 has two coordinated 
 
 ## Using the V500 Obsidian adapter
 
-After the Community Directory submission is approved and V500 is available in Obsidian:
+After installing and enabling V500 from Settings → Community plugins:
 
-1. Install and enable V500 from Settings → Community plugins.
-2. Open the command palette and run "Open plugin compatibility catalogue".
-3. Search the bundled catalogue, review each platform's evidence and risk notes, and inspect the selected plugin's latest stable GitHub Release.
-4. Verify the downloaded release assets before requesting installation. Installation requires explicit confirmation, creates a backup, and changes only allowlisted runtime files.
-5. Use the shared-plugin-policy commands to preview or manage the current Vault's desired-plugin list.
+1. Click the **blocks icon** in Obsidian's left ribbon to open the plugin compatibility catalogue. The command palette entry **Open plugin compatibility catalogue** remains available as an alternative.
+2. Search the bundled catalogue, review each platform's evidence and risk notes, and inspect the selected plugin's latest stable GitHub Release.
+3. Review installation eligibility. The installer requires explicit confirmation, creates a backup, and changes only allowlisted runtime files.
+4. Use the shared-plugin-policy commands to preview or manage the current Vault's desired-plugin list.
 
-**Current release-candidate limitation:** all catalogue platform entries are still unverified, so the safety gate currently blocks third-party installation. Do not interpret isDesktopOnly=false or CI success as proof of device compatibility. Batch install, enable/disable/uninstall, and arbitrary third-party settings backup are not available in this adapter.
+**Current safety limitation:** catalogue entries without verified platform evidence remain blocked from installation. Do not interpret isDesktopOnly=false or CI success as proof of device compatibility. Batch install, enable/disable/uninstall, and arbitrary third-party settings backup are not available in this adapter.
 
 ## 中文文档
 

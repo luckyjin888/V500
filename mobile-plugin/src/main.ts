@@ -6,6 +6,10 @@ import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 
 export default class CrossPlatformPluginManager extends Plugin {
   async onload(): Promise<void> {
+    this.addRibbonIcon("blocks", "Open V500 plugin catalogue", () => {
+      new PluginCatalogModal(this.app).open();
+    });
+
     this.addCommand({
       id: "show-device-platform",
       name: "Show current device platform",

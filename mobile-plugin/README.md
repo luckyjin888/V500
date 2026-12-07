@@ -4,11 +4,12 @@ V500 is the Obsidian Community Plugin runtime form of the V500 product. This rep
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current development version: `0.1.0`
+- Current development version: `0.1.2`
 - License: GPL-3.0-only
 
 ## Features in this adapter
 
+- Open the plugin compatibility catalogue from the Obsidian left ribbon or command palette.
 - Search the bundled plugin catalogue by plugin name or ID.
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
@@ -67,10 +68,6 @@ npm run verify
 
 The CI workflow packages a flat ZIP containing `main.js`, `manifest.json`, and `styles.css` when present. The Actions artifact is a test package, not a formal GitHub Release or an approved Community Directory listing.
 
-## Test installation
-
-Use the ZIP artifact from a successful GitHub Actions run for this PR. On mobile, use a trusted ZIP installer that supports your Obsidian platform. If iOS/iPadOS cannot access the downloaded ZIP through the chosen installer, use a trusted desktop-based test route rather than manually modifying hidden vault folders.
-
 ## Official release status
 
-This branch is a development candidate, not a published 1.0.0 release and not an approved Community Plugin listing. Follow [the release readiness checklist](../docs/OBSIDIAN_PLUGIN_RELEASE_READINESS.md) before creating a version tag or submitting it to the Community Directory.
+This adapter is distributed through the V500 repository's versioned GitHub Releases. A GitHub Release is separate from Obsidian's Community Directory approval and in-app Browse availability. Do not claim official directory approval until Obsidian accepts the listing.
