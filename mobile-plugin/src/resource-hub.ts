@@ -19,7 +19,7 @@ interface GithubStats {
   stars: number;
   forks: number;
   open_issues: number;
-  watchers: number;
+  watchers: number | null;
   created_at: string;
   updated_at: string;
   pushed_at: string | null;
@@ -347,7 +347,7 @@ export class ResourceHubModal extends Modal {
       { label: "证据状态", value: (item) => item.evidence_status },
       { label: "GitHub Stars", value: (item) => String(this.state.githubStats[item.id]?.stars ?? item.github_snapshot?.stars ?? "未知") },
       { label: "GitHub Forks", value: (item) => String(this.state.githubStats[item.id]?.forks ?? item.github_snapshot?.forks ?? "未知") },
-      { label: "GitHub Watchers", value: (item) => this.state.githubStats[item.id] ? String(this.state.githubStats[item.id].watchers) : "刷新后获取" },
+      { label: "GitHub Watchers", value: (item) => this.state.githubStats[item.id] && typeof this.state.githubStats[item.id].watchers === "number" ? String(this.state.githubStats[item.id].watchers) : "刷新后获取" },
       { label: "Release 下载量（最多最近100个）", value: (item) => String(this.state.githubStats[item.id]?.release_downloads ?? item.github_snapshot?.release_downloads ?? "未知") },
     ];
     for (const row of rows) {
@@ -499,7 +499,7 @@ export class ResourceHubModal extends Modal {
           const metricValues = [
             ["Stars", formatCount(stats.stars)],
             ["Forks", formatCount(stats.forks)],
-            ["Watchers", this.state.githubStats[item.id] ? formatCount(this.state.githubStats[item.id].watchers) : "刷新后获取"],
+            ["Watchers", this.state.githubStats[item.id] && typeof this.state.githubStats[item.id].watchers === "number" ? formatCount(this.state.githubStats[item.id].watchers) : "刷新后获取"],
             ["开放 Issues/PRs", formatCount(stats.open_issues)],
             ["Release 下载量", `${formatCount(stats.release_downloads)}（扫描 ${stats.release_count_scanned} 个 Release）`],
             ["最新 Release", stats.latest_release || "无正式 Release"],
