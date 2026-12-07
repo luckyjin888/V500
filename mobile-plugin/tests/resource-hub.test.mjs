@@ -62,6 +62,8 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /repoData\.subscribers_count/);
   assert.doesNotMatch(hub, /repoData\.watchers_count/);
   assert.match(hub, /GitHub Watchers/);
+  assert.match(hub, /repoResponse\.status < 200/);
+  assert.match(hub, /releasesResponse\.status < 200/);
 });
 
 test("resource hub is the primary ribbon and settings entry while plugin catalogue remains available", () => {
