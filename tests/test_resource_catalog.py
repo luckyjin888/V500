@@ -39,6 +39,29 @@ class ResourceCatalogTests(unittest.TestCase):
             self.assertGreaterEqual(snapshot["release_downloads"], 0)
             self.assertEqual(snapshot["collected_at"], "2026-12-08")
 
+    def test_unverified_seed_watchers_are_null_not_copied_from_stars(self):
+        for item in self.catalog["resources"]:
+            snapshot = item.get("github_snapshot")
+            if snapshot:
+                self.assertIsNone(snapshot["watchers"])
+
+    def test_malformed_pushed_at_timestamp_is_rejected(self):
+        candidate = dict(self.catalog)
+        candidate["resources"] = [dict(item) for item in self.catalog["resources"]]
+        target = next(item for item in candidate["resources"] if item.get("github_snapshot"))
+        target["github_snapshot"] = dict(target["github_snapshot"])
+        target["github_snapshot"]["pushed_at"] = "not-a-date"
+        self.assertTrue(any("pushed_at must be an ISO" in error for error in validator.validate(candidate)))
+
+    def test_null_pushed_at_and_watchers_are_allowed_when_unverified(self):
+        candidate = dict(self.catalog)
+        candidate["resources"] = [dict(item) for item in self.catalog["resources"]]
+        target = next(item for item in candidate["resources"] if item.get("github_snapshot"))
+        target["github_snapshot"] = dict(target["github_snapshot"])
+        target["github_snapshot"]["pushed_at"] = None
+        target["github_snapshot"]["watchers"] = None
+        self.assertEqual(validator.validate(candidate), [])
+
     def test_quantitative_finance_resources_are_present_and_license_uncertainty_is_explicit(self):
         by_id = {item["id"]: item for item in self.catalog["resources"]}
         for resource_id in ("quant-backtesting-py", "quant-vectorbt", "quant-quantlib", "quant-freqtrade", "quant-ccxt"):
