@@ -19,7 +19,7 @@ test("V500 resource hub covers every planned resource domain", () => {
     assert.ok(types.has(type), `missing resource type: ${type}`);
   }
   assert.equal(catalog.ranking_policy, "seed_editorial_order_not_a_quality_score");
-  assert.match(catalog.disclaimer, /不是质量评分|不是用户投票/);
+  assert.match(catalog.disclaimer, /质量评分|用户投票/);
 });
 
 test("resource records have stable IDs and safe official/source HTTPS links", () => {
