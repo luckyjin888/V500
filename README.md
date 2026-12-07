@@ -12,7 +12,7 @@ This repository is the single product source of truth. V500 has two coordinated 
 
 - Product architecture and roadmap: `docs/PROJECT_OVERVIEW.md` and `docs/V500_ECOSYSTEM_PLATFORM_ROADMAP.md`
 - Obsidian runtime adapter: `mobile-plugin/`
-- Resource catalogue and schema: `shared/resource-catalog.json`, `shared/resource-catalog.schema.json`
+- Resource catalogue, schema, and ranking governance: `shared/resource-catalog.json`, `shared/resource-catalog.schema.json`, `docs/RESOURCE_CATALOG.md`
 - Release readiness and acceptance gates: `docs/OBSIDIAN_PLUGIN_RELEASE_READINESS.md`
 - Community plugin manifest: `manifest.json`
 
@@ -23,7 +23,7 @@ After installing and enabling V500 from Settings → Community plugins:
 1. Click the **blocks icon** in Obsidian's left ribbon to open the V500 resource hub.
 2. Browse the cross-category curated starter list or filter by plugins, knowledge bases, open-source projects, AI models, software tools, workflows, datasets, and templates; use the industry selector for video production, CAD/engineering, finance, research, design, and other available industries.
 3. Use each resource's official/source links. Unknown pricing, license, and maintenance fields are intentionally not guessed.
-4. Compare up to four resources side by side, then save personal favorites, usage status, a 1–5 personal rating, and private notes. These remain in this Vault's V500 plugin data.
+4. Compare up to four resources side by side, then save personal favorites, usage status, a 1–5 personal rating, and private notes. Open **我的资源库** to review your saved favorites. These remain in this Vault's V500 plugin data.
 5. Open **插件目录** from V500 settings or the command palette to use the existing plugin compatibility and safe-install workflow.
 
 The resource hub's first curated order is editorial navigation only. It must not be presented as a real-time leaderboard or a measured quality score. Resource-level review, pricing, license, and maintenance evidence must be completed before making stronger claims.
