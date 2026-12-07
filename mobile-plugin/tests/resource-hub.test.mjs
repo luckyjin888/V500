@@ -78,3 +78,12 @@ test("cross-type featured view does not claim a single cross-type quality rank",
   assert.match(hub, /非跨类型排名/);
   assert.match(hub, /labels\[a\.type\]\.localeCompare/);
 });
+
+
+test("personal resource library can show only the current Vault's favorites", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /我的资源库/);
+  assert.match(hub, /this\.showFavorites = !this\.showFavorites/);
+  assert.match(hub, /!this\.showFavorites \|\| this\.state\.favorites\.includes/);
+  assert.match(hub, /我的资源库还是空的/);
+});
