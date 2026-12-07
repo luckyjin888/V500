@@ -1,3 +1,16 @@
+## [0.2.1] - 2026-12-08
+
+### Added
+- Add a dedicated Obsidian knowledge-base and Vault category with subcategories for templates, research, AI/LLM, technical notes, official help, and Vault discovery indexes.
+- Add eight curated public Obsidian Vault, knowledge-base, and documentation resources.
+- Display on-demand GitHub repository metrics: Stars, Forks, open Issues/PRs, watchers, latest Release, summed Release asset downloads (up to the latest 100 releases), detected license, archive state, and repository timestamps.
+- Add manual metric refresh, Vault-local caching, and sorting by Stars, Release downloads, and latest push.
+
+### Transparency and privacy
+- GitHub metrics are read-only public repository metadata. Refreshes do not send Vault notes, personal ratings, API keys, or private configuration.
+- Stars indicate community attention, not quality or actual users. Release asset downloads are not unique users or total installations.
+- Cached metrics show their collection time. GitHub public API rate limits may apply.
+
 ## [0.1.3] - 2026-12-08
 
 ### Added
