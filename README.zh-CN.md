@@ -319,3 +319,6 @@ python3 tools/20y_capture.py "https://youtu.be/VIDEO_ID" --vault "/path/to/Compa
 ```
 
 默认保存到 Vault 的 `资料收藏/20Y/`，自动识别网页/YouTube，拒绝重复来源和不安全路径。网页正文由官方 [Obsidian Web Clipper](https://obsidian.md/help/web-clipper) 剪藏；YouTube 字幕由 YTranscript / YouTube Transcript Fetcher 提取；无可用字幕时再使用 Whisper。管理器不重写这些引擎，不抓取网络内容、不上传笔记、不调用云端 AI。完整流程、模板结构和隐私边界见 [20Y 工作流说明](docs/web-clipper/README.md)。
+
+
+V500 0.2.1 新增 Obsidian 知识库与 Vault 独立分类、细分标签，以及 GitHub Stars、Forks、开放 Issues/PRs、Release 附件下载量和仓库更新时间的按需读取与本地缓存。Stars 仅代表社区关注度，不等于质量或真实用户数；Release 下载量不等于安装人数。
