@@ -62,13 +62,15 @@ test("resource hub is the primary ribbon and settings entry while plugin catalog
 });
 
 
-test("resource hub exposes industry and private-favorites filters", () => {
+
+test("resource hub exposes industry discovery and bounded comparison", () => {
   const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /行业排行榜/);
   assert.match(hub, /按行业筛选资源/);
-  assert.match(hub, /全部行业/);
-  assert.match(hub, /只看我的收藏/);
-  assert.match(hub, /this\.selectedIndustry === "全部行业"/);
-  assert.match(hub, /this\.showFavorites \|\| this\.state\.favorites\.includes/);
+  assert.match(hub, /this\.selectedIndustry === "all"/);
+  assert.match(hub, /item\.industries\.includes/);
+  assert.match(hub, /最多选择 4 项资源/);
+  assert.match(hub, /this\.compareIds\.length < 4/);
 });
 
 test("cross-type featured view does not claim a single cross-type quality rank", () => {
