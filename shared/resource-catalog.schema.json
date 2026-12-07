@@ -193,7 +193,10 @@
               "minimum": 0
             },
             "watchers": {
-              "type": "integer",
+              "type": [
+                "integer",
+                "null"
+              ],
               "minimum": 0
             },
             "created_at": {
