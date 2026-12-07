@@ -1,4 +1,5 @@
 import { Notice, Plugin } from "obsidian";
+import { V500SettingTab } from "./settings-tab";
 import { detectRuntimePlatform, isMobileRuntime } from "./platform";
 import { PluginCatalogModal } from "./catalog-view";
 import { SharedPolicyBackupPreviewModal, SharedPolicyPreviewModal } from "./shared-policy-view";
@@ -6,9 +7,9 @@ import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 
 export default class CrossPlatformPluginManager extends Plugin {
   async onload(): Promise<void> {
-    this.addRibbonIcon("blocks", "Open V500 plugin catalogue", () => {
-      new PluginCatalogModal(this.app).open();
-    });
+    const openCatalogue = (): void => new PluginCatalogModal(this.app).open();
+    this.addRibbonIcon("blocks", "Open V500 plugin catalogue", openCatalogue);
+    this.addSettingTab(new V500SettingTab(this.app, this, openCatalogue));
 
     this.addCommand({
       id: "show-device-platform",

@@ -124,5 +124,25 @@ class PluginCatalogTests(unittest.TestCase):
         self.assertTrue(any("must define exactly" in e for e in validate_catalog(broken)))
 
 
+    def test_optional_resource_links_accept_safe_https_urls(self):
+        plugin = copy.deepcopy(self.catalog["plugins"][0])
+        plugin.update({
+            "docs_url": "https://example.org/docs",
+            "issues_url": "https://github.com/example/plugin/issues",
+            "changelog_url": "https://example.org/changelog",
+            "funding_url": "https://github.com/sponsors/example",
+        })
+        candidate = copy.deepcopy(self.catalog)
+        candidate["plugins"][0] = plugin
+        self.assertEqual(validate_catalog(candidate), [])
+
+    def test_optional_resource_links_reject_non_https_and_malformed_urls(self):
+        for unsafe_url in ("http://example.org", "javascript:alert(1)", "https:///missing-host"):
+            with self.subTest(url=unsafe_url):
+                candidate = copy.deepcopy(self.catalog)
+                candidate["plugins"][0]["docs_url"] = unsafe_url
+                self.assertTrue(any("docs_url must be an absolute HTTPS URL" in error for error in validate_catalog(candidate)))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,13 @@
+## [0.1.3] - 2026-12-08
+
+### Added
+- Register a V500 settings tab so the plugin appears in Obsidian's Community plugins settings navigation.
+- Add a card-level Options menu with a safe HTTPS project link and copy-link action.
+- Support optional documentation, issue tracker, changelog, and funding links when explicitly present in catalogue metadata.
+
+### Safety
+- Keep third-party plugin enable, disable, and uninstall actions in Obsidian's native controls; V500 does not delete third-party plugin data.
+
 # Changelog
 
 ## [Unreleased]
