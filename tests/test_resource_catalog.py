@@ -24,6 +24,15 @@ class ResourceCatalogTests(unittest.TestCase):
         types = {item["type"] for item in self.catalog["resources"]}
         self.assertEqual(types, validator.RESOURCE_TYPES)
 
+
+    def test_quantitative_finance_resources_are_present_and_license_uncertainty_is_explicit(self):
+        by_id = {item["id"]: item for item in self.catalog["resources"]}
+        for resource_id in ("quant-backtesting-py", "quant-vectorbt", "quant-quantlib", "quant-freqtrade", "quant-ccxt"):
+            self.assertIn(resource_id, by_id)
+            self.assertIn("金融量化", by_id[resource_id]["industries"])
+        self.assertIn("NOASSERTION", by_id["quant-vectorbt"]["license"])
+        self.assertIn("NOASSERTION", by_id["quant-quantlib"]["license"])
+
     def test_http_and_malformed_urls_are_rejected(self):
         for value in ("http://example.com", "javascript:alert(1)", "https:///missing-host", "https://example.com:abc", "https://example.com:65536"):
             with self.subTest(value=value):
