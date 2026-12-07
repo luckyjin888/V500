@@ -118,3 +118,19 @@
   min-width: 12rem;
   max-width: 100%;
 }
+
+.v500-resource-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.v500-resource-compare-table th,
+.v500-resource-compare-table td {
+  border: 1px solid var(--background-modifier-border);
+  padding: 0.45rem;
+  min-width: 9rem;
+  text-align: left;
+  vertical-align: top;
+}
