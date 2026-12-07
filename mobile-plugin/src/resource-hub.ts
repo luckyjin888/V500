@@ -1,0 +1,324 @@
+import { App, Modal, Notice } from "obsidian";
+import resourceData from "../../shared/resource-catalog.json";
+import pluginData from "../../shared/plugin-catalog.json";
+
+type ResourceType =
+  | "all"
+  | "plugin"
+  | "knowledge-base"
+  | "open-source-project"
+  | "ai-model-service"
+  | "software-tool"
+  | "workflow-agent"
+  | "dataset"
+  | "template-resource";
+
+interface ResourceRecord {
+  id: string;
+  name: string;
+  type: Exclude<ResourceType, "all">;
+  summary: string;
+  official_url: string;
+  source_url: string;
+  industries: string[];
+  tasks: string[];
+  editorial_rank?: number;
+  rank_reason: string;
+  license: string;
+  pricing: string;
+  maintenance_status: string;
+  last_verified: string;
+  evidence_status: string;
+}
+
+interface ResourceCatalog {
+  catalog_version: number;
+  generated_at: string;
+  disclaimer: string;
+  resources: ResourceRecord[];
+}
+
+interface PluginCatalogEntry {
+  id: string;
+  name: string;
+  upstream_url: string | null;
+  risk_level: string;
+  risk_notes: string[];
+  platforms: Record<string, { status: string; evidence: string }>;
+  capabilities?: string[];
+  recommended_role?: string;
+}
+
+interface PluginCatalog {
+  plugins: PluginCatalogEntry[];
+}
+
+export interface ResourceHubState {
+  favorites: string[];
+  status: Record<string, "want-to-try" | "using" | "retired">;
+  ratings: Record<string, number>;
+  notes: Record<string, string>;
+}
+
+const catalog = resourceData as ResourceCatalog;
+const plugins = (pluginData as PluginCatalog).plugins;
+
+const labels: Record<ResourceType, string> = {
+  all: "综合精选",
+  plugin: "插件",
+  "knowledge-base": "知识库",
+  "open-source-project": "开源项目",
+  "ai-model-service": "AI 模型与服务",
+  "software-tool": "软件工具",
+  "workflow-agent": "工作流与智能体",
+  dataset: "数据集",
+  "template-resource": "模板与资源包",
+};
+
+const resourceRecords: ResourceRecord[] = [
+  ...catalog.resources,
+  ...plugins.map((plugin): ResourceRecord => ({
+    id: `plugin-${plugin.id}`,
+    name: plugin.name,
+    type: "plugin",
+    summary: plugin.recommended_role || "Obsidian 社区插件；请查看平台兼容性证据与风险说明。",
+    official_url: plugin.upstream_url || "",
+    source_url: plugin.upstream_url || "",
+    industries: ["知识管理"],
+    tasks: plugin.capabilities || [],
+    rank_reason: "来自 V500 现有插件目录；不是用户评分或跨类型排名。",
+    license: "unknown",
+    pricing: "unknown",
+    maintenance_status: "unknown",
+    last_verified: "2026-12-08",
+    evidence_status: `插件风险等级：${plugin.risk_level}。平台兼容性必须以目录证据为准。`,
+  })),
+];
+
+function safeHttpsUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function normalizeState(value: Partial<ResourceHubState> | null | undefined): ResourceHubState {
+  return {
+    favorites: Array.isArray(value?.favorites) ? value.favorites.filter((item): item is string => typeof item === "string") : [],
+    status: value?.status && typeof value.status === "object" ? value.status : {},
+    ratings: value?.ratings && typeof value.ratings === "object" ? value.ratings : {},
+    notes: value?.notes && typeof value.notes === "object" ? value.notes : {},
+  };
+}
+
+export class ResourceHubModal extends Modal {
+  private readonly state: ResourceHubState;
+  private readonly saveState: (state: ResourceHubState) => Promise<void>;
+  private selectedType: ResourceType = "all";
+  private query = "";
+
+  constructor(
+    app: App,
+    state: Partial<ResourceHubState> | null | undefined,
+    saveState: (state: ResourceHubState) => Promise<void>,
+  ) {
+    super(app);
+    this.state = normalizeState(state);
+    this.saveState = saveState;
+    this.modalEl.addClass("v500-resource-hub-modal");
+  }
+
+  onOpen(): void {
+    this.render();
+  }
+
+  private async persist(): Promise<void> {
+    try {
+      await this.saveState(this.state);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "保存失败";
+      new Notice(`V500 个人资源库保存失败：${message}`);
+    }
+  }
+
+  private render(): void {
+    const { contentEl } = this;
+    contentEl.empty();
+    contentEl.createEl("h2", { text: "V500 全生态资源中心" });
+    contentEl.createEl("p", {
+      text: "发现插件、知识库、开源项目、AI 模型、软件工具、工作流、数据集与模板。",
+      cls: "setting-item-description",
+    });
+
+    const notice = contentEl.createDiv({ cls: "v500-resource-hub-notice" });
+    notice.createEl("strong", { text: "排行榜说明" });
+    notice.createEl("p", {
+      text: catalog.disclaimer,
+      cls: "setting-item-description",
+    });
+
+    const search = contentEl.createEl("input", {
+      type: "search",
+      placeholder: "搜索名称、用途、行业或任务",
+      attr: { "aria-label": "搜索 V500 资源" },
+    });
+    search.value = this.query;
+    search.addEventListener("input", () => {
+      this.query = search.value;
+      this.renderResults();
+    });
+
+    const nav = contentEl.createDiv({ cls: "v500-resource-hub-nav" });
+    (Object.keys(labels) as ResourceType[]).forEach((type) => {
+      const button = nav.createEl("button", { text: labels[type] });
+      button.addClass(type === this.selectedType ? "v500-resource-filter-active" : "v500-resource-filter");
+      button.setAttribute("aria-pressed", String(type === this.selectedType));
+      button.addEventListener("click", () => {
+        this.selectedType = type;
+        this.render();
+      });
+    });
+
+    contentEl.createEl("h3", { text: this.selectedType === "all" ? "全站综合精选" : `${labels[this.selectedType]}目录` });
+    contentEl.createEl("p", {
+      text: "资源序位是首期人工整理的目录展示顺序，不是实时热度、用户口碑或独立评测分数。未知信息会明确标记。",
+      cls: "setting-item-description",
+    });
+    contentEl.createDiv({ cls: "v500-resource-hub-results", attr: { "data-v500-results": "true" } });
+    this.renderResults();
+  }
+
+  private renderResults(): void {
+    const list = this.contentEl.querySelector(".v500-resource-hub-results") as HTMLDivElement | null;
+    if (!list) return;
+    list.empty();
+
+    const normalized = this.query.trim().toLowerCase();
+    const matches = resourceRecords
+      .filter((item) => this.selectedType === "all" || item.type === this.selectedType)
+      .filter((item) => {
+        if (!normalized) return true;
+        const haystack = [item.name, item.summary, ...item.industries, ...item.tasks].join(" ").toLowerCase();
+        return haystack.includes(normalized);
+      })
+      .sort((a, b) => {
+        if (this.selectedType === "all") {
+          return (a.editorial_rank ?? 999) - (b.editorial_rank ?? 999) || a.name.localeCompare(b.name);
+        }
+        return (a.editorial_rank ?? 999) - (b.editorial_rank ?? 999) || a.name.localeCompare(b.name);
+      });
+
+    if (matches.length === 0) {
+      list.createEl("p", { text: "没有找到匹配的资源。" });
+      return;
+    }
+
+    for (const item of matches) {
+      const card = list.createDiv({ cls: "v500-resource-card" });
+      const heading = card.createDiv({ cls: "v500-resource-card-heading" });
+      heading.createEl("h4", { text: item.name });
+      heading.createEl("span", {
+        text: labels[item.type],
+        cls: "v500-resource-type",
+      });
+      if (item.editorial_rank) {
+        card.createEl("p", {
+          text: `V500 编辑精选序位 #${item.editorial_rank} · ${item.rank_reason}`,
+          cls: "setting-item-description",
+        });
+      } else {
+        card.createEl("p", { text: item.rank_reason, cls: "setting-item-description" });
+      }
+      card.createEl("p", { text: item.summary });
+      card.createEl("p", {
+        text: `行业：${item.industries.join("、")} · 任务：${item.tasks.join("、")}`,
+        cls: "setting-item-description",
+      });
+
+      const metadata = card.createDiv({ cls: "v500-resource-metadata" });
+      metadata.createEl("span", { text: `许可：${item.license}` });
+      metadata.createEl("span", { text: `价格：${item.pricing}` });
+      metadata.createEl("span", { text: `维护：${item.maintenance_status}` });
+      metadata.createEl("span", { text: `核验：${item.last_verified}` });
+      metadata.createEl("p", { text: `证据状态：${item.evidence_status}`, cls: "setting-item-description" });
+
+      const actions = card.createDiv({ cls: "v500-resource-actions" });
+      const officialUrl = safeHttpsUrl(item.official_url);
+      if (officialUrl) {
+        const open = actions.createEl("button", { text: "官方网站" });
+        open.addEventListener("click", () => {
+          const win = this.containerEl.ownerDocument.defaultView;
+          win?.open(officialUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+      const sourceUrl = safeHttpsUrl(item.source_url);
+      if (sourceUrl && sourceUrl !== officialUrl) {
+        const source = actions.createEl("button", { text: "来源 / 仓库" });
+        source.addEventListener("click", () => {
+          const win = this.containerEl.ownerDocument.defaultView;
+          win?.open(sourceUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      const favorite = actions.createEl("button", {
+        text: this.state.favorites.includes(item.id) ? "已收藏 ★" : "收藏 ☆",
+      });
+      favorite.addEventListener("click", async () => {
+        const index = this.state.favorites.indexOf(item.id);
+        if (index >= 0) this.state.favorites.splice(index, 1);
+        else this.state.favorites.push(item.id);
+        await this.persist();
+        this.renderResults();
+      });
+
+      const status = actions.createEl("select", { attr: { "aria-label": `${item.name}个人使用状态` } });
+      const statusOptions: Array<{ value: string; label: string }> = [
+        { value: "", label: "未标记" },
+        { value: "want-to-try", label: "想试用" },
+        { value: "using", label: "正在使用" },
+        { value: "retired", label: "已弃用" },
+      ];
+      for (const option of statusOptions) status.createEl("option", { value: option.value, text: option.label });
+      status.value = this.state.status[item.id] || "";
+      status.addEventListener("change", async () => {
+        const value = status.value as ResourceHubState["status"][string] | "";
+        if (value) this.state.status[item.id] = value;
+        else delete this.state.status[item.id];
+        await this.persist();
+      });
+
+      const rating = card.createDiv({ cls: "v500-resource-rating" });
+      rating.createEl("span", { text: "我的评分：" });
+      for (let score = 1; score <= 5; score += 1) {
+        const button = rating.createEl("button", {
+          text: score <= (this.state.ratings[item.id] || 0) ? "★" : "☆",
+          attr: { "aria-label": `给${item.name}评${score}分` },
+        });
+        button.addEventListener("click", async () => {
+          if (this.state.ratings[item.id] === score) delete this.state.ratings[item.id];
+          else this.state.ratings[item.id] = score;
+          await this.persist();
+          this.renderResults();
+        });
+      }
+      rating.createEl("span", {
+        text: "仅保存在本 Vault 的 V500 个人数据中，不会上传或计入公共排行榜。",
+        cls: "setting-item-description",
+      });
+
+      const note = card.createEl("textarea", {
+        attr: { "aria-label": `${item.name}个人备注`, rows: "2" },
+        placeholder: "个人备注（仅本地保存）",
+      });
+      note.value = this.state.notes[item.id] || "";
+      note.addEventListener("change", async () => {
+        const value = note.value.trim();
+        if (value) this.state.notes[item.id] = value;
+        else delete this.state.notes[item.id];
+        await this.persist();
+      });
+    }
+  }
+}
