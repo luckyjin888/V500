@@ -105,3 +105,16 @@
   width: 100%;
   margin-top: 0.5rem;
 }
+
+.v500-resource-industry-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.v500-resource-industry-filter select {
+  min-width: 12rem;
+  max-width: 100%;
+}
