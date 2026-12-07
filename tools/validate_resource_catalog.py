@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "shared" / "resource-catalog.json"
 RESOURCE_TYPES = {
     "knowledge-base",
+    "obsidian-knowledge-base",
     "open-source-project",
     "ai-model-service",
     "software-tool",
