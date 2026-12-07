@@ -57,3 +57,19 @@ test("resource hub is the primary ribbon and settings entry while plugin catalog
   assert.match(settings, /打开资源中心/);
   assert.match(settings, /打开插件目录/);
 });
+
+
+test("resource hub exposes industry and private-favorites filters", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /按行业筛选资源/);
+  assert.match(hub, /全部行业/);
+  assert.match(hub, /只看我的收藏/);
+  assert.match(hub, /this\.selectedIndustry === "全部行业"/);
+  assert.match(hub, /this\.showFavorites \|\| this\.state\.favorites\.includes/);
+});
+
+test("cross-type featured view does not claim a single cross-type quality rank", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /非跨类型排名/);
+  assert.match(hub, /labels\[a\.type\]\.localeCompare/);
+});
