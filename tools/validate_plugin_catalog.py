@@ -6,12 +6,24 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "shared" / "plugin-catalog.json"
 STATUSES = {"verified", "declared_unverified", "incompatible", "unknown"}
 PLATFORMS = {"windows", "macos", "ios", "ipados", "android"}
 PLUGIN_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+OPTIONAL_URL_FIELDS = {"docs_url", "issues_url", "changelog_url", "funding_url"}
+
+
+def is_safe_https_url(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return parsed.scheme == "https" and bool(parsed.hostname) and not parsed.username and not parsed.password
+    except ValueError:
+        return False
 
 
 def validate_catalog(data: object) -> list[str]:
@@ -41,7 +53,7 @@ def validate_catalog(data: object) -> list[str]:
         return errors
     seen: set[str] = set()
     required = {"id", "name", "upstream_url", "manifest_is_desktop_only", "manifest_checked_at", "platforms", "risk_level", "risk_notes", "license", "catalog_notes"}
-    optional = {"capabilities", "recommended_role", "default_enabled", "overlap_with"}
+    optional = {"capabilities", "recommended_role", "default_enabled", "overlap_with"} | OPTIONAL_URL_FIELDS
     plugin_ids = {item.get("id") for item in plugins if isinstance(item, dict)}
     for index, plugin in enumerate(plugins):
         prefix = f"plugins[{index}]"
@@ -50,6 +62,9 @@ def validate_catalog(data: object) -> list[str]:
             continue
         if not required.issubset(plugin) or not set(plugin).issubset(required | optional):
             errors.append(f"{prefix} fields do not match the catalogue contract")
+        for field in OPTIONAL_URL_FIELDS:
+            if field in plugin and plugin[field] is not None and not is_safe_https_url(plugin[field]):
+                errors.append(f"{prefix}.{field} must be an absolute HTTPS URL or null")
         pid = plugin.get("id")
         if not isinstance(pid, str) or not PLUGIN_ID.fullmatch(pid):
             errors.append(f"{prefix}.id is invalid")
@@ -59,7 +74,7 @@ def validate_catalog(data: object) -> list[str]:
             seen.add(pid)
         if not isinstance(plugin.get("name"), str) or not plugin["name"].strip():
             errors.append(f"{prefix}.name must be non-empty")
-        if plugin.get("upstream_url") is not None and (not isinstance(plugin["upstream_url"], str) or not plugin["upstream_url"].startswith("https://")):
+        if plugin.get("upstream_url") is not None and not is_safe_https_url(plugin.get("upstream_url")):
             errors.append(f"{prefix}.upstream_url must be HTTPS or null")
         desktop = plugin.get("manifest_is_desktop_only")
         if desktop not in (True, False, None):
