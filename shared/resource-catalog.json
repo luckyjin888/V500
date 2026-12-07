@@ -463,7 +463,8 @@
       "maintenance_status": "unknown",
       "catalogued_at": "2026-12-08",
       "last_verified": null,
-      "evidence_status": "GitHub repository metadata checked 2026-12-08; strategy correctness and security not independently audited."
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; strategy correctness and security not independently audited.",
+      "license_url": null
     },
     {
       "id": "quant-vectorbt",
@@ -488,7 +489,8 @@
       "maintenance_status": "unknown",
       "catalogued_at": "2026-12-08",
       "last_verified": null,
-      "evidence_status": "GitHub repository metadata checked 2026-12-08; license not asserted by repository metadata."
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; license not asserted by repository metadata.",
+      "license_url": null
     },
     {
       "id": "quant-quantlib",
@@ -513,7 +515,8 @@
       "maintenance_status": "unknown",
       "catalogued_at": "2026-12-08",
       "last_verified": null,
-      "evidence_status": "GitHub repository metadata checked 2026-12-08; license not asserted by repository metadata."
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; license not asserted by repository metadata.",
+      "license_url": null
     },
     {
       "id": "quant-freqtrade",
@@ -538,7 +541,8 @@
       "maintenance_status": "unknown",
       "catalogued_at": "2026-12-08",
       "last_verified": null,
-      "evidence_status": "GitHub repository metadata checked 2026-12-08; no trading-performance or security endorsement."
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; no trading-performance or security endorsement.",
+      "license_url": null
     },
     {
       "id": "quant-ccxt",
@@ -564,7 +568,8 @@
       "maintenance_status": "unknown",
       "catalogued_at": "2026-12-08",
       "last_verified": null,
-      "evidence_status": "GitHub repository metadata checked 2026-12-08; exchange behavior and operational safety not independently audited."
+      "evidence_status": "GitHub repository metadata checked 2026-12-08; exchange behavior and operational safety not independently audited.",
+      "license_url": null
     }
   ]
 }
