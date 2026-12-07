@@ -492,6 +492,7 @@ export class ResourceHubModal extends Modal {
       const githubRepo = githubRepoFromUrl(item.source_url) || githubRepoFromUrl(item.official_url);
       if (githubRepo) {
         const stats = this.state.githubStats[item.id] || item.github_snapshot || null;
+        const liveWatchers = this.state.githubStats[item.id]?.watchers;
         const githubSection = card.createDiv({ cls: "v500-github-metrics" });
         githubSection.createEl("strong", { text: "GitHub 社区数据" });
         if (stats) {
@@ -499,7 +500,7 @@ export class ResourceHubModal extends Modal {
           const metricValues = [
             ["Stars", formatCount(stats.stars)],
             ["Forks", formatCount(stats.forks)],
-            ["Watchers", this.state.githubStats[item.id] && typeof this.state.githubStats[item.id].watchers === "number" ? formatCount(this.state.githubStats[item.id].watchers) : "刷新后获取"],
+            ["Watchers", typeof liveWatchers === "number" ? formatCount(liveWatchers) : "刷新后获取"],
             ["开放 Issues/PRs", formatCount(stats.open_issues)],
             ["Release 下载量", `${formatCount(stats.release_downloads)}（扫描 ${stats.release_count_scanned} 个 Release）`],
             ["最新 Release", stats.latest_release || "无正式 Release"],
