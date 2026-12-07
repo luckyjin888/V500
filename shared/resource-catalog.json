@@ -1,8 +1,8 @@
 {
   "catalog_version": 1,
-  "generated_at": "2026-12-07",
+  "generated_at": "2026-12-08",
   "ranking_policy": "seed_editorial_order_not_a_quality_score",
-  "disclaimer": "首期资源样例目录。序位仅用于展示 V500 编辑精选入口；它不是质量评分、不是独立评测结果、不是用户投票，也不是实时排行榜。许可证、价格、维护状态和兼容性未核验时均标记为未知。",
+  "disclaimer": "首期资源样例目录。序位仅用于展示 V500 编辑精选入口；它不是质量评分、不是独立评测结果、不是用户投票，也不是实时排行榜。许可证、价格、维护状态和兼容性未核验时均标记为未知。 GitHub Stars、Forks、开放 Issues/PRs 和 Release 下载量是社区关注/活动信号，不是质量评分、实际用户数或安装数。V500 可按需读取公开仓库数据并显示采集时间。",
   "resources": [
     {
       "id": "model-qwen",
@@ -570,6 +570,238 @@
       "last_verified": null,
       "evidence_status": "GitHub repository metadata checked 2026-12-08; exchange behavior and operational safety not independently audited.",
       "license_url": null
+    },
+    {
+      "id": "obsidian-vault-blue-topaz",
+      "name": "Blue Topaz Example Vault",
+      "type": "obsidian-knowledge-base",
+      "summary": "Obsidian 示例 Vault，可用于学习主题布局、界面设计和笔记组织。",
+      "official_url": "https://github.com/PKM-er/Blue-topaz-example",
+      "source_url": "https://github.com/PKM-er/Blue-topaz-example",
+      "industries": [
+        "知识管理",
+        "设计与创作"
+      ],
+      "tasks": [
+        "Vault 示例",
+        "主题与界面参考"
+      ],
+      "editorial_rank": 23,
+      "rank_reason": "Obsidian 专项资源目录入口；该序位仅用于分类导航，不代表质量排名。",
+      "license": "unknown",
+      "pricing": "免费访问；使用时遵守仓库及内容许可",
+      "maintenance_status": "活跃维护；具体内容与插件许可需逐项核验。",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "已检查仓库说明与公开元数据；不代表 V500 已完成独立质量或安全审计。",
+      "license_url": null,
+      "subcategories": [
+        "综合 Vault 与界面示例"
+      ]
+    },
+    {
+      "id": "obsidian-vault-cyan-template",
+      "name": "CyanVoxel Obsidian Vault Template",
+      "type": "obsidian-knowledge-base",
+      "summary": "可复制的个人 Obsidian Vault 模板，适合学习个人知识管理结构与配置。",
+      "official_url": "https://github.com/CyanVoxel/Obsidian-Vault-Template",
+      "source_url": "https://github.com/CyanVoxel/Obsidian-Vault-Template",
+      "industries": [
+        "知识管理",
+        "办公与自动化"
+      ],
+      "tasks": [
+        "Vault 模板",
+        "个人知识管理"
+      ],
+      "editorial_rank": 24,
+      "rank_reason": "Obsidian 专项资源目录入口；该序位仅用于分类导航，不代表质量排名。",
+      "license": "MIT",
+      "pricing": "免费访问；使用时遵守仓库及内容许可",
+      "maintenance_status": "低频更新；适合作为模板参考。",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "已检查仓库说明与公开元数据；不代表 V500 已完成独立质量或安全审计。",
+      "license_url": null,
+      "subcategories": [
+        "个人效率与 Vault 模板"
+      ]
+    },
+    {
+      "id": "obsidian-vault-researcher",
+      "name": "Obsidian Researcher Vault Template",
+      "type": "obsidian-knowledge-base",
+      "summary": "面向研究生和研究者的 Vault 模板，包含文献阅读、研究项目和学术笔记工作流。",
+      "official_url": "https://github.com/sheldonxxd/obsidian_vault_template_for_researcher",
+      "source_url": "https://github.com/sheldonxxd/obsidian_vault_template_for_researcher",
+      "industries": [
+        "科研教育",
+        "知识管理"
+      ],
+      "tasks": [
+        "文献管理",
+        "研究工作流",
+        "学术笔记"
+      ],
+      "editorial_rank": 25,
+      "rank_reason": "Obsidian 专项资源目录入口；该序位仅用于分类导航，不代表质量排名。",
+      "license": "GPL-3.0",
+      "pricing": "免费访问；使用时遵守仓库及内容许可",
+      "maintenance_status": "作者说明原仓库已停止更新；仅作为历史模板参考。",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "已检查仓库说明与公开元数据；不代表 V500 已完成独立质量或安全审计。",
+      "license_url": null,
+      "subcategories": [
+        "学术研究与文献管理"
+      ]
+    },
+    {
+      "id": "obsidian-vault-knowledge-base",
+      "name": "Obsidian Knowledge Base",
+      "type": "obsidian-knowledge-base",
+      "summary": "以 Markdown 和 Obsidian 双链组织的技术知识库，覆盖 Web 开发、操作系统和技术主题。",
+      "official_url": "https://github.com/sketchbuch/obsidian-knowledge-base",
+      "source_url": "https://github.com/sketchbuch/obsidian-knowledge-base",
+      "industries": [
+        "编程与开发",
+        "知识管理"
+      ],
+      "tasks": [
+        "技术文档",
+        "Web 开发",
+        "操作系统"
+      ],
+      "editorial_rank": 26,
+      "rank_reason": "Obsidian 专项资源目录入口；该序位仅用于分类导航，不代表质量排名。",
+      "license": "unknown",
+      "pricing": "免费访问；使用时遵守仓库及内容许可",
+      "maintenance_status": "更新较早；需自行核验时效。",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "已检查仓库说明与公开元数据；不代表 V500 已完成独立质量或安全审计。",
+      "license_url": null,
+      "subcategories": [
+        "技术与开发知识库"
+      ]
+    },
+    {
+      "id": "obsidian-vault-karpathy-wiki",
+      "name": "Karpathy LLM Wiki Vault",
+      "type": "obsidian-knowledge-base",
+      "summary": "基于 LLM Wiki 理念的 Obsidian 知识库，将资料整理为互相链接的概念、实体、来源与综合研究笔记。",
+      "official_url": "https://github.com/jason-effi-lab/karpathy-llm-wiki-vault",
+      "source_url": "https://github.com/jason-effi-lab/karpathy-llm-wiki-vault",
+      "industries": [
+        "AI 与大模型",
+        "知识管理",
+        "科研教育"
+      ],
+      "tasks": [
+        "LLM Wiki",
+        "RAG 知识组织",
+        "AI 辅助研究"
+      ],
+      "editorial_rank": 27,
+      "rank_reason": "Obsidian 专项资源目录入口；该序位仅用于分类导航，不代表质量排名。",
+      "license": "unknown",
+      "pricing": "免费访问；使用时遵守仓库及内容许可",
+      "maintenance_status": "早期项目；使用前应审查自动化写入权限和数据处理方式。",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "已检查仓库说明与公开元数据；不代表 V500 已完成独立质量或安全审计。",
+      "license_url": null,
+      "subcategories": [
+        "AI 与大模型知识库"
+      ]
+    },
+    {
+      "id": "obsidian-vault-mind",
+      "name": "Obsidian Mind",
+      "type": "obsidian-knowledge-base",
+      "summary": "面向 AI 编程 Agent 的自组织 Obsidian Vault，提供持久化记忆与知识组织工作流。",
+      "official_url": "https://github.com/breferrari/obsidian-mind",
+      "source_url": "https://github.com/breferrari/obsidian-mind",
+      "industries": [
+        "AI 与大模型",
+        "知识管理",
+        "编程与开发"
+      ],
+      "tasks": [
+        "Agent 记忆",
+        "知识库自动整理",
+        "Obsidian CLI"
+      ],
+      "editorial_rank": 28,
+      "rank_reason": "Obsidian 专项资源目录入口；该序位仅用于分类导航，不代表质量排名。",
+      "license": "MIT",
+      "pricing": "免费访问；使用时遵守仓库及内容许可",
+      "maintenance_status": "项目近期有更新；Agent hooks/命令权限仍需单独审查。",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "已检查仓库说明与公开元数据；不代表 V500 已完成独立质量或安全审计。",
+      "license_url": null,
+      "subcategories": [
+        "AI Agent 长期记忆"
+      ]
+    },
+    {
+      "id": "obsidian-vault-awesome-index",
+      "name": "Awesome Obsidian Vaults",
+      "type": "obsidian-knowledge-base",
+      "summary": "公开 Obsidian Vault、模板、指南和数字花园的导航目录，可用于发现更多知识库。",
+      "official_url": "https://github.com/obsidian-pkm-vault/awesome-obsidian-vault",
+      "source_url": "https://github.com/obsidian-pkm-vault/awesome-obsidian-vault",
+      "industries": [
+        "知识管理",
+        "科研教育",
+        "编程与开发"
+      ],
+      "tasks": [
+        "发现公开 Vault",
+        "模板目录",
+        "知识库选型"
+      ],
+      "editorial_rank": 29,
+      "rank_reason": "Obsidian 专项资源目录入口；该序位仅用于分类导航，不代表质量排名。",
+      "license": "CC0-1.0",
+      "pricing": "免费访问；使用时遵守仓库及内容许可",
+      "maintenance_status": "导航列表；条目兼容性与质量不一，需逐项核验。",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "已检查仓库说明与公开元数据；不代表 V500 已完成独立质量或安全审计。",
+      "license_url": null,
+      "subcategories": [
+        "Vault 导航与发现目录"
+      ]
+    },
+    {
+      "id": "obsidian-vault-official-help",
+      "name": "Obsidian Official Help",
+      "type": "obsidian-knowledge-base",
+      "summary": "Obsidian 官方帮助文档，涵盖核心功能、设置、插件和使用指南。",
+      "official_url": "https://help.obsidian.md/",
+      "source_url": "https://github.com/obsidianmd/obsidian-help",
+      "industries": [
+        "知识管理",
+        "科研教育"
+      ],
+      "tasks": [
+        "Obsidian 使用文档",
+        "功能与设置"
+      ],
+      "editorial_rank": 30,
+      "rank_reason": "Obsidian 专项资源目录入口；该序位仅用于分类导航，不代表质量排名。",
+      "license": "unknown",
+      "pricing": "免费访问；使用时遵守仓库及内容许可",
+      "maintenance_status": "官方文档仓库；以 Obsidian 官方发布为准。",
+      "catalogued_at": "2026-12-08",
+      "last_verified": null,
+      "evidence_status": "已检查仓库说明与公开元数据；不代表 V500 已完成独立质量或安全审计。",
+      "license_url": null,
+      "subcategories": [
+        "官方文档与帮助"
+      ]
     }
   ]
 }
