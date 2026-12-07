@@ -44,7 +44,7 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /不会上传或计入公共排行榜/);
   assert.match(hub, /仅本地保存/);
   assert.match(hub, /safeHttpsUrl/);
-  assert.match(hub, /行业排行榜/);
+  assert.match(hub, /行业筛选/);
   assert.match(hub, /selectedIndustry/);
   assert.match(hub, /item\.industries\.includes/);
   assert.match(hub, /renderComparison/);
@@ -66,7 +66,7 @@ test("resource hub is the primary ribbon and settings entry while plugin catalog
 
 test("resource hub exposes industry discovery and bounded comparison", () => {
   const hub = read("../src/resource-hub.ts");
-  assert.match(hub, /行业排行榜/);
+  assert.match(hub, /行业筛选/);
   assert.match(hub, /按行业筛选资源/);
   assert.match(hub, /this\.selectedIndustry === "all"/);
   assert.match(hub, /item\.industries\.includes/);
