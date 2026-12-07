@@ -176,32 +176,6 @@
       "catalogued_at": "2026-12-07"
     },
     {
-      "id": "oss-n8n",
-      "name": "n8n",
-      "type": "workflow-agent",
-      "summary": "可自托管的工作流自动化平台，连接应用、API 与 AI 工作流。",
-      "official_url": "https://n8n.io/",
-      "source_url": "https://github.com/n8n-io/n8n",
-      "industries": [
-        "办公与自动化",
-        "AI 与大模型",
-        "商业与创业"
-      ],
-      "tasks": [
-        "工作流自动化",
-        "API 集成",
-        "AI 流程"
-      ],
-      "editorial_rank": 1,
-      "rank_reason": "自动化领域代表性项目；需按部署方式核对许可和功能边界。",
-      "license": "Sustainable Use License (fair-code; source-available, not OSI open source)",
-      "pricing": "self-hosted Community edition and paid commercial/cloud offerings",
-      "maintenance_status": "unknown",
-      "last_verified": null,
-      "evidence_status": "official license source linked; commercial restrictions apply; use-case review required",
-      "catalogued_at": "2026-12-07"
-    },
-    {
       "id": "oss-comfyui",
       "name": "ComfyUI",
       "type": "open-source-project",
@@ -225,6 +199,32 @@
       "last_verified": null,
       "evidence_status": "official-project-links; detailed review pending",
       "catalogued_at": "2026-12-07"
+    },
+    {
+      "id": "oss-freecad",
+      "name": "FreeCAD",
+      "type": "open-source-project",
+      "summary": "面向工程设计的参数化 3D CAD 建模项目，提供可扩展工作台和脚本化能力。",
+      "official_url": "https://www.freecad.org/",
+      "source_url": "https://github.com/FreeCAD/FreeCAD",
+      "industries": [
+        "工程设计与 CAD",
+        "科研教育",
+        "设计与创作"
+      ],
+      "tasks": [
+        "参数化 CAD 建模",
+        "机械设计",
+        "工程原型"
+      ],
+      "editorial_rank": 3,
+      "rank_reason": "CAD 开源项目代表入口；具体工作台、版本和依赖许可仍需逐项评测。",
+      "license": "LGPL-2.1-or-later (verify component-specific terms)",
+      "pricing": "free",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-07",
+      "last_verified": null,
+      "evidence_status": "official project links; detailed technical and license review pending"
     },
     {
       "id": "tool-blender",
@@ -321,6 +321,32 @@
       "maintenance_status": "unknown",
       "last_verified": null,
       "evidence_status": "official-documentation-linked; individual-template-review-pending",
+      "catalogued_at": "2026-12-07"
+    },
+    {
+      "id": "oss-n8n",
+      "name": "n8n",
+      "type": "workflow-agent",
+      "summary": "可自托管的工作流自动化平台，连接应用、API 与 AI 工作流。",
+      "official_url": "https://n8n.io/",
+      "source_url": "https://github.com/n8n-io/n8n",
+      "industries": [
+        "办公与自动化",
+        "AI 与大模型",
+        "商业与创业"
+      ],
+      "tasks": [
+        "工作流自动化",
+        "API 集成",
+        "AI 流程"
+      ],
+      "editorial_rank": 1,
+      "rank_reason": "自动化领域代表性项目；需按部署方式核对许可和功能边界。",
+      "license": "Sustainable Use License (fair-code; source-available, not OSI open source)",
+      "pricing": "self-hosted Community edition and paid commercial/cloud offerings",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official license source linked; commercial restrictions apply; use-case review required",
       "catalogued_at": "2026-12-07"
     },
     {
