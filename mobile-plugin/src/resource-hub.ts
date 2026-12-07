@@ -225,7 +225,9 @@ export class ResourceHubModal extends Modal {
       });
       if (item.editorial_rank) {
         card.createEl("p", {
-          text: `V500 编辑精选序位 #${item.editorial_rank} · ${item.rank_reason}`,
+          text: this.selectedType === "all"
+            ? `${labels[item.type]}目录序位 #${item.editorial_rank}（不跨类型排名）· ${item.rank_reason}`
+            : `V500 编辑精选序位 #${item.editorial_rank} · ${item.rank_reason}`,
           cls: "setting-item-description",
         });
       } else {
