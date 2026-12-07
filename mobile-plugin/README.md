@@ -9,7 +9,8 @@ V500 is the Obsidian Community Plugin runtime form of the V500 product. This rep
 
 ## Features in this adapter
 
-- Open the plugin compatibility catalogue from the Obsidian left ribbon or command palette.
+- Open the plugin compatibility catalogue from the Obsidian left ribbon, its Settings page, or command palette.
+- Open a context-aware “Options” menu on each catalogue card, with verified project links and copy-link support; optional documentation, issue, changelog, and funding links appear only when explicitly supplied in catalogue metadata.
 - Search the bundled plugin catalogue by plugin name or ID.
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
@@ -26,7 +27,7 @@ The installer writes only the selected plugin's allowlisted runtime files under 
 ## Important limits
 
 - This adapter currently installs **one plugin at a time**; batch installation is not implemented.
-- It does not enable, disable, or uninstall third-party plugins.
+- It does not enable, disable, or uninstall third-party plugins. Use Obsidian’s native Community plugins controls for those lifecycle actions; V500 does not delete third-party plugin folders or private data.
 - It does not back up or restore arbitrary third-party plugin settings or credentials.
 - It does not synchronize plugin binaries, settings, credentials, or enablement between devices.
 - It manages only the current Vault; it cannot manage other Vaults.
