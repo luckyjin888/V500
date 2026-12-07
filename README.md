@@ -33,3 +33,6 @@ The resource hub's first curated order is editorial navigation only. It must not
 ## Chinese documentation
 
 A Chinese-language version of the project documentation is available in [README.zh-CN.md](README.zh-CN.md).
+
+
+V500 0.2.1 adds a dedicated Obsidian Vault and knowledge-base category, plus on-demand GitHub community metrics. Stars, Forks, open Issues/PRs and Release downloads are dated community signals, not quality rankings or actual user counts.
