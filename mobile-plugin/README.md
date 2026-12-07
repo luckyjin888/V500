@@ -12,8 +12,10 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Open the V500 cross-category resource hub from the left ribbon, Settings, or command palette.
 - Browse a starter catalogue of knowledge bases, open-source projects, AI models/services, software tools, workflows/agents, datasets, and templates/resources.
 - Browse the existing plugin catalogue as one resource domain without removing its dedicated compatibility and safe-install workflow.
-- Filter resources by type and search names, summaries, industries, and tasks.
-- View official/source links, editorial ordering rationale, evidence status, and explicit unknown values for license, pricing, and maintenance where these have not been reviewed.
+- Filter resources by type and industry, and search names, summaries, industries, and tasks.
+- View industry-specific resource lists for available sectors such as video production, software development, finance, knowledge management, research, design, and CAD/engineering.
+- View official/source links, editorial ordering rationale, type-specific V500 evaluation criteria, evidence status, and explicit unknown values for license, pricing, and maintenance where these have not been reviewed.
+- Compare up to four selected resources side by side using available metadata; missing or unverified values are not inferred.
 - Save local favorites, usage status, personal 1–5 ratings, and private notes in V500's own plugin data for the current Vault.
 - Keep personal ratings and notes local; they are not uploaded and do not contribute to public/global rankings.
 - Open the original plugin compatibility catalogue from Settings or the command palette.
