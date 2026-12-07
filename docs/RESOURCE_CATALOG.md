@@ -33,7 +33,7 @@ Important fields:
 
 The 0.2.0 starter ordering is editorial navigation, not a live leaderboard, popularity ranking, public vote, or completed independent review. Different resource types use different assessment criteria. A record remains pending evaluation until evidence is collected and a review is completed.
 
-V500 distinguishes user ratings, editorial evaluations, maintenance signals, and security findings. Local ratings in the Obsidian adapter are private to the current Vault and are not uploaded or aggregated.
+V500 distinguishes user ratings, editorial evaluations, maintenance signals, and security findings. Local ratings in the Obsidian adapter are stored in V500's own plugin data and are not sent to V500 servers or aggregated. Obsidian Sync may synchronize plugin data if the user enables settings sync.
 
 ## License classification
 
