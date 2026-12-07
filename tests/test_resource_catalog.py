@@ -35,7 +35,7 @@ class ResourceCatalogTests(unittest.TestCase):
         self.assertTrue(any("duplicate resource id" in error for error in validator.validate(candidate)))
 
     def test_source_available_n8n_is_not_classified_as_osi_open_source(self):
-        n8n = next(item for item in self.catalog["resources"] if item["id"] == "oss-n8n")
+        n8n = next(item for item in self.catalog["resources"] if item["id"] == "workflow-n8n")
         self.assertEqual(n8n["type"], "workflow-agent")
         self.assertIn("Sustainable Use License", n8n["license"])
 
