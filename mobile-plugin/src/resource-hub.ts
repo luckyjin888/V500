@@ -117,6 +117,7 @@ export class ResourceHubModal extends Modal {
   private readonly state: ResourceHubState;
   private readonly saveState: (state: ResourceHubState) => Promise<void>;
   private selectedType: ResourceType = "all";
+  private selectedIndustry = "all";
   private query = "";
 
   constructor(
@@ -181,7 +182,24 @@ export class ResourceHubModal extends Modal {
       });
     });
 
-    contentEl.createEl("h3", { text: this.selectedType === "all" ? "全站综合精选" : `${labels[this.selectedType]}目录` });
+    const industryFilter = contentEl.createDiv({ cls: "v500-resource-industry-filter" });
+    industryFilter.createEl("label", { text: "行业排行榜：" });
+    const industrySelect = industryFilter.createEl("select", { attr: { "aria-label": "按行业筛选资源" } });
+    industrySelect.createEl("option", { value: "all", text: "全部行业" });
+    const industries = [...new Set(resourceRecords.flatMap((item) => item.industries))].sort((a, b) => a.localeCompare(b));
+    for (const industry of industries) {
+      industrySelect.createEl("option", { value: industry, text: industry });
+    }
+    industrySelect.value = this.selectedIndustry;
+    industrySelect.addEventListener("change", () => {
+      this.selectedIndustry = industrySelect.value;
+      this.render();
+    });
+
+    const heading = this.selectedIndustry === "all"
+      ? (this.selectedType === "all" ? "全站综合精选" : `${labels[this.selectedType]}目录`)
+      : `${this.selectedIndustry} · 行业精选`;
+    contentEl.createEl("h3", { text: heading });
     contentEl.createEl("p", {
       text: "资源序位是首期人工整理的目录展示顺序，不是实时热度、用户口碑或独立评测分数。未知信息会明确标记。",
       cls: "setting-item-description",
@@ -198,6 +216,7 @@ export class ResourceHubModal extends Modal {
     const normalized = this.query.trim().toLowerCase();
     const matches = resourceRecords
       .filter((item) => this.selectedType === "all" || item.type === this.selectedType)
+      .filter((item) => this.selectedIndustry === "all" || item.industries.includes(this.selectedIndustry))
       .filter((item) => {
         if (!normalized) return true;
         const haystack = [item.name, item.summary, ...item.industries, ...item.tasks].join(" ").toLowerCase();
