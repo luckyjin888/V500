@@ -1,17 +1,22 @@
 # V500
 
-V500 is the Obsidian Community Plugin runtime form of the V500 product. This repository is the single product source of truth; this TypeScript adapter lives in mobile-plugin/.
+V500 is the Obsidian runtime adapter of the single V500 product. The main repository remains the product source of truth; this TypeScript adapter lives in `mobile-plugin/`.
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current development version: `0.1.2`
+- Current development version: `0.1.3` (bump for the next release only after CI passes)
 - License: GPL-3.0-only
 
 ## Features in this adapter
 
-- Open the plugin compatibility catalogue from the Obsidian left ribbon, its Settings page, or command palette.
-- Open a context-aware “Options” menu on each catalogue card, with verified project links and copy-link support; optional documentation, issue, changelog, and funding links appear only when explicitly supplied in catalogue metadata.
-- Search the bundled plugin catalogue by plugin name or ID.
+- Open the V500 cross-category resource hub from the left ribbon, Settings, or command palette.
+- Browse a starter catalogue of knowledge bases, open-source projects, AI models/services, software tools, workflows/agents, datasets, and templates/resources.
+- Browse the existing plugin catalogue as one resource domain without removing its dedicated compatibility and safe-install workflow.
+- Filter resources by type and search names, summaries, industries, and tasks.
+- View official/source links, editorial ordering rationale, evidence status, and explicit unknown values for license, pricing, and maintenance where these have not been reviewed.
+- Save local favorites, usage status, personal 1–5 ratings, and private notes in V500's own plugin data for the current Vault.
+- Keep personal ratings and notes local; they are not uploaded and do not contribute to public/global rankings.
+- Open the original plugin compatibility catalogue from Settings or the command palette.
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
 - Inspect the latest stable GitHub Release of a catalogue entry.
@@ -19,47 +24,51 @@ V500 is the Obsidian Community Plugin runtime form of the V500 product. This rep
 - Validate the downloaded manifest, plugin ID, release version, and minimum Obsidian API version.
 - Install one selected plugin at a time after explicit user confirmation.
 - Stage verified files, back up existing `manifest.json`, `main.js`, and `styles.css`, verify writes, and attempt rollback if a live write fails.
-- Remove temporary staging files after a successful install while retaining the verified backup.
 - Preview and manage the current Vault's shared desired-plugin policy, including backup and restore workflows.
 
 The installer writes only the selected plugin's allowlisted runtime files under the current Vault's configured `.obsidian/plugins/<plugin-id>/` directory. It does not overwrite `data.json`, arbitrary plugin settings, unknown files, or enablement state. A user may need to enable/reload an installed plugin manually.
 
-## Important limits
+## Important product limits
 
+- The bundled cross-category catalogue is an initial curated starter set. Its editorial order is not a live popularity ranking, benchmark score, or completed independent evaluation.
+- Public accounts, cross-user reviews, public review moderation, global ranking aggregation, and a hosted recommendation backend are not implemented in this adapter.
+- Personal ratings, favorites, usage states, and notes are local to this Vault and stored only in V500's own plugin data.
+- Resource metadata is not continuously synchronized; each record shows its last review date and evidence status. Unknown fields remain unknown.
 - This adapter currently installs **one plugin at a time**; batch installation is not implemented.
-- It does not enable, disable, or uninstall third-party plugins. Use Obsidian’s native Community plugins controls for those lifecycle actions; V500 does not delete third-party plugin folders or private data.
+- It does not enable, disable, or uninstall third-party plugins. Use Obsidian's native Community plugins controls for those lifecycle actions.
 - It does not back up or restore arbitrary third-party plugin settings or credentials.
 - It does not synchronize plugin binaries, settings, credentials, or enablement between devices.
 - It manages only the current Vault; it cannot manage other Vaults.
-- Product-wide reviews, ratings, popularity, and the full intelligence/comparison features are not all exposed in this adapter.
 
 ## Platform compatibility and safety
 
 The manifest sets `isDesktopOnly: false` because the adapter is written against Obsidian's cross-platform APIs. This is **not** a claim that every platform has been physically tested.
 
-Catalogue entries marked `declared_unverified`, `unknown`, or `incompatible` are blocked by the installation policy. The current catalogue has no platform evidence marked `verified`, so installation remains blocked until real device evidence is reviewed and recorded. Do not change entries to `verified` merely to enable installation.
+Catalogue entries marked `declared_unverified`, `unknown`, or `incompatible` are blocked by the installation policy. Do not change entries to `verified` merely to enable installation.
 
 CI on Windows, macOS, and Ubuntu tests build and helper behavior on those runners. It does not prove runtime compatibility in Obsidian on Windows, macOS, iPhone, iPad, or Android. Record device model, OS version, Obsidian version, plugin version, test steps, and results before making platform claims.
 
 ## Network and privacy
 
-- The adapter contacts GitHub's public API to inspect a selected repository's latest stable release and downloads only the allowlisted release assets required for a user-requested installation.
-- It does not send Vault note contents, API keys, cookies, or private plugin settings to the project.
+- The resource hub uses bundled catalogue data and does not need a network connection to display it.
+- Opening official/source links is an explicit user action.
+- The adapter contacts GitHub's public API to inspect a selected plugin repository's latest stable release and downloads only allowlisted release assets required for a user-requested installation.
+- It does not send Vault note contents, personal resource notes, ratings, API keys, cookies, or private plugin settings to the project.
 - It does not include client-side telemetry.
-- The current Vault is modified only when the user confirms an installation or explicitly saves/restores the shared plugin policy. Existing allowlisted runtime files are backed up before replacement.
+- The current Vault is modified only when the user confirms an installation or explicitly saves/restores the shared plugin policy. Personal resource state is stored by V500 in its own `data.json`.
 
 ## Build and package
 
 Requires Node.js 20+, npm, and Python 3.
 
-For Community Directory build verification, the repository root exposes a build command:
+For Community Directory build verification, the repository root exposes:
 
 ```sh
 npm install
 npm run build
 ```
 
-This builds `mobile-plugin/src/main.ts` and assembles the root `main.js` expected by Obsidian. For adapter development and test packaging:
+For adapter development and test packaging:
 
 ```sh
 cd mobile-plugin
@@ -71,4 +80,4 @@ The CI workflow packages a flat ZIP containing `main.js`, `manifest.json`, and `
 
 ## Official release status
 
-This adapter is distributed through the V500 repository's versioned GitHub Releases. A GitHub Release is separate from Obsidian's Community Directory approval and in-app Browse availability. Do not claim official directory approval until Obsidian accepts the listing.
+A GitHub Release is separate from Obsidian's Community Directory review and in-app Browse availability. Do not claim official directory approval until Obsidian accepts the listing.
