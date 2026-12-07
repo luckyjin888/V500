@@ -41,7 +41,7 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   const hub = read("../src/resource-hub.ts");
   assert.match(main, /this\.loadData\(\)/);
   assert.match(main, /this\.saveData\(next\)/);
-  assert.match(hub, /不会上传或计入公共排行榜/);
+  assert.match(hub, /不发送到 V500 服务器/);
   assert.match(hub, /仅本地保存/);
   assert.match(hub, /safeHttpsUrl/);
   assert.match(hub, /行业筛选/);
