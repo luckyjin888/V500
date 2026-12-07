@@ -365,8 +365,14 @@ export class ResourceHubModal extends Modal {
       const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
       const encodedRepo = repository.split("/").map((part) => encodeURIComponent(part)).join("/");
       const repoResponse = await requestUrl({ url: `https://api.github.com/repos/${encodedRepo}`, headers });
+      if (repoResponse.status < 200 || repoResponse.status >= 300) {
+        throw new Error(`仓库 API 返回 HTTP ${repoResponse.status}`);
+      }
       const repoData = repoResponse.json as Record<string, unknown>;
       const releasesResponse = await requestUrl({ url: `https://api.github.com/repos/${encodedRepo}/releases?per_page=100`, headers });
+      if (releasesResponse.status < 200 || releasesResponse.status >= 300) {
+        throw new Error(`Release API 返回 HTTP ${releasesResponse.status}`);
+      }
       const releases = Array.isArray(releasesResponse.json) ? releasesResponse.json as Array<Record<string, unknown>> : [];
       const latest = releases.find((release) => release.draft !== true && release.prerelease !== true);
       const releaseDownloads = releases.reduce((total, release) => {
