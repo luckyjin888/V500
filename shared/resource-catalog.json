@@ -324,7 +324,7 @@
       "catalogued_at": "2026-12-07"
     },
     {
-      "id": "oss-n8n",
+      "id": "workflow-n8n",
       "name": "n8n",
       "type": "workflow-agent",
       "summary": "可自托管的工作流自动化平台，连接应用、API 与 AI 工作流。",
@@ -340,7 +340,7 @@
         "API 集成",
         "AI 流程"
       ],
-      "editorial_rank": 1,
+      "editorial_rank": 3,
       "rank_reason": "自动化领域代表性项目；需按部署方式核对许可和功能边界。",
       "license": "Sustainable Use License (fair-code; source-available, not OSI open source)",
       "pricing": "self-hosted Community edition and paid commercial/cloud offerings",
