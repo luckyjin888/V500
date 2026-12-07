@@ -17,7 +17,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - View official/source links, editorial ordering rationale, type-specific V500 evaluation criteria, evidence status, and explicit unknown values for license, pricing, and maintenance where these have not been reviewed.
 - Compare up to four selected resources side by side using available metadata; missing or unverified values are not inferred.
 - Save local favorites, usage status, personal 1–5 ratings, and private notes in V500's own plugin data for the current Vault.
-- Keep personal ratings and notes local; they are not uploaded and do not contribute to public/global rankings.
+- Keep personal ratings and notes in V500's own plugin data; V500 does not send them to its own servers or include them in public/global rankings. If the user enables Obsidian settings sync, Obsidian may synchronize plugin data.
 - Open the original plugin compatibility catalogue from Settings or the command palette.
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
