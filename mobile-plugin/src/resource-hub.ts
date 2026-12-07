@@ -245,6 +245,9 @@ export class ResourceHubModal extends Modal {
       button.addClass(type === this.selectedType ? "v500-resource-filter-active" : "v500-resource-filter");
       button.setAttribute("aria-pressed", String(type === this.selectedType));
       button.addEventListener("click", () => {
+        if (this.selectedType === "obsidian-knowledge-base" && type !== "obsidian-knowledge-base") {
+          this.selectedSubcategory = "all";
+        }
         this.selectedType = type;
         this.render();
       });
