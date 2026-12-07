@@ -53,7 +53,8 @@
         "maintenance_status",
         "last_verified",
         "evidence_status",
-        "catalogued_at"
+        "catalogued_at",
+        "license_url"
       ],
       "properties": {
         "id": {
@@ -134,6 +135,14 @@
         "catalogued_at": {
           "type": "string",
           "format": "date"
+        },
+        "license_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "pattern": "^https://"
         }
       }
     }
