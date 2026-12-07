@@ -224,7 +224,9 @@ export class ResourceHubModal extends Modal {
       })
       .sort((a, b) => {
         if (this.selectedType === "all") {
-          return (a.editorial_rank ?? 999) - (b.editorial_rank ?? 999) || a.name.localeCompare(b.name);
+          return labels[a.type].localeCompare(labels[b.type])
+            || (a.editorial_rank ?? 999) - (b.editorial_rank ?? 999)
+            || a.name.localeCompare(b.name);
         }
         return (a.editorial_rank ?? 999) - (b.editorial_rank ?? 999) || a.name.localeCompare(b.name);
       });
@@ -245,7 +247,7 @@ export class ResourceHubModal extends Modal {
       if (item.editorial_rank) {
         card.createEl("p", {
           text: this.selectedType === "all"
-            ? `${labels[item.type]}目录序位 #${item.editorial_rank}（不跨类型排名）· ${item.rank_reason}`
+            ? `编辑精选 · ${labels[item.type]}类型序位 #${item.editorial_rank}（非跨类型排名）· ${item.rank_reason}`
             : `V500 编辑精选序位 #${item.editorial_rank} · ${item.rank_reason}`,
           cls: "setting-item-description",
         });
