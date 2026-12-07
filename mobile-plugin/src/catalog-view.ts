@@ -47,8 +47,8 @@ function menuButtonHasItems(upstreamUrl: string | null, links: ReadonlyArray<{ u
   return Boolean(upstreamUrl || links.some((entry) => entry.url));
 }
 
-function openPluginLink(url: string): void {
-  window.open(url, "_blank", "noopener,noreferrer");
+function openPluginLink(url: string, win: Window): void {
+  win.open(url, "_blank", "noopener,noreferrer");
 }
 
 const platformLabels: Record<PlatformKey, string> = {
@@ -296,7 +296,7 @@ export class PluginCatalogModal extends Modal {
             menu.addItem((entry) => entry
               .setTitle("项目主页")
               .setIcon("external-link")
-              .onClick(() => openPluginLink(upstreamUrl)));
+              .onClick(() => openPluginLink(upstreamUrl, item.win)));
           }
           const optionalLinks = [
             { url: safeHttpsUrl(plugin.docs_url), title: "使用文档", icon: "book-open" },
@@ -309,7 +309,7 @@ export class PluginCatalogModal extends Modal {
             menu.addItem((menuItem) => menuItem
               .setTitle(entry.title)
               .setIcon(entry.icon)
-              .onClick(() => openPluginLink(entry.url!)));
+              .onClick(() => openPluginLink(entry.url!, item.win)));
           }
           if (upstreamUrl) {
             menu.addSeparator();
@@ -318,8 +318,8 @@ export class PluginCatalogModal extends Modal {
               .setIcon("copy")
               .onClick(async () => {
                 try {
-                  if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
-                  await navigator.clipboard.writeText(upstreamUrl);
+                  if (!item.win.navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+                  await item.win.navigator.clipboard.writeText(upstreamUrl);
                   new Notice("已复制项目链接。");
                 } catch {
                   new Notice("当前设备未提供可用的剪贴板权限，请打开项目主页后复制地址。", 8000);
