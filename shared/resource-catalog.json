@@ -236,6 +236,32 @@
       "license_url": null
     },
     {
+      "id": "oss-lean",
+      "name": "QuantConnect LEAN",
+      "type": "open-source-project",
+      "summary": "面向量化研究和交易策略的开源算法交易引擎，支持回测与实盘交易集成。",
+      "official_url": "https://www.quantconnect.com/lean",
+      "source_url": "https://github.com/QuantConnect/Lean",
+      "industries": [
+        "金融与量化",
+        "编程与开发"
+      ],
+      "tasks": [
+        "量化回测",
+        "算法交易",
+        "策略研究"
+      ],
+      "editorial_rank": 4,
+      "rank_reason": "金融量化开源引擎候选入口；券商、数据源和实盘执行能力需按环境分别核验。",
+      "license": "unknown",
+      "license_url": null,
+      "pricing": "unknown",
+      "maintenance_status": "unknown",
+      "catalogued_at": "2026-12-07",
+      "last_verified": null,
+      "evidence_status": "official project links; compatibility, license, and data-source review pending"
+    },
+    {
       "id": "tool-blender",
       "name": "Blender",
       "type": "software-tool",
@@ -337,33 +363,6 @@
       "license_url": null
     },
     {
-      "id": "workflow-n8n",
-      "name": "n8n",
-      "type": "workflow-agent",
-      "summary": "可自托管的工作流自动化平台，连接应用、API 与 AI 工作流。",
-      "official_url": "https://n8n.io/",
-      "source_url": "https://github.com/n8n-io/n8n",
-      "industries": [
-        "办公与自动化",
-        "AI 与大模型",
-        "商业与创业"
-      ],
-      "tasks": [
-        "工作流自动化",
-        "API 集成",
-        "AI 流程"
-      ],
-      "editorial_rank": 3,
-      "rank_reason": "自动化领域代表性项目；需按部署方式核对许可和功能边界。",
-      "license": "Sustainable Use License (fair-code; source-available, not OSI open source)",
-      "pricing": "self-hosted Community edition and paid commercial/cloud offerings",
-      "maintenance_status": "unknown",
-      "last_verified": null,
-      "evidence_status": "official license source linked; commercial restrictions apply; use-case review required",
-      "catalogued_at": "2026-12-07",
-      "license_url": "https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md"
-    },
-    {
       "id": "agent-dify",
       "name": "Dify",
       "type": "workflow-agent",
@@ -413,6 +412,33 @@
       "evidence_status": "official-project-links; detailed review pending",
       "catalogued_at": "2026-12-07",
       "license_url": null
+    },
+    {
+      "id": "workflow-n8n",
+      "name": "n8n",
+      "type": "workflow-agent",
+      "summary": "可自托管的工作流自动化平台，连接应用、API 与 AI 工作流。",
+      "official_url": "https://n8n.io/",
+      "source_url": "https://github.com/n8n-io/n8n",
+      "industries": [
+        "办公与自动化",
+        "AI 与大模型",
+        "商业与创业"
+      ],
+      "tasks": [
+        "工作流自动化",
+        "API 集成",
+        "AI 流程"
+      ],
+      "editorial_rank": 3,
+      "rank_reason": "自动化领域代表性项目；需按部署方式核对许可和功能边界。",
+      "license": "Sustainable Use License (fair-code; source-available, not OSI open source)",
+      "pricing": "self-hosted Community edition and paid commercial/cloud offerings",
+      "maintenance_status": "unknown",
+      "last_verified": null,
+      "evidence_status": "official license source linked; commercial restrictions apply; use-case review required",
+      "catalogued_at": "2026-12-07",
+      "license_url": "https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md"
     }
   ]
 }
