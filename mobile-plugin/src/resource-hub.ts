@@ -347,6 +347,7 @@ export class ResourceHubModal extends Modal {
       { label: "证据状态", value: (item) => item.evidence_status },
       { label: "GitHub Stars", value: (item) => String(this.state.githubStats[item.id]?.stars ?? item.github_snapshot?.stars ?? "未知") },
       { label: "GitHub Forks", value: (item) => String(this.state.githubStats[item.id]?.forks ?? item.github_snapshot?.forks ?? "未知") },
+      { label: "GitHub Watchers", value: (item) => this.state.githubStats[item.id] ? String(this.state.githubStats[item.id].watchers) : "刷新后获取" },
       { label: "Release 下载量（最多最近100个）", value: (item) => String(this.state.githubStats[item.id]?.release_downloads ?? item.github_snapshot?.release_downloads ?? "未知") },
     ];
     for (const row of rows) {
@@ -378,7 +379,7 @@ export class ResourceHubModal extends Modal {
         stars: typeof repoData.stargazers_count === "number" ? repoData.stargazers_count : 0,
         forks: typeof repoData.forks_count === "number" ? repoData.forks_count : 0,
         open_issues: typeof repoData.open_issues_count === "number" ? repoData.open_issues_count : 0,
-        watchers: typeof repoData.watchers_count === "number" ? repoData.watchers_count : 0,
+        watchers: typeof repoData.subscribers_count === "number" ? repoData.subscribers_count : 0,
         created_at: typeof repoData.created_at === "string" ? repoData.created_at : "",
         updated_at: typeof repoData.updated_at === "string" ? repoData.updated_at : "",
         pushed_at: typeof repoData.pushed_at === "string" ? repoData.pushed_at : null,
@@ -492,6 +493,7 @@ export class ResourceHubModal extends Modal {
           const metricValues = [
             ["Stars", formatCount(stats.stars)],
             ["Forks", formatCount(stats.forks)],
+            ["Watchers", this.state.githubStats[item.id] ? formatCount(this.state.githubStats[item.id].watchers) : "刷新后获取"],
             ["开放 Issues/PRs", formatCount(stats.open_issues)],
             ["Release 下载量", `${formatCount(stats.release_downloads)}（扫描 ${stats.release_count_scanned} 个 Release）`],
             ["最新 Release", stats.latest_release || "无正式 Release"],
