@@ -59,6 +59,9 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /Release 下载量/);
   assert.match(hub, /刷新 GitHub 指标/);
   assert.match(hub, /requestUrl/);
+  assert.match(hub, /repoData\.subscribers_count/);
+  assert.doesNotMatch(hub, /repoData\.watchers_count/);
+  assert.match(hub, /GitHub Watchers/);
 });
 
 test("resource hub is the primary ribbon and settings entry while plugin catalogue remains available", () => {
