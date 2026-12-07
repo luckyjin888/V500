@@ -119,6 +119,8 @@ export class ResourceHubModal extends Modal {
   private selectedType: ResourceType = "all";
   private selectedIndustry = "all";
   private query = "";
+  private compareIds: string[] = [];
+  private showComparison = false;
 
   constructor(
     app: App,
@@ -148,6 +150,17 @@ export class ResourceHubModal extends Modal {
     const { contentEl } = this;
     contentEl.empty();
     contentEl.createEl("h2", { text: "V500 全生态资源中心" });
+    const compareButton = contentEl.createEl("button", {
+      text: `对比已选资源（${this.compareIds.length}）`,
+    });
+    compareButton.addEventListener("click", () => {
+      this.showComparison = !this.showComparison;
+      this.render();
+    });
+    if (this.showComparison) {
+      this.renderComparison();
+      return;
+    }
     contentEl.createEl("p", {
       text: "发现插件、知识库、开源项目、AI 模型、软件工具、工作流、数据集与模板。",
       cls: "setting-item-description",
@@ -208,6 +221,40 @@ export class ResourceHubModal extends Modal {
     this.renderResults();
   }
 
+  private renderComparison(): void {
+    const { contentEl } = this;
+    contentEl.createEl("p", { text: "最多选择 4 项资源进行基础资料横向比较。缺失或未核验的数据不会推测补齐。", cls: "setting-item-description" });
+    const back = contentEl.createEl("button", { text: "返回资源目录" });
+    back.addEventListener("click", () => {
+      this.showComparison = false;
+      this.render();
+    });
+    const selected = resourceRecords.filter((item) => this.compareIds.includes(item.id));
+    if (selected.length === 0) {
+      contentEl.createEl("p", { text: "还没有选择要比较的资源。" });
+      return;
+    }
+    const table = contentEl.createEl("table", { cls: "v500-resource-compare-table" });
+    const header = table.createEl("tr");
+    header.createEl("th", { text: "比较项目" });
+    for (const item of selected) header.createEl("th", { text: item.name });
+    const rows: Array<{ label: string; value: (item: ResourceRecord) => string }> = [
+      { label: "类型", value: (item) => labels[item.type] },
+      { label: "行业", value: (item) => item.industries.join("、") },
+      { label: "适用任务", value: (item) => item.tasks.join("、") },
+      { label: "价格", value: (item) => item.pricing },
+      { label: "许可证", value: (item) => item.license },
+      { label: "维护状态", value: (item) => item.maintenance_status },
+      { label: "最后核验", value: (item) => item.last_verified },
+      { label: "证据状态", value: (item) => item.evidence_status },
+    ];
+    for (const row of rows) {
+      const tr = table.createEl("tr");
+      tr.createEl("th", { text: row.label });
+      for (const item of selected) tr.createEl("td", { text: row.value(item) });
+    }
+  }
+
   private renderResults(): void {
     const list = this.contentEl.querySelector(".v500-resource-hub-results") as HTMLDivElement | null;
     if (!list) return;
@@ -255,6 +302,20 @@ export class ResourceHubModal extends Modal {
         card.createEl("p", { text: item.rank_reason, cls: "setting-item-description" });
       }
       card.createEl("p", { text: item.summary });
+      const evaluationCriteria: Record<Exclude<ResourceType, "all">, string> = {
+        plugin: "功能、易用性、稳定性、兼容性、维护、安全",
+        "knowledge-base": "来源可信度、准确性、覆盖度、更新频率、检索效果、许可",
+        "open-source-project": "代码质量、文档、测试、维护、许可证、安全",
+        "ai-model-service": "任务能力、延迟、成本、可靠性、隐私",
+        "software-tool": "核心功能、体验、稳定性、平台支持、价格、数据可迁移性",
+        "workflow-agent": "任务成功率、失败恢复、效率、可解释性、权限安全",
+        dataset: "来源、完整性、准确性、时效、偏差、使用许可",
+        "template-resource": "实用性、完整度、易用性、可维护性、许可证",
+      };
+      card.createEl("p", {
+        text: `V500 独立评测：待评测 · 评估标准：${evaluationCriteria[item.type]}`,
+        cls: "setting-item-description",
+      });
       card.createEl("p", {
         text: `行业：${item.industries.join("、")} · 任务：${item.tasks.join("、")}`,
         cls: "setting-item-description",
@@ -284,6 +345,23 @@ export class ResourceHubModal extends Modal {
           win?.open(sourceUrl, "_blank", "noopener,noreferrer");
         });
       }
+
+      const compare = actions.createEl("button", {
+        text: this.compareIds.includes(item.id) ? "移出比较" : "加入比较",
+      });
+      compare.addEventListener("click", () => {
+        if (this.compareIds.includes(item.id)) {
+          this.compareIds = this.compareIds.filter((id) => id !== item.id);
+        } else if (this.compareIds.length < 4) {
+          this.compareIds.push(item.id);
+        } else {
+          new Notice("一次最多比较 4 项资源。");
+          return;
+        }
+        this.renderResults();
+        const button = this.contentEl.querySelector("button");
+        if (button) button.setText(`对比已选资源（${this.compareIds.length}）`);
+      });
 
       const favorite = actions.createEl("button", {
         text: this.state.favorites.includes(item.id) ? "已收藏 ★" : "收藏 ☆",
