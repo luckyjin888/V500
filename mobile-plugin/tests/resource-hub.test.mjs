@@ -48,6 +48,8 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /selectedIndustry/);
   assert.match(hub, /item\.industries\.includes/);
   assert.match(hub, /renderComparison/);
+  assert.match(hub, /我的资源库/);
+  assert.match(hub, /this\.showFavorites/);
   assert.match(hub, /最多选择 4 项资源/);
   assert.match(hub, /V500 独立评测：待评测/);
   assert.match(hub, /许可证来源/);
