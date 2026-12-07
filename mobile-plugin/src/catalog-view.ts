@@ -303,7 +303,7 @@ export class PluginCatalogModal extends Modal {
             { url: safeHttpsUrl(plugin.issues_url), title: "问题反馈", icon: "bug" },
             { url: safeHttpsUrl(plugin.changelog_url), title: "更新日志", icon: "history" },
             { url: safeHttpsUrl(plugin.funding_url), title: "捐赠作者", icon: "heart" },
-          ];
+          ] as const;
           for (const entry of optionalLinks) {
             if (!entry.url) continue;
             menu.addItem((menuItem) => menuItem
