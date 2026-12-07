@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/luckyjin888/ObsidianPluginManager/blob/main/shared/plugin-catalog.schema.json",
-  "title": "Obsidian Plugin Manager shared catalogue",
+  "$id": "https://github.com/luckyjin888/V500/blob/main/shared/plugin-catalog.schema.json",
+  "title": "V500 shared plugin catalogue",
   "type": "object",
   "additionalProperties": false,
   "required": ["catalog_version", "generated_at", "compatibility_policy", "plugins"],
@@ -29,6 +29,11 @@
     }
   },
   "$defs": {
+    "httpsUrl": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "pattern": "^https://"
+    },
     "platformStatus": {
       "type": "object",
       "additionalProperties": false,
@@ -53,7 +58,11 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
         "name": { "type": "string", "minLength": 1 },
-        "upstream_url": { "type": ["string", "null"], "format": "uri" },
+        "upstream_url": { "$ref": "#/$defs/httpsUrl" },
+        "docs_url": { "$ref": "#/$defs/httpsUrl" },
+        "issues_url": { "$ref": "#/$defs/httpsUrl" },
+        "changelog_url": { "$ref": "#/$defs/httpsUrl" },
+        "funding_url": { "$ref": "#/$defs/httpsUrl" },
         "manifest_is_desktop_only": { "type": ["boolean", "null"] },
         "manifest_checked_at": { "type": ["string", "null"], "format": "date" },
         "platforms": {
