@@ -24,7 +24,7 @@ RESOURCE_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 EXPECTED_FIELDS = {
     "id", "name", "type", "summary", "official_url", "source_url",
     "industries", "tasks", "editorial_rank", "rank_reason", "license",
-    "pricing", "maintenance_status", "last_verified", "evidence_status",
+    "pricing", "maintenance_status", "catalogued_at", "last_verified", "evidence_status",
 }
 
 
@@ -33,7 +33,14 @@ def is_https(value: object) -> bool:
         return False
     try:
         parsed = urlsplit(value)
-        return parsed.scheme == "https" and bool(parsed.hostname) and not parsed.username and not parsed.password
+        port = parsed.port
+        return (
+            parsed.scheme == "https"
+            and bool(parsed.hostname)
+            and not parsed.username
+            and not parsed.password
+            and (port is None or 1 <= port <= 65535)
+        )
     except ValueError:
         return False
 
@@ -91,12 +98,19 @@ def validate(data: object) -> list[str]:
         rank = item.get("editorial_rank")
         if not isinstance(rank, int) or isinstance(rank, bool) or rank < 1:
             errors.append(f"{prefix}.editorial_rank must be a positive integer")
-        verified = item.get("last_verified")
+        catalogued = item.get("catalogued_at")
         try:
-            if not isinstance(verified, str) or date.fromisoformat(verified).isoformat() != verified:
+            if not isinstance(catalogued, str) or date.fromisoformat(catalogued).isoformat() != catalogued:
                 raise ValueError
         except ValueError:
-            errors.append(f"{prefix}.last_verified must be a valid YYYY-MM-DD date")
+            errors.append(f"{prefix}.catalogued_at must be a valid YYYY-MM-DD date")
+        verified = item.get("last_verified")
+        if verified is not None:
+            try:
+                if not isinstance(verified, str) or date.fromisoformat(verified).isoformat() != verified:
+                    raise ValueError
+            except ValueError:
+                errors.append(f"{prefix}.last_verified must be a valid YYYY-MM-DD date or null")
     return errors
 
 
