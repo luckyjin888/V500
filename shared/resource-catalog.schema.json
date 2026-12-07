@@ -73,7 +73,8 @@
             "software-tool",
             "workflow-agent",
             "dataset",
-            "template-resource"
+            "template-resource",
+            "obsidian-knowledge-base"
           ]
         },
         "summary": {
@@ -143,6 +144,14 @@
           ],
           "format": "uri",
           "pattern": "^https://"
+        },
+        "subcategories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
         }
       }
     }
