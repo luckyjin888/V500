@@ -52,7 +52,8 @@
         "pricing",
         "maintenance_status",
         "last_verified",
-        "evidence_status"
+        "evidence_status",
+        "catalogued_at"
       ],
       "properties": {
         "id": {
@@ -120,12 +121,19 @@
           "type": "string"
         },
         "last_verified": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "date"
         },
         "evidence_status": {
           "type": "string",
           "minLength": 1
+        },
+        "catalogued_at": {
+          "type": "string",
+          "format": "date"
         }
       }
     }
