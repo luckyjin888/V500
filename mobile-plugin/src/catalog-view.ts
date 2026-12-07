@@ -1,4 +1,4 @@
-import { Modal, App, Notice, apiVersion } from "obsidian";
+import { Modal, App, Menu, Notice, apiVersion } from "obsidian";
 import { assessInstallEligibility } from "./installation-policy";
 import { detectRuntimePlatform } from "./platform";
 import { inspectLatestRelease, type ReleaseInspection } from "./release-inspector";
@@ -15,6 +15,10 @@ interface CatalogPlugin {
   id: string;
   name: string;
   upstream_url: string | null;
+  docs_url?: string | null;
+  issues_url?: string | null;
+  changelog_url?: string | null;
+  funding_url?: string | null;
   manifest_is_desktop_only: boolean;
   risk_level: string;
   risk_notes: string[];
@@ -28,6 +32,24 @@ interface PluginCatalog {
 }
 
 const catalog = catalogData as PluginCatalog;
+
+function safeHttpsUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function menuButtonHasItems(upstreamUrl: string | null, links: Array<{ url: string | null }>): boolean {
+  return Boolean(upstreamUrl || links.some((entry) => entry.url));
+}
+
+function openPluginLink(url: string): void {
+  window.open(url, "_blank", "noopener,noreferrer");
+}
 
 const platformLabels: Record<PlatformKey, string> = {
   windows: "Windows",
@@ -263,14 +285,53 @@ export class PluginCatalogModal extends Modal {
             installButton.setText("Install verified release");
           }
         });
-        if (plugin.upstream_url) {
-          const link = item.createEl("a", {
-            text: "Upstream project",
-            href: plugin.upstream_url,
-          });
-          link.setAttr("target", "_blank");
-          link.setAttr("rel", "noopener noreferrer");
-        }
+        const upstreamUrl = safeHttpsUrl(plugin.upstream_url);
+        const optionsButton = item.createEl("button", {
+          text: "选项",
+          attr: { "aria-label": `更多选项：${plugin.name}` },
+        });
+        optionsButton.addEventListener("click", (event) => {
+          const menu = new Menu();
+          if (upstreamUrl) {
+            menu.addItem((entry) => entry
+              .setTitle("项目主页")
+              .setIcon("external-link")
+              .onClick(() => openPluginLink(upstreamUrl)));
+          }
+          const optionalLinks = [
+            { url: safeHttpsUrl(plugin.docs_url), title: "使用文档", icon: "book-open" },
+            { url: safeHttpsUrl(plugin.issues_url), title: "问题反馈", icon: "bug" },
+            { url: safeHttpsUrl(plugin.changelog_url), title: "更新日志", icon: "history" },
+            { url: safeHttpsUrl(plugin.funding_url), title: "捐赠作者", icon: "heart" },
+          ];
+          for (const entry of optionalLinks) {
+            if (!entry.url) continue;
+            menu.addItem((menuItem) => menuItem
+              .setTitle(entry.title)
+              .setIcon(entry.icon)
+              .onClick(() => openPluginLink(entry.url!)));
+          }
+          if (upstreamUrl) {
+            menu.addSeparator();
+            menu.addItem((entry) => entry
+              .setTitle("复制分享链接")
+              .setIcon("copy")
+              .onClick(async () => {
+                try {
+                  if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+                  await navigator.clipboard.writeText(upstreamUrl);
+                  new Notice("已复制项目链接。");
+                } catch {
+                  new Notice("当前设备未提供可用的剪贴板权限，请打开项目主页后复制地址。", 8000);
+                }
+              }));
+          }
+          if (menuButtonHasItems(upstreamUrl, optionalLinks)) {
+            menu.showAtMouseEvent(event);
+          } else {
+            new Notice("此插件暂未提供可用的项目链接。");
+          }
+        });
       }
     };
 
