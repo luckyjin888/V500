@@ -29,6 +29,12 @@ class ResourceCatalogTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertFalse(validator.is_https(value))
 
+    def test_invalid_license_evidence_urls_are_rejected(self):
+        candidate = dict(self.catalog)
+        candidate["resources"] = [dict(self.catalog["resources"][0])]
+        candidate["resources"][0]["license_url"] = "javascript:alert(1)"
+        self.assertTrue(any("license_url must be an absolute HTTPS URL" in error for error in validator.validate(candidate)))
+
     def test_duplicate_ids_are_rejected(self):
         candidate = dict(self.catalog)
         candidate["resources"] = [dict(self.catalog["resources"][0]), dict(self.catalog["resources"][0])]
