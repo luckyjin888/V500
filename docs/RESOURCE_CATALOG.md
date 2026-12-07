@@ -53,3 +53,12 @@ The validator checks IDs, duplicate records, resource types, HTTPS URLs (includi
 ## Future work
 
 The starter catalogue does not provide public user accounts, cross-user reviews, global ranking aggregation, hosted recommendations, continuous source ingestion, or moderation. These require shared V500 services, hosting, privacy/security design, and operational governance. Do not advertise them as implemented by this adapter.
+
+
+## Obsidian knowledge bases
+
+Obsidian Vaults have a dedicated top-level resource type rather than being mixed into generic software projects. The initial subcategories include general Vault templates, academic research, AI/LLM knowledge bases, technical knowledge bases, official help, and Vault discovery indexes. The initial entries are discovery examples, not a claim that every Vault has been independently reviewed.
+
+## GitHub community metrics
+
+For resources linked to a GitHub repository, the Obsidian adapter can fetch public metadata on demand. It displays Stars, Forks, open Issues/PRs (GitHub's `open_issues_count` includes pull requests), watchers, repository creation/update/push timestamps, detected license, archive status, latest Release, and summed Release asset downloads from up to the latest 100 Releases. Results are cached in V500's own local plugin data. Metrics are community interest/activity signals only; they are not quality scores, actual user counts, installs, or endorsements. Refreshes use unauthenticated public API access and may be rate-limited.
