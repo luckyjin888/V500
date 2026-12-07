@@ -201,7 +201,7 @@ export class ResourceHubModal extends Modal {
     });
 
     const industryFilter = contentEl.createDiv({ cls: "v500-resource-industry-filter" });
-    industryFilter.createEl("label", { text: "行业排行榜：" });
+    industryFilter.createEl("label", { text: "行业筛选：" });
     const industrySelect = industryFilter.createEl("select", { attr: { "aria-label": "按行业筛选资源" } });
     industrySelect.createEl("option", { value: "all", text: "全部行业" });
     const industries = [...new Set(resourceRecords.flatMap((item) => item.industries))].sort((a, b) => a.localeCompare(b));
