@@ -118,6 +118,7 @@ export class ResourceHubModal extends Modal {
   private readonly saveState: (state: ResourceHubState) => Promise<void>;
   private selectedType: ResourceType = "all";
   private selectedIndustry = "all";
+  private showFavorites = false;
   private query = "";
   private compareIds: string[] = [];
   private showComparison = false;
@@ -209,7 +210,17 @@ export class ResourceHubModal extends Modal {
       this.render();
     });
 
-    const heading = this.selectedIndustry === "all"
+    const libraryButton = contentEl.createEl("button", {
+      text: this.showFavorites ? "返回全部资源" : `我的资源库（${this.state.favorites.length}）`,
+    });
+    libraryButton.addEventListener("click", () => {
+      this.showFavorites = !this.showFavorites;
+      this.render();
+    });
+
+    const heading = this.showFavorites
+      ? "我的资源库"
+      : this.selectedIndustry === "all"
       ? (this.selectedType === "all" ? "全站综合精选" : `${labels[this.selectedType]}目录`)
       : `${this.selectedIndustry} · 行业精选`;
     contentEl.createEl("h3", { text: heading });
@@ -264,6 +275,7 @@ export class ResourceHubModal extends Modal {
     const matches = resourceRecords
       .filter((item) => this.selectedType === "all" || item.type === this.selectedType)
       .filter((item) => this.selectedIndustry === "all" || item.industries.includes(this.selectedIndustry))
+      .filter((item) => !this.showFavorites || this.state.favorites.includes(item.id))
       .filter((item) => {
         if (!normalized) return true;
         const haystack = [item.name, item.summary, ...item.industries, ...item.tasks].join(" ").toLowerCase();
@@ -279,7 +291,7 @@ export class ResourceHubModal extends Modal {
       });
 
     if (matches.length === 0) {
-      list.createEl("p", { text: "没有找到匹配的资源。" });
+      list.createEl("p", { text: this.showFavorites ? "我的资源库还是空的。点击资源卡片上的“收藏”即可添加。" : "没有找到匹配的资源。" });
       return;
     }
 
