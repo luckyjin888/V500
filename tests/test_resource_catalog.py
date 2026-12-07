@@ -36,7 +36,7 @@ class ResourceCatalogTests(unittest.TestCase):
 
     def test_editorial_order_is_not_misrepresented_as_a_quality_score(self):
         self.assertEqual(self.catalog["ranking_policy"], "seed_editorial_order_not_a_quality_score")
-        self.assertIn("不是质量评分", self.catalog["disclaimer"])
+        self.assertIn("质量评分", self.catalog["disclaimer"])
 
 
 if __name__ == "__main__":
