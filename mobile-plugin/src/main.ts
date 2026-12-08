@@ -5,12 +5,27 @@ import { PluginCatalogModal } from "./catalog-view";
 import { PluginVersionManagerModal } from "./plugin-version-manager";
 import { PluginBatchInstallModal } from "./plugin-batch-install";
 import { KnowledgeBaseBatchImportModal, type KnowledgeBaseSource } from "./knowledge-base-batch-import";
-import { ResourceHubModal, type ResourceHubState } from "./resource-hub";
+import { ResourceHubView, V500_RESOURCE_HUB_VIEW, type ResourceHubState } from "./resource-hub";
 import { SharedPolicyBackupPreviewModal, SharedPolicyPreviewModal } from "./shared-policy-view";
 import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 
 export default class CrossPlatformPluginManager extends Plugin {
+  private resourceHubState: Partial<ResourceHubState> | undefined;
   async onload(): Promise<void> {
+    this.registerView(V500_RESOURCE_HUB_VIEW, (leaf) => new ResourceHubView(
+      leaf,
+      this.resourceHubState,
+      async (state) => {
+        const latest = await this.loadData();
+        const next = latest && typeof latest === "object" ? { ...(latest as Record<string, unknown>) } : {};
+        next.resourceHub = state;
+        await this.saveData(next);
+      },
+      (pluginId) => { void this.openPluginVersionDetails(pluginId); },
+      () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open(),
+      (pluginIds) => { void this.openPluginBatchInstaller(pluginIds); },
+      (resources) => { this.openKnowledgeBaseBatchImporter(resources); },
+    ));
     const openResourceHub = (): void => {
       void this.openResourceHub();
     };
@@ -97,19 +112,13 @@ export default class CrossPlatformPluginManager extends Plugin {
   private async openResourceHub(): Promise<void> {
     try {
       const stored = await this.loadData();
-      const savedState = stored && typeof stored === "object"
+      this.resourceHubState = stored && typeof stored === "object"
         ? (stored as Record<string, unknown>).resourceHub as Partial<ResourceHubState> | undefined
         : undefined;
-
-      const modal = new ResourceHubModal(this.app, savedState, async (state) => {
-        const latest = await this.loadData();
-        const next = latest && typeof latest === "object"
-          ? { ...(latest as Record<string, unknown>) }
-          : {};
-        next.resourceHub = state;
-        await this.saveData(next);
-      }, (pluginId) => { void this.openPluginVersionDetails(pluginId); }, () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open(), (pluginIds) => { void this.openPluginBatchInstaller(pluginIds); }, (resources) => { this.openKnowledgeBaseBatchImporter(resources); });
-      modal.open();
+      const existing = this.app.workspace.getLeavesOfType(V500_RESOURCE_HUB_VIEW);
+      const leaf = existing[0] ?? this.app.workspace.getLeaf("tab");
+      await leaf.setViewState({ type: V500_RESOURCE_HUB_VIEW, active: true });
+      this.app.workspace.revealLeaf(leaf);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       new Notice(`V500 resource hub could not open: ${message}`);
