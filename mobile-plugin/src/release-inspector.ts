@@ -46,7 +46,7 @@ const MAX_SIZES: Record<string, number> = {
   "styles.css": 2 * 1024 * 1024,
 };
 const MAX_TOTAL_SIZE = 25 * 1024 * 1024;
-const SEMVER = /^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/;
+const SEMVER = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -54,7 +54,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parseRepository(repositoryUrl: string): { owner: string; repo: string } {
   const url = new URL(repositoryUrl);
-  const match = url.pathname.match(/^\\/([A-Za-z0-9_.-]+)\\/([A-Za-z0-9_.-]+)\\/?$/);
+  const match = url.pathname.match(/^\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/);
   if (
     url.protocol !== "https:" || url.hostname !== "github.com"
     || url.username || url.password || url.search || url.hash || !match
