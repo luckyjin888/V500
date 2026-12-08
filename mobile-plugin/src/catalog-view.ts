@@ -301,7 +301,7 @@ export class PluginCatalogModal extends Modal {
           const changeKind = getVersionChangeKind(installedVersion, release.version || "");
           const changeLabel = changeKind === "update" ? "可更新" : changeKind === "downgrade" ? "历史版本 / 降级" : changeKind === "same" ? "已安装此版本" : changeKind === "install" ? "尚未安装" : "版本关系未知";
           releaseDetails.createEl("p", { text: `${release.name || release.tag} · ${release.publishedAt || "发布日期未知"} · ${changeLabel}` });
-          if (release.htmlUrl) releaseDetails.createEl("a", { text: "GitHub Release 页面", href: release.htmlUrl, attr: { target: "_blank", rel: "noopener noreferrer" } });
+          if (release.htmlUrl) releaseDetails.createEl("a", { text: "GitHub Release 页面", attr: { href: release.htmlUrl, target: "_blank", rel: "noopener noreferrer" } });
           if (release.notes) releaseDetails.createEl("p", { text: release.notes.slice(0, 4000), cls: "setting-item-description" });
           for (const asset of release.assets) {
             releaseDetails.createEl("p", { text: `${asset.name} · ${asset.size.toLocaleString()} bytes · ${asset.digestVerified ? "SHA-256 已发布" : "缺少有效 SHA-256"}` });
