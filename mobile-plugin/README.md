@@ -4,7 +4,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current release version: `0.2.8`
+- Current release version: `0.2.9`
 - License: GPL-3.0-only
 
 ## Features in this adapter
@@ -21,7 +21,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Compare up to four selected resources side by side using available metadata; missing or unverified values are not inferred.
 - Save local favorites, usage status, personal 1–5 ratings, and private notes in V500's own plugin data for the current Vault.
 - Keep personal ratings and notes in V500's own plugin data; V500 does not send them to its own servers or include them in public/global rankings. If the user enables Obsidian settings sync, Obsidian may synchronize plugin data.
-- Open a plugin's focused compatibility and verified single-install workflow directly from its plugin card in the unified resource hub; there is no separate top-level plugin-catalogue entry.
+- Open a plugin's focused compatibility and verified single-install workflow directly from its plugin card in the unified resource hub; the focused flow skips redundant search, automatically inspects the latest eligible stable Release and verifies its assets, then presents the native install confirmation. There is no separate top-level plugin-catalogue entry.
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
 - Scan the active Vault's configured Obsidian plugin directory and list installed plugin manifests without reading plugin settings or data files.

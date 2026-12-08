@@ -107,7 +107,7 @@ export class PluginCatalogModal extends Modal {
       cls: "setting-item-description",
     });
 
-    const search = contentEl.createEl("input", {
+    const search = this.onlyPluginId ? null : contentEl.createEl("input", {
       type: "search",
       placeholder: "Search plugins",
       attr: { "aria-label": "Search plugins" },
@@ -353,6 +353,7 @@ export class PluginCatalogModal extends Modal {
               versionSelect.value = latestReleaseReport.tag || "";
               renderSelectedRelease();
               new Notice(`已读取 ${releaseHistory.length} 个稳定历史版本；预发布和草稿版本不参与安装。`);
+              if (this.onlyPluginId) void verifyButton.click();
             }
           } catch (error) {
             const message = error instanceof Error ? error.message : "Unknown release inspection error.";
@@ -386,8 +387,11 @@ export class PluginCatalogModal extends Modal {
                 : `Asset verification blocked: ${report.reasons.join(" ")}`,
             });
             new Notice(report.verified
-              ? "Release bytes and manifest verified. Installation is still not enabled."
+              ? "Release bytes and manifest verified."
               : "Release verification failed; installation remains blocked.", 10000);
+            // A focused single-plugin flow performs the same verified install automatically;
+            // the native confirmation dialog remains the final user authorization gate.
+            if (report.verified && this.onlyPluginId) installButton.click();
           } catch (error) {
             const message = error instanceof Error ? error.message : "Unknown asset verification error.";
             releaseDetails.createEl("p", { text: message });
@@ -538,10 +542,13 @@ export class PluginCatalogModal extends Modal {
             new Notice("此插件暂未提供可用的项目链接。");
           }
         });
+        // A card-level single-plugin entry already identifies the target. Start release
+        // discovery automatically instead of asking the user to search or press extra buttons.
+        if (this.onlyPluginId) releaseButton.click();
       }
     };
 
-    search.addEventListener("input", () => render(search.value));
+    search?.addEventListener("input", () => render(search.value));
     render("");
   }
 
