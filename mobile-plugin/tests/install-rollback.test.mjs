@@ -40,7 +40,7 @@ test("prepares a rollback plan only from an intact V500 backup", async () => {
   const result = await prepareBackupRestore({
     pluginId: "sample-tool",
     configDir: ".obsidian",
-    runtimePlatform: "macos",
+    runtimePlatform: "macos", obsidianApiVersion: "1.13.2",
     backupDirectory: "PluginManager/install-backups/sample-tool/tx-previous",
     ...input,
   });
@@ -54,7 +54,7 @@ test("blocks a backup whose bytes no longer match its recorded digest", async ()
   const input = fixture();
   input.files["main.js"] = bytes("tampered");
   const result = await prepareBackupRestore({
-    pluginId: "sample-tool", configDir: ".obsidian", runtimePlatform: "macos",
+    pluginId: "sample-tool", configDir: ".obsidian", runtimePlatform: "macos", obsidianApiVersion: "1.13.2",
     backupDirectory: "PluginManager/install-backups/sample-tool/tx-previous", ...input,
   });
   assert.equal(result.status, "blocked");
@@ -64,12 +64,12 @@ test("blocks a backup whose bytes no longer match its recorded digest", async ()
 test("blocks backups for another plugin or an unsafe target path", async () => {
   const input = fixture();
   const wrongPlugin = await prepareBackupRestore({
-    pluginId: "other-tool", configDir: ".obsidian", runtimePlatform: "macos",
+    pluginId: "other-tool", configDir: ".obsidian", runtimePlatform: "macos", obsidianApiVersion: "1.13.2",
     backupDirectory: "PluginManager/install-backups/sample-tool/tx-previous", ...input,
   });
   assert.equal(wrongPlugin.status, "blocked");
   const unsafe = await prepareBackupRestore({
-    pluginId: "sample-tool", configDir: "../outside", runtimePlatform: "macos",
+    pluginId: "sample-tool", configDir: "../outside", runtimePlatform: "macos", obsidianApiVersion: "1.13.2",
     backupDirectory: "PluginManager/install-backups/sample-tool/tx-previous", ...input,
   });
   assert.equal(unsafe.status, "blocked");
