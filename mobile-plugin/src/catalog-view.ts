@@ -202,10 +202,15 @@ export class PluginCatalogModal extends Modal {
                   if (!record || !["manifest.json", "main.js", "styles.css"].includes(record.name || "")) continue;
                   backupFiles[record.name!] = new Uint8Array(await this.app.vault.adapter.readBinary(`${backupDirectory}/${record.name}`));
                 }
+                const backupRuntime = detectRuntimePlatform();
+                if (backupRuntime !== "windows" && backupRuntime !== "macos" && backupRuntime !== "ios" && backupRuntime !== "android") {
+                  backupsPanel.createEl("p", { text: "当前运行平台尚未接入安全回退流程。" });
+                  continue;
+                }
                 const restore = await prepareBackupRestore({
                   pluginId: plugin.id,
                   configDir: this.app.vault.configDir,
-                  runtimePlatform: detectRuntimePlatform(),
+                  runtimePlatform: backupRuntime,
                   obsidianApiVersion: apiVersion,
                   backupDirectory,
                   manifestText,
