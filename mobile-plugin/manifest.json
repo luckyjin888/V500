@@ -1,9 +1,9 @@
 {
   "id": "cross-platform-manager",
   "name": "V500",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "minAppVersion": "1.13.2",
-  "description": "Discover digital resources and safely manage plugin releases, updates, version locks, and rollback.",
+  "description": "Discover resources, batch-install verified plugins, and safely import eligible knowledge bases.",
   "author": "luckyjin888",
   "isDesktopOnly": false
 }
