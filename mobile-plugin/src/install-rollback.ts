@@ -1,4 +1,4 @@
-import type { InstallPlan, InstallPlatform } from "./install-transaction";
+import type { InstallPlan, InstallPlatform, InstallPlatformEvidence } from "./install-transaction";
 
 const ALLOWED = new Set(["manifest.json", "main.js", "styles.css"]);
 const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -24,6 +24,7 @@ export interface BackupRestoreInput {
   pluginId: string;
   configDir: string;
   runtimePlatform: InstallPlatform;
+  platformEvidence: InstallPlatformEvidence;
   obsidianApiVersion: string;
   backupDirectory: string;
   manifestText: string;
@@ -62,6 +63,14 @@ export async function prepareBackupRestore(input: BackupRestoreInput): Promise<B
     reasons.push(error instanceof Error ? error.message : "Backup manifest is invalid JSON.");
   }
   if (!backup) return { status: "blocked", reasons };
+  const requiredPlatforms: InstallPlatform[] = input.runtimePlatform === "ios"
+    ? ["ios", "ipados"]
+    : [input.runtimePlatform];
+  for (const platform of requiredPlatforms) {
+    if (input.platformEvidence[platform] !== "verified") {
+      reasons.push(`Cannot restore on ${platform}: compatibility evidence is not verified.`);
+    }
+  }
   const expectedTarget = `${input.configDir}/plugins/${input.pluginId}`;
   const expectedBackupDirectory = `PluginManager/install-backups/${input.pluginId}/${backup.transaction_id}`;
   if (backup.schema_version !== 1 || backup.plugin_id !== input.pluginId
