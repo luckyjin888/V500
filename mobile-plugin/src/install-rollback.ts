@@ -1,7 +1,7 @@
 import type { InstallPlan, InstallPlatform, InstallPlatformEvidence } from "./install-transaction";
+import { isSafeCommunityPluginId } from "./plugin-id-policy";
 
 const ALLOWED = new Set(["manifest.json", "main.js", "styles.css"]);
-const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SAFE_TX = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const MAX_SIZES: Record<string, number> = {
@@ -47,7 +47,7 @@ async function sha256(bytes: Uint8Array): Promise<string> {
  */
 export async function prepareBackupRestore(input: BackupRestoreInput): Promise<BackupRestoreResult> {
   const reasons: string[] = [];
-  if (!SAFE_ID.test(input.pluginId) || input.pluginId.includes("obsidian") || input.pluginId.endsWith("plugin")) {
+  if (!isSafeCommunityPluginId(input.pluginId)) {
     reasons.push("Plugin ID is not eligible for the guarded restore flow.");
   }
   if (!input.configDir || input.configDir.startsWith("/") || input.configDir.includes("\\")
