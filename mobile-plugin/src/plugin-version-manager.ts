@@ -35,7 +35,7 @@ export class PluginVersionManagerModal extends Modal {
     const installed: InstalledPlugin[] = [];
     for (const id of entries.folders) {
       if (id.startsWith(".") || id === "PluginManager") continue;
-      if (!id || id === "." || id === ".." || id.includes("/") || id.includes("\\\\") || id.includes(String.fromCharCode(0))) continue;
+      if (!id || id === "." || id === ".." || id.includes("/") || id.includes("\\") || id.includes(String.fromCharCode(0))) continue;
       try {
         const raw = await this.app.vault.adapter.read(`${root}/${id}/manifest.json`);
         const value: unknown = JSON.parse(raw);
