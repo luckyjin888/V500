@@ -97,6 +97,16 @@ export default class CrossPlatformPluginManager extends Plugin {
 
   private async openPluginVersionDetails(pluginId: string): Promise<void> {
     try {
+      if (!(await this.hasPluginInventoryConsent())) {
+        new Notice("请先在插件更新与版本管理中授权检查当前 Vault 的插件安装状态；授权只读取 manifest.json，不会安装或启用插件。", 10000);
+        new PluginVersionManagerModal(
+          this.app,
+          (selectedId) => { void this.openPluginVersionDetails(selectedId); },
+          () => this.hasPluginInventoryConsent(),
+          (enabled) => this.setPluginInventoryConsent(enabled),
+        ).open();
+        return;
+      }
       const stored = await this.loadData();
       const root = stored && typeof stored === "object" ? stored as Record<string, unknown> : {};
       const rawLocks = root.pluginVersionLocks;
