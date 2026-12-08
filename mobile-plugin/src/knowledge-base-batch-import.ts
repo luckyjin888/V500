@@ -60,7 +60,7 @@ function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64) || "knowledge-base";
 }
 async function gitBlobSha(bytes: Uint8Array): Promise<string> {
-  const header = new TextEncoder().encode(`blob ${bytes.byteLength}\\0`);
+  const header = new TextEncoder().encode(`blob ${bytes.byteLength}\0`);
   const payload = new Uint8Array(header.byteLength + bytes.byteLength);
   payload.set(header);
   payload.set(bytes, header.byteLength);
@@ -153,11 +153,14 @@ export class KnowledgeBaseBatchImportModal extends Modal {
               let parent = destination;
               for (const segment of segments.slice(0, -1)) {
                 parent += `/${segment}`;
-                if (!(await adapter.exists(parent))) await adapter.mkdir(parent);
+                if (!(await adapter.exists(parent))) {
+                  await adapter.mkdir(parent);
+                  createdDirectories.push(parent);
+                }
               }
               const outputPath = `${destination}/${file.path}`;
-              await adapter.writeBinary(outputPath, bytes);
               createdFiles.push(outputPath);
+              await adapter.writeBinary(outputPath, bytes);
               written += 1;
             }
             await adapter.write(`${destination}/V500-IMPORT-INFO.md`,
