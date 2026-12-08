@@ -8,13 +8,12 @@ import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 
 export default class CrossPlatformPluginManager extends Plugin {
   async onload(): Promise<void> {
-    const openCatalogue = (): void => new PluginCatalogModal(this.app).open();
     const openResourceHub = (): void => {
       void this.openResourceHub();
     };
 
     this.addRibbonIcon("blocks", "Open V500 resource hub", openResourceHub);
-    this.addSettingTab(new V500SettingTab(this.app, this, openResourceHub, openCatalogue));
+    this.addSettingTab(new V500SettingTab(this.app, this, openResourceHub));
 
     this.addCommand({
       id: "open-v500-resource-hub",
@@ -50,12 +49,7 @@ export default class CrossPlatformPluginManager extends Plugin {
       callback: () => new SharedPolicyBackupPreviewModal(this.app).open(),
     });
 
-    this.addCommand({
-      id: "open-plugin-compatibility-catalogue",
-      name: "Open plugin compatibility catalogue",
-      callback: openCatalogue,
-    });
-  }
+      }
 
   private async openResourceHub(): Promise<void> {
     try {
@@ -71,7 +65,7 @@ export default class CrossPlatformPluginManager extends Plugin {
           : {};
         next.resourceHub = state;
         await this.saveData(next);
-      });
+      }, (pluginId) => new PluginCatalogModal(this.app, pluginId).open());
       modal.open();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
