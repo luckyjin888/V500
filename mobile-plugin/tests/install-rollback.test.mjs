@@ -52,7 +52,7 @@ test("prepares a rollback plan only from an intact V500 backup", async () => {
 
 test("blocks a backup whose bytes no longer match its recorded digest", async () => {
   const input = fixture();
-  input.files["main.js"] = bytes("tampered");
+  input.files["main.js"] = bytes("/* bad plugin bundle */");
   const result = await prepareBackupRestore({
     pluginId: "sample-tool", configDir: ".obsidian", runtimePlatform: "macos", obsidianApiVersion: "1.13.2",
     backupDirectory: "PluginManager/install-backups/sample-tool/tx-previous", ...input,
