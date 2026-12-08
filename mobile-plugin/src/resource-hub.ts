@@ -231,7 +231,7 @@ export class ResourceHubView extends ItemView {
     referralCopy.createEl("strong", { text: "量化交易资源 · 注册邀请" });
     referralCopy.createEl("p", { text: "探索量化研究、策略回测、风险管理与加密资产工具。邀请码由项目维护者提供；交易存在风险，不保证收益。", cls: "setting-item-description" });
     const referralAction = referral.createDiv({ cls: "v500-referral-action" });
-    const referralCodeInput = referralAction.createEl("input", { type: "text", placeholder: "输入你的邀请码", attr: { "aria-label": "Binance 邀请码", maxlength: "32" } });
+    const referralCodeInput = referralAction.createEl("input", { type: "text", placeholder: "输入你的邀请码", attr: { "aria-label": "注册邀请码", maxlength: "32" } });
     referralCodeInput.value = this.state.referralCode;
     referralCodeInput.addEventListener("change", async () => {
       this.state.referralCode = referralCodeInput.value.trim().slice(0, 32);
