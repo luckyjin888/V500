@@ -182,7 +182,7 @@ export class PluginCatalogModal extends Modal {
           backupsPanel.empty();
           try {
             const backupRoot = `PluginManager/install-backups/${plugin.id}`;
-            const entries = await this.app.vault.adapter.readdir(backupRoot);
+            const entries = await this.app.vault.adapter.list(backupRoot);
             if (entries.folders.length === 0) {
               backupsPanel.createEl("p", { text: "尚无可用的版本备份。" });
               return;
