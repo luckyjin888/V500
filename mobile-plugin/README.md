@@ -4,7 +4,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current release version: `0.2.4`
+- Current release version: `0.2.5`
 - License: GPL-3.0-only
 
 ## Features in this adapter
@@ -32,7 +32,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Download only allowlisted release assets and verify their GitHub-published SHA-256 digests.
 - Validate the downloaded manifest, plugin ID, release version, and minimum Obsidian API version.
 - Select individual plugins or use **全选当前筛选结果** in the resource hub, then run a sequential batch installation with one explicit batch confirmation and independent compatibility, release, digest, manifest, version-lock, backup, write-verification, and rollback checks per plugin.
-- Continue processing later plugins when one selected plugin is skipped or fails, and show a per-plugin result report. Single-plugin installation remains available.
+- Continue processing later plugins when one selected plugin is skipped or fails, and show a per-plugin result report. Single-plugin installation remains available.\n- Select multiple knowledge bases and preflight all sources together, then confirm once to import eligible public GitHub repositories into `V500/Knowledge-Bases/<resource-id>/`; non-GitHub sites and unverifiable licenses remain external links.\n- Verify each imported file against its GitHub Git blob SHA-1 and expected size; skip hidden paths, symlinks, unsupported formats, oversized repositories and existing destinations. Imports are capped at 250 files, 5 MB per file and 25 MB total per repository.
 - Stage verified files, back up existing `manifest.json`, `main.js`, and `styles.css`, verify writes, and attempt rollback if a live write fails.
 - Preview and manage the current Vault's shared desired-plugin policy, including backup and restore workflows.
 
