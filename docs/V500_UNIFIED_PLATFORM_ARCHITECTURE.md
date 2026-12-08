@@ -94,7 +94,7 @@ Knowledge-base services:
 - Source/license checks and quality assessment.
 - Structure and metadata preview.
 - Similar-library comparison and alternatives.
-- Download, subscription, import, local organization and update checks when technically and legally supported. Obsidian bulk knowledge-base acquisition requires verified direct-download metadata, file/size/license checks, safe archive handling and conflict-aware import; batch-opening source pages is not the same as installing a knowledge base.
+- Download, subscription, import, local organization and update checks when technically and legally supported. The Obsidian adapter now supports a guarded GitHub repository importer for verified SPDX licenses and an allowlist of files with strict count/size limits, Git blob hash verification and collision refusal. Website-only sources, unknown licenses, oversized/truncated repositories and unsupported archive formats are skipped; broader archive ingestion and cross-source import remain future work.
 - Optional document classification, summaries, deduplication, indexing and RAG-readiness analysis.
 
 A knowledge base is not a plugin. Do not force it through a plugin installer. Before import, inspect source, license, archive paths, file types, size, available space and destination conflicts. Preview the operation and obtain confirmation. Never silently overwrite existing Vault notes or files. Do not upload Vault note contents as a side effect.
