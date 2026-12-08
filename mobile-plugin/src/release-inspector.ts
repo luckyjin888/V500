@@ -46,7 +46,7 @@ const MAX_SIZES: Record<string, number> = {
   "styles.css": 2 * 1024 * 1024,
 };
 const MAX_TOTAL_SIZE = 25 * 1024 * 1024;
-const SEMVER = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const SEMVER = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
