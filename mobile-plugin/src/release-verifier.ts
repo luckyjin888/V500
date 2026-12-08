@@ -51,7 +51,7 @@ function compareVersions(left: string, right: string): number | null {
  * SHA-256 digests against GitHub's published asset digests, and validates the
  * manifest. It does not write to the vault or execute downloaded code.
  */
-export async function verifyLatestReleaseAssets(
+export async function verifyReleaseAssets(
   release: ReleaseInspection,
   expectedPluginId: string,
   obsidianVersion: string,
@@ -141,3 +141,7 @@ export async function verifyLatestReleaseAssets(
     reasons,
   };
 }
+
+
+/** Backward-compatible name retained for callers that inspect only latest releases. */
+export const verifyLatestReleaseAssets = verifyReleaseAssets;
