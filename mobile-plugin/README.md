@@ -4,7 +4,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current release version: `0.3.0`
+- Current release version: `0.3.1`
 - License: GPL-3.0-only
 
 ## Features in this adapter
@@ -24,7 +24,9 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Open a plugin's focused compatibility and verified single-install workflow directly from its plugin card in the unified resource hub; the focused flow skips redundant search, automatically inspects the latest eligible stable Release and verifies its assets, then presents the native install confirmation. There is no separate top-level plugin-catalogue entry.
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
-- Scan the active Vault's configured Obsidian plugin directory and list installed plugin manifests without reading plugin settings or data files.
+- Scan the active Vault's configured Obsidian plugin directory only after the user explicitly enables the local plugin inventory permission; default state is off. Read only plugin folders and `manifest.json` IDs, names, and versions; do not read plugin settings or data files.
+- Compare the installed state and current version of each V500-catalogued plugin with its latest stable GitHub Release on demand. Uninstalled plugins show an install/details action; outdated plugins show an update action; newer local versions are never automatically downgraded. Plugins without a registered upstream remain latest-version unknown.
+- Store the inventory permission only in V500's own plugin data. Revoking it stops inventory scans; it does not delete or alter third-party plugins.
 - Check latest stable GitHub Releases for installed plugins whose upstream GitHub repositories are present in the V500 catalogue; unknown upstreams remain explicitly unchecked.
 - Inspect up to 100 published stable historical GitHub Releases, including release dates and notes; draft and prerelease releases are excluded.
 - Compare current and selected semantic versions to distinguish updates, same-version installs and downgrades.
@@ -53,6 +55,7 @@ For each plugin that passes the gates, the installer writes only that plugin's a
 - It does not back up or restore arbitrary third-party plugin settings or credentials. Historical rollback only uses V500-created backups of `manifest.json`, `main.js`, and optional `styles.css`.
 - It does not synchronize plugin binaries, settings, credentials, or enablement between devices.
 - Knowledge-base records can be selected together and acquired through the guarded GitHub repository importer when the source is a public GitHub repository with an SPDX license GitHub can verify. The importer accepts Markdown, Canvas, text, CSV/JSON/YAML, PDF and common raster image files; it caps each repository at 250 files / 25 MB total / 5 MB per file, verifies each downloaded Git blob SHA-1, refuses existing destination folders, skips symlinks/hidden paths/unsupported files and never overwrites existing Vault content. Website-only sources, unknown licenses, truncated trees and unsupported sources are skipped and can still be opened in a browser. Imports go to `V500/Knowledge-Bases/<resource-id>/` in the current Vault.
+- Inventory permission covers only the active Vault's configured Obsidian plugin directory. It does not inspect the enablement list or report whether third-party plugins are enabled/disabled; use Obsidian's native Community plugins settings for that state.
 - It manages only the current Vault; it cannot manage other Vaults.
 
 ## Platform compatibility and safety

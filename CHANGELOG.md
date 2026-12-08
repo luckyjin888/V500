@@ -1,3 +1,17 @@
+## [0.3.1] - 2026-12-08
+
+### Added
+- Add an explicit opt-in permission switch before scanning the active Vault's installed Obsidian plugin inventory; permission is stored in V500's own plugin data and defaults to off.
+- Read only plugin folder names and each plugin's manifest ID, name, and version through Obsidian's Vault Adapter API. Do not read note contents, third-party data.json, credentials, private settings, or other Vaults.
+- Show all V500-catalogued plugins as installed or not installed, display the current installed version, and check the latest stable GitHub Release on demand.
+- Offer a focused install/details action for missing plugins and an update/details action for installed plugins; never automatically install, update, downgrade, enable, disable, or uninstall third-party plugins.
+- Show unknown latest-version status when V500 has no verified upstream mapping, and explicitly report installed plugins outside the V500 catalogue without guessing their upstream repositories.
+
+### Safety and limitations
+- The permission switch controls inventory scanning only; it is not permission to install or update. Every install/update continues through the existing platform, manifest, SHA-256, backup, confirmation, staged-write, verification, and rollback gates.
+- Enabled/disabled state is not read or modified. Use Obsidian's native Community plugins settings to manage enablement.
+- Obsidian API access is limited to the active Vault's configured plugin directory. This is not whole-computer access and does not imply access to other Vaults.
+
 ## [0.3.0] - 2026-12-08
 
 ### Fixed

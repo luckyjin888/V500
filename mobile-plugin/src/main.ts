@@ -11,6 +11,7 @@ import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 
 export default class CrossPlatformPluginManager extends Plugin {
   private resourceHubState: Partial<ResourceHubState> | undefined;
+
   async onload(): Promise<void> {
     try {
       const stored = await this.loadData();
@@ -30,7 +31,12 @@ export default class CrossPlatformPluginManager extends Plugin {
         await this.saveData(next);
       },
       (pluginId) => { void this.openPluginVersionDetails(pluginId); },
-      () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open(),
+      () => new PluginVersionManagerModal(
+        this.app,
+        (pluginId) => { void this.openPluginVersionDetails(pluginId); },
+        () => this.hasPluginInventoryConsent(),
+        (enabled) => this.setPluginInventoryConsent(enabled),
+      ).open(),
       (pluginIds) => { void this.openPluginBatchInstaller(pluginIds); },
       (resources) => { this.openKnowledgeBaseBatchImporter(resources); },
     ));
@@ -74,6 +80,19 @@ export default class CrossPlatformPluginManager extends Plugin {
       name: "Preview shared policy backups (read-only)",
       callback: () => new SharedPolicyBackupPreviewModal(this.app).open(),
     });
+  }
+
+  private async hasPluginInventoryConsent(): Promise<boolean> {
+    const stored = await this.loadData();
+    return Boolean(stored && typeof stored === "object"
+      && (stored as Record<string, unknown>).allowCurrentVaultPluginInventory === true);
+  }
+
+  private async setPluginInventoryConsent(enabled: boolean): Promise<void> {
+    const stored = await this.loadData();
+    const next = stored && typeof stored === "object" ? { ...(stored as Record<string, unknown>) } : {};
+    next.allowCurrentVaultPluginInventory = enabled;
+    await this.saveData(next);
   }
 
   private async openPluginVersionDetails(pluginId: string): Promise<void> {
