@@ -32,7 +32,8 @@ test("batch installer is wired through the single V500 resource hub entry", () =
   const main = read("../src/main.ts");
   assert.match(main, /PluginBatchInstallModal/);
   assert.match(main, /openPluginBatchInstaller/);
-  assert.match(main, /new ResourceHubModal/);
+  assert.match(main, /registerView\(V500_RESOURCE_HUB_VIEW/);
+  assert.match(main, /new ResourceHubView/);
 });
 
 test("knowledge-base batch importer validates GitHub source, license, tree, limits and blob hashes", () => {
