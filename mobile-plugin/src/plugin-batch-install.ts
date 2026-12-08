@@ -27,6 +27,19 @@ export class PluginBatchInstallModal extends Modal {
     contentEl.empty();
     contentEl.createEl("h2", { text: "V500 批量安装插件" });
     contentEl.createEl("p", { text: `已选择 ${this.selectedIds.length} 个插件。V500 将按顺序逐个检查稳定 Release、平台证据、版本锁定、SHA-256 和 manifest；每个插件独立备份和提交。失败项不会阻止后续项目。插件私有设置、data.json 和启用状态不会被修改。`, cls: "setting-item-description" });
+    const runtimeAtOpen = detectRuntimePlatform();
+    const verifiedCount = this.selectedIds.map((id) => plugins.find((item) => item.id === id))
+      .filter((plugin): plugin is PluginEntry => Boolean(plugin))
+      .filter((plugin) => runtimeAtOpen === "ios"
+        ? plugin.platforms.ios.status === "verified" && plugin.platforms.ipados.status === "verified"
+        : runtimeAtOpen !== "linux" && runtimeAtOpen !== "other"
+          && plugin.platforms[runtimeAtOpen]?.status === "verified").length;
+    contentEl.createEl("p", {
+      text: verifiedCount === 0
+        ? `重要提示：当前目录中所选插件没有任何一个在本设备（${runtimeAtOpen}）具备已核验的兼容性证据。按照 V500 安全规则，它们会被跳过；不能仅凭 manifest 或 CI 结果强行安装。`
+        : `当前设备已有 ${verifiedCount} 个所选插件具备已核验的平台兼容性证据，其余项目可能会被安全检查跳过。`,
+      cls: "setting-item-description",
+    });
     const results = contentEl.createDiv({ cls: "v500-batch-install-results" });
     const selected = this.selectedIds.map((id) => plugins.find((item) => item.id === id)).filter((item): item is PluginEntry => Boolean(item));
     for (const plugin of selected) {
