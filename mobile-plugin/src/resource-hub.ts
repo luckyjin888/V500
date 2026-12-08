@@ -2,7 +2,6 @@ import { App, Modal, Notice, requestUrl } from "obsidian";
 import resourceData from "../../shared/resource-catalog.json";
 import pluginData from "../../shared/plugin-catalog.json";
 import { GithubStarsLeaderboardModal } from "./github-stars-leaderboard";
-import { PluginBatchInstallModal } from "./plugin-batch-install";
 
 type ResourceType =
   | "all"
