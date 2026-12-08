@@ -4,7 +4,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current release version: `0.2.3`
+- Current release version: `0.2.4`
 - License: GPL-3.0-only
 
 ## Features in this adapter
@@ -23,14 +23,19 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Open a plugin's focused compatibility and verified single-install workflow directly from its plugin card in the unified resource hub; there is no separate top-level plugin-catalogue entry.
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
-- Inspect the latest stable GitHub Release of a catalogue entry.
+- Scan the active Vault's configured Obsidian plugin directory and list installed plugin manifests without reading plugin settings or data files.
+- Check latest stable GitHub Releases for installed plugins whose upstream GitHub repositories are present in the V500 catalogue; unknown upstreams remain explicitly unchecked.
+- Inspect up to 100 published stable historical GitHub Releases, including release dates and notes; draft and prerelease releases are excluded.
+- Compare current and selected semantic versions to distinguish updates, same-version installs and downgrades.
+- Persist per-plugin version locks in V500's own plugin data and block installation of a different version until the lock is changed or removed.
+- Restore a prior V500-managed plugin version from a retained, SHA-256-verified allowlisted backup; the restore transaction first backs up the current allowlisted runtime files.
 - Download only allowlisted release assets and verify their GitHub-published SHA-256 digests.
 - Validate the downloaded manifest, plugin ID, release version, and minimum Obsidian API version.
 - Install one individually selected plugin directly from its resource card after explicit user confirmation; the focused installer view performs the existing compatibility, release, digest, manifest, backup, write-verification, and rollback checks.
 - Stage verified files, back up existing `manifest.json`, `main.js`, and `styles.css`, verify writes, and attempt rollback if a live write fails.
 - Preview and manage the current Vault's shared desired-plugin policy, including backup and restore workflows.
 
-The installer writes only the selected plugin's allowlisted runtime files under the current Vault's configured `.obsidian/plugins/<plugin-id>/` directory. It does not overwrite `data.json`, arbitrary plugin settings, unknown files, or enablement state. A user may need to enable/reload an installed plugin manually.
+The installer writes only the selected plugin's allowlisted runtime files under the current Vault's configured `configDir/plugins/<plugin-id>/` directory. It does not overwrite `data.json`, arbitrary plugin settings, unknown files, or enablement state. A user may need to enable/reload an installed plugin manually.
 
 ## Important product limits
 
@@ -41,7 +46,7 @@ The installer writes only the selected plugin's allowlisted runtime files under 
 - Resource metadata is not continuously synchronized; each record shows its catalogue date, explicit verification date (or “not verified”), and evidence status. Unknown fields remain unknown.
 - This adapter currently supports **single-plugin installation** from the unified resource hub; batch/multi-select installation is not implemented.
 - It does not enable, disable, or uninstall third-party plugins. Use Obsidian's native Community plugins controls for those lifecycle actions.
-- It does not back up or restore arbitrary third-party plugin settings or credentials.
+- It does not back up or restore arbitrary third-party plugin settings or credentials. Historical rollback only uses V500-created backups of `manifest.json`, `main.js`, and optional `styles.css`.
 - It does not synchronize plugin binaries, settings, credentials, or enablement between devices.
 - It manages only the current Vault; it cannot manage other Vaults.
 

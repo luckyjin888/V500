@@ -27,7 +27,7 @@ Search, recommendations, evidence, evaluations, comparisons, favorites and user-
 
 Do not mark a feature complete because a design document exists.
 
-## 3. Existing capability baseline (0.2.1 repository evidence)
+## 3. Existing capability baseline (0.2.3 repository evidence)
 
 The repository already contains:
 - Shared plugin catalogue and schema.
@@ -72,8 +72,9 @@ This is a documentation/source-level inventory, not a full line-by-line audit of
 | PLUG-09 | Batch plugin install/update | Planned | Whole-batch preflight, dependency ordering, one explicit confirmation and per-item result |
 | PLUG-10 | Enable/disable/uninstall lifecycle | Needs API/safety evaluation | Supported host API, confirmation and recoverable operation; no silent config edits |
 | PLUG-11 | Backup/restore | Partial | Scoped allowlist, integrity check, version metadata and tested recovery |
-| PLUG-12 | Update and maintenance alerts | Planned | Dated release/maintenance evidence and user-controlled notifications |
+| PLUG-12 | Update and maintenance alerts | Partial | Current-Vault dashboard checks latest stable releases for catalogued upstreams; full opt-in maintenance/security notifications remain planned |
 | PLUG-13 | Preserve third-party private settings | Required invariant | Never modify arbitrary data.json, credentials or unknown files |
+| PLUG-14 | Historical plugin versions, version locks and safe rollback | In development (0.2.4 PR) | Inspect up to 100 stable releases, compare versions, persist per-plugin locks, verify selected release digests/manifests, and restore only V500-managed allowlisted backups with a new pre-restore backup |
 
 ### C. Knowledge Bases
 

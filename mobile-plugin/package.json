@@ -1,6 +1,6 @@
 {
   "name": "cross-platform-manager",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "V500 Obsidian runtime adapter",
   "scripts": {

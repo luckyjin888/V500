@@ -2,6 +2,7 @@ import { Notice, Plugin } from "obsidian";
 import { V500SettingTab } from "./settings-tab";
 import { detectRuntimePlatform, isMobileRuntime } from "./platform";
 import { PluginCatalogModal } from "./catalog-view";
+import { PluginVersionManagerModal } from "./plugin-version-manager";
 import { ResourceHubModal, type ResourceHubState } from "./resource-hub";
 import { SharedPolicyBackupPreviewModal, SharedPolicyPreviewModal } from "./shared-policy-view";
 import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
@@ -50,6 +51,29 @@ export default class CrossPlatformPluginManager extends Plugin {
     });
   }
 
+  private async openPluginVersionDetails(pluginId: string): Promise<void> {
+    try {
+      const stored = await this.loadData();
+      const root = stored && typeof stored === "object" ? stored as Record<string, unknown> : {};
+      const rawLocks = root.pluginVersionLocks;
+      const locks = rawLocks && typeof rawLocks === "object" ? rawLocks as Record<string, unknown> : {};
+      const lockedVersion = typeof locks[pluginId] === "string" ? locks[pluginId] as string : null;
+      new PluginCatalogModal(this.app, pluginId, lockedVersion, async (version) => {
+        const latest = await this.loadData();
+        const next = latest && typeof latest === "object" ? { ...(latest as Record<string, unknown>) } : {};
+        const current = next.pluginVersionLocks && typeof next.pluginVersionLocks === "object"
+          ? { ...(next.pluginVersionLocks as Record<string, unknown>) }
+          : {};
+        if (version) current[pluginId] = version;
+        else delete current[pluginId];
+        next.pluginVersionLocks = current;
+        await this.saveData(next);
+      }).open();
+    } catch (error) {
+      new Notice(`V500 版本管理无法打开：${error instanceof Error ? error.message : "未知错误"}`);
+    }
+  }
+
   private async openResourceHub(): Promise<void> {
     try {
       const stored = await this.loadData();
@@ -64,7 +88,7 @@ export default class CrossPlatformPluginManager extends Plugin {
           : {};
         next.resourceHub = state;
         await this.saveData(next);
-      }, (pluginId) => new PluginCatalogModal(this.app, pluginId).open());
+      }, (pluginId) => { void this.openPluginVersionDetails(pluginId); }, () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open());
       modal.open();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";

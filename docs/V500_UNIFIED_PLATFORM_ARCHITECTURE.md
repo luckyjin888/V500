@@ -41,6 +41,9 @@ Plugin services:
 - Dependency and conflict analysis with evidence levels.
 - Alternatives, complements and recommended plugin sets.
 - Host/version/platform compatibility checks.
+- Current-Vault installed-plugin update dashboard using Obsidian's configured plugin directory and V500's verified upstream mappings.
+- Historical stable-release selection, semantic version comparison, per-plugin version locks, and user-confirmed single-plugin update/downgrade.
+- Restore from V500-managed allowlisted backups after SHA-256 verification, with a fresh backup of current runtime files before restoration.
 - Verified single-plugin installation launched directly from the selected plugin's card in the unified resource hub, with compatibility/release checks, explicit confirmation, allowlisted backup, verification and rollback.
 - Batch operations as a separate multi-select capability, with whole-batch preflight, dependency ordering, explicit confirmation, backups and rollback; users are never forced into batch installation.
 - Maintenance and security notifications.
