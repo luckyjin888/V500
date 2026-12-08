@@ -54,10 +54,12 @@ export class PluginBatchInstallModal extends Modal {
         try {
           if (!plugin.upstream_url) throw new Error("V500 尚未登记官方 GitHub 仓库。");
           const history = await inspectReleaseHistory(plugin.upstream_url);
-          const latest = history.find((release) => release.ok && release.installable && release.version);
-          if (!latest) throw new Error("没有可校验的稳定 Release。");
           const lock = this.versionLocks[plugin.id];
-          if (lock && lock !== latest.version) throw new Error(`版本锁定为 ${lock}，最新版本为 ${latest.version}；请先在单插件详情中解除或调整锁定。`);
+          const latest = history.find((release) => release.ok && release.installable && release.version
+            && (!lock || release.version === lock));
+          if (!latest) throw new Error(lock
+            ? `已锁定版本 ${lock} 不在可校验的稳定 Release 列表中。`
+            : "没有可校验的稳定 Release。");
           const planResult = await verifyReleaseAssets(latest, plugin.id, apiVersion);
           if (!planResult.verified || !planResult.verifiedAssets.length) throw new Error(`Release 校验失败：${planResult.reasons.join(" ")}`);
           const decision = await buildInstallPlan({
@@ -78,8 +80,9 @@ export class PluginBatchInstallModal extends Modal {
           if (decision.status !== "ready") throw new Error(decision.reasons.join(" "));
           const target = `${this.app.vault.configDir}/plugins/${plugin.id}/manifest.json`;
           let currentVersion: string | null = null;
+          const hasExistingManifest = await this.app.vault.adapter.exists(target);
           try {
-            if (await this.app.vault.adapter.exists(target)) {
+            if (hasExistingManifest) {
               const parsed: unknown = JSON.parse(await this.app.vault.adapter.read(target));
               if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
                   && (parsed as { id?: unknown }).id === plugin.id
@@ -87,7 +90,8 @@ export class PluginBatchInstallModal extends Modal {
                 currentVersion = (parsed as { version: string }).version.replace(/^v/, "");
               }
             }
-          } catch { /* malformed existing manifest is treated as unknown and blocked below */ }
+          } catch { /* malformed existing manifest is blocked below */ }
+          if (hasExistingManifest && !currentVersion) throw new Error("当前插件 manifest.json 无法安全识别，已阻止覆盖。");
           const change = getVersionChangeKind(currentVersion, latest.version || "");
           if (change === "same") throw new Error(`已安装相同版本 ${latest.version}，无需重复安装。`);
           if (change === "unknown") throw new Error("无法安全比较当前版本，已跳过。");
