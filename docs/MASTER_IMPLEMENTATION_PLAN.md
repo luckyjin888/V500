@@ -27,7 +27,7 @@ Search, recommendations, evidence, evaluations, comparisons, favorites and user-
 
 Do not mark a feature complete because a design document exists.
 
-## 3. Existing capability baseline (0.2.1 repository evidence)
+## 3. Existing capability baseline (0.2.3 repository evidence)
 
 The repository already contains:
 - Shared plugin catalogue and schema.
