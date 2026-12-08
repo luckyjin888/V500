@@ -36,3 +36,10 @@ A Chinese-language version of the project documentation is available in [README.
 
 
 - Resource storage and installation boundaries: `docs/RESOURCE_STORAGE_AND_INSTALLATION.md` (default `V500/` resource root; host-managed plugin runtime directories remain separate)
+
+
+## Unified product architecture
+
+V500 has exactly three top-level resource categories: **Plugins**, **Knowledge Bases**, and **Other Digital Resources**. Open-source projects, AI models/services, software/tools, workflows/agents, datasets, and templates are subtypes of Other Digital Resources—not separate products. Search, evaluation, recommendations, rankings, comparison, favorites, provenance, security, and the personal library are shared V500 platform services.
+
+Read the [unified platform architecture](docs/V500_UNIFIED_PLATFORM_ARCHITECTURE.md), [master implementation plan](docs/MASTER_IMPLEMENTATION_PLAN.md), [platform compatibility policy](docs/PLATFORM_COMPATIBILITY.md), and [security and privacy policy](docs/SECURITY_AND_PRIVACY.md). These documents define intended architecture and tracked work; they do not claim all roadmap features are shipped.

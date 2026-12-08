@@ -324,3 +324,17 @@ python3 tools/20y_capture.py "https://youtu.be/VIDEO_ID" --vault "/path/to/Compa
 ## 资源存储与安装架构
 
 正式规则见 [资源存储与安装架构](docs/RESOURCE_STORAGE_AND_INSTALLATION.md)：Obsidian 插件实际运行文件始终放在当前 Vault 的 Obsidian 配置插件目录；默认 `V500/` 资源目录用于知识库、其他资源、下载、V500 元数据和经授权的插件备份。Obsidian 版未来的自定义路径先限定为当前 Vault 内的相对路径。该文档是架构规范，不代表自定义目录、迁移或知识库导入功能已经实现。
+
+
+## V500 统一平台总体架构
+
+V500 的一级资源类别统一为三类：**插件、知识库、其他数字资源**。开源项目、AI 模型与服务、软件工具、工作流与智能体、数据集、模板和资源包都属于「其他数字资源」的二级类型，不是独立产品。全平台搜索、评价、推荐、排行榜、比较、收藏、来源追踪、安全评估和个人资源库属于共用服务。
+
+正式架构和开发任务见：
+- [V500 统一平台总体架构](docs/V500_UNIFIED_PLATFORM_ARCHITECTURE.md)
+- [V500 总开发任务清单](docs/MASTER_IMPLEMENTATION_PLAN.md)
+- [跨平台兼容性与测试证据规范](docs/PLATFORM_COMPATIBILITY.md)
+- [安全与隐私规范](docs/SECURITY_AND_PRIVACY.md)
+- [全生态产品路线图](docs/V500_ECOSYSTEM_PLATFORM_ROADMAP.md)
+
+这些文档定义产品方向、架构和待办任务，不代表规划中的全部功能已经实现。
