@@ -68,7 +68,7 @@ export async function prepareBackupRestore(input: BackupRestoreInput): Promise<B
       || !Array.isArray(backup.files) || !Number.isFinite(Date.parse(backup.created_at))) {
     reasons.push("Backup manifest identity, target path, schema or timestamp is invalid.");
   }
-  const records = backup.files || [];
+  const records = Array.isArray(backup.files) ? backup.files : [];
   const names = records.map((file) => file?.name);
   if (new Set(names).size !== names.length || names.some((name) => typeof name !== "string" || !ALLOWED.has(name))) {
     reasons.push("Backup contains duplicate or non-allowlisted files.");
@@ -100,12 +100,12 @@ export async function prepareBackupRestore(input: BackupRestoreInput): Promise<B
   }
   if (totalBytes > 25 * 1024 * 1024) reasons.push("Backup exceeds the 25 MiB restore size limit.");
   const manifestAsset = assets.find((asset) => asset.name === "manifest.json");
-  let pluginManifest: { id?: unknown; version?: unknown; minAppVersion?: unknown } | null = null;
+  let pluginManifest: { id?: unknown; version?: unknown; minAppVersion?: unknown; isDesktopOnly?: unknown } | null = null;
   if (manifestAsset) {
     try {
       const parsed: unknown = JSON.parse(new TextDecoder().decode(manifestAsset.bytes));
       if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error("Backed-up plugin manifest is invalid.");
-      pluginManifest = parsed as { id?: unknown; version?: unknown; minAppVersion?: unknown };
+      pluginManifest = parsed as { id?: unknown; version?: unknown; minAppVersion?: unknown; isDesktopOnly?: unknown };
     } catch (error) {
       reasons.push(error instanceof Error ? error.message : "Backed-up plugin manifest is invalid.");
     }
