@@ -229,6 +229,11 @@ export class PluginCatalogModal extends Modal {
                     new Notice("当前运行环境不支持此回退操作。", 8000);
                     return;
                   }
+                  const lockDecision = canInstallLockedVersion(restore.previousVersion, this.lockedVersion ? { version: this.lockedVersion, lockedAt: "" } : null);
+                  if (!lockDecision.allowed) {
+                    new Notice(lockDecision.reason || "此插件已锁定版本；请先解除锁定再回退。", 10000);
+                    return;
+                  }
                   const confirmed = window.confirm(`将 ${plugin.name} 回退到 ${restore.previousVersion}？V500 会先备份当前允许管理的文件，再恢复该备份。插件 data.json、私有设置和启用状态不会被修改；可能需要手动重新加载插件。`);
                   if (!confirmed) return;
                   restoreButton.disabled = true;
@@ -307,7 +312,8 @@ export class PluginCatalogModal extends Modal {
           const changeKind = getVersionChangeKind(installedVersion, release.version || "");
           const changeLabel = changeKind === "update" ? "可更新" : changeKind === "downgrade" ? "历史版本 / 降级" : changeKind === "same" ? "已安装此版本" : changeKind === "install" ? "尚未安装" : "版本关系未知";
           releaseDetails.createEl("p", { text: `${release.name || release.tag} · ${release.publishedAt || "发布日期未知"} · ${changeLabel}` });
-          if (release.htmlUrl) releaseDetails.createEl("a", { text: "GitHub Release 页面", attr: { href: release.htmlUrl, target: "_blank", rel: "noopener noreferrer" } });
+          const releaseLink = safeHttpsUrl(release.htmlUrl);
+          if (releaseLink) releaseDetails.createEl("a", { text: "GitHub Release 页面", attr: { href: releaseLink, target: "_blank", rel: "noopener noreferrer" } });
           if (release.notes) releaseDetails.createEl("p", { text: release.notes.slice(0, 4000), cls: "setting-item-description" });
           for (const asset of release.assets) {
             releaseDetails.createEl("p", { text: `${asset.name} · ${asset.size.toLocaleString()} bytes · ${asset.digestVerified ? "SHA-256 已发布" : "缺少有效 SHA-256"}` });
