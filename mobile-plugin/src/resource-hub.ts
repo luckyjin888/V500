@@ -245,6 +245,13 @@ export class ResourceHubView extends ItemView {
       if (win) win.open(registrationUrl, "_blank", "noopener,noreferrer");
       else new Notice("当前环境无法打开外部注册页面，请复制邀请码后手动访问。");
     });
+    const verifyReferral = referralAction.createEl("button", { text: "币安官方核验" });
+    verifyReferral.addClass("v500-button-secondary");
+    verifyReferral.addEventListener("click", () => {
+      const win = this.containerEl.ownerDocument.defaultView;
+      if (win) win.open("https://www.binance.com/en/official-verification", "_blank", "noopener,noreferrer");
+      else new Notice("请在浏览器中打开币安官方验证页面：https://www.binance.com/en/official-verification");
+    });
     const copyReferral = referralAction.createEl("button", { text: "复制邀请码" });
     copyReferral.addClass("v500-button-secondary");
     copyReferral.addEventListener("click", () => {
@@ -255,7 +262,7 @@ export class ResourceHubView extends ItemView {
     const quantShortcut = referralAction.createEl("button", { text: "浏览量化交易资源" });
     quantShortcut.addClass("v500-button-secondary");
     quantShortcut.addEventListener("click", () => { this.selectedType = "all"; this.selectedIndustry = "金融与量化"; this.showFavorites = false; this.render(); });
-    referralCopy.createEl("p", { text: "注册链接由用户提供，域名 bsmkweb.net 并非 binance.com；V500 未能独立核验其与 Binance 的官方关系。请先核对页面域名、运营主体和适用条款，再决定是否提交个人信息。", cls: "setting-item-description" });
+    referralCopy.createEl("p", { text: "此注册链接由项目维护者提供，使用 bsmkweb.net 作为邀请注册入口，与常见的 binance.com 主站域名不同。邀请推广链接可能使用专门入口或跳转域名；域名不同本身不能单独判断真伪。请点击“币安官方核验”，在 Binance Verify 中查询 bsmkweb.net，并以官方核验结果及最终注册页面为准。", cls: "setting-item-description" });
     const compareButton = contentEl.createEl("button", {
       text: `对比已选资源（${this.compareIds.length}）`,
     });
