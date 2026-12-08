@@ -27,7 +27,7 @@ Search, recommendations, evidence, evaluations, comparisons, favorites and user-
 
 Do not mark a feature complete because a design document exists.
 
-## 3. Existing capability baseline (0.2.3 repository evidence)
+## 3. Existing capability baseline (0.2.4 repository evidence)
 
 The repository already contains:
 - Shared plugin catalogue and schema.
@@ -35,11 +35,11 @@ The repository already contains:
 - Plugin intelligence and compatibility evidence modules.
 - Desktop-side plugin discovery/inspection and install transaction tooling.
 - Obsidian adapter catalogue browsing, resource filters, personal local library data, limited comparison and GitHub community metadata refresh.
-- Obsidian single-plugin verified installation workflow with staging, allowlisted files, backup and rollback attempts. The existing workflow is exposed directly from each plugin resource card by this change; batch installation remains separate future work.
+- Obsidian single-plugin verified installation workflow with staging, allowlisted files, backup and rollback attempts; sequential multi-select plugin installation with one explicit batch confirmation and per-plugin result reporting.
 - Shared plugin-policy preview/save/restore functions.
 - Python unit tests, adapter helper tests, type-check, runtime API checks, build and package workflows.
 
-Current adapter documentation says it does not yet provide a complete public reviews/ranking backend, batch installation UX, arbitrary third-party plugin settings backup, cross-device binary/settings sync, or full lifecycle management of other plugins. Custom resource-root setting/migration and knowledge-base import are not implemented merely by the storage specification.
+Current adapter documentation says it does not yet provide a complete public reviews/ranking backend, verified knowledge-base bulk download/import, arbitrary third-party plugin settings backup, cross-device binary/settings sync, or full lifecycle management of other plugins. Custom resource-root setting/migration and knowledge-base import are not implemented merely by the storage specification.
 
 This is a documentation/source-level inventory, not a full line-by-line audit of every UI path.
 
@@ -69,7 +69,7 @@ This is a documentation/source-level inventory, not a full line-by-line audit of
 | PLUG-06 | Default plugin-role recommendations | Planned | Explain coverage, overlap and trade-offs; user may keep duplicates |
 | PLUG-07 | Compatibility evidence by host/platform | Partial | Host version, OS/device, source and verification date |
 | PLUG-08 | Safe single-plugin install transaction from the unified resource hub | In development (existing transaction is being integrated into resource cards) | Select one plugin card and launch its focused install flow; source/release/manifest/hash/path/size checks, compatibility preflight, explicit confirmation, allowlisted backup, write verification and rollback |
-| PLUG-09 | Batch plugin install/update | Planned | Whole-batch preflight, dependency ordering, one explicit confirmation and per-item result |
+| PLUG-09 | Batch plugin installation | In development (this PR) | Select all/current filtered results or individual plugins; one explicit batch confirmation; sequential per-plugin preflight, release/hash/manifest checks, version locks, independent backup/rollback, continue-on-error and per-item report. Dependency ordering remains future work |
 | PLUG-10 | Enable/disable/uninstall lifecycle | Needs API/safety evaluation | Supported host API, confirmation and recoverable operation; no silent config edits |
 | PLUG-11 | Backup/restore | Partial | Scoped allowlist, integrity check, version metadata and tested recovery |
 | PLUG-12 | Update and maintenance alerts | Partial | Current-Vault dashboard checks latest stable releases for catalogued upstreams; full opt-in maintenance/security notifications remain planned |
