@@ -76,7 +76,7 @@ export class PluginVersionManagerModal extends Modal {
         return;
       }
       const summary = list.createEl("p", { cls: "setting-item-description" });
-      summary.setText(`检测到 ${installed.length} 个已安装插件。只有 V500 已登记官方 GitHub 仓库的插件才能自动检查更新。`);
+      summary.setText(`检测到 ${installed.length} 个已安装插件。只有 V500 已登记GitHub 上游仓库的插件才能自动检查更新。`);
       const checkAll = list.createEl("button", { text: "检查全部可识别插件更新" });
       const rows = new Map<string, { status: HTMLElement; check: HTMLButtonElement }>();
       for (const plugin of installed) {
@@ -84,7 +84,7 @@ export class PluginVersionManagerModal extends Modal {
         row.createEl("strong", { text: plugin.name });
         row.createEl("p", { text: `ID：${plugin.id} · 当前版本：${plugin.version}`, cls: "setting-item-description" });
         const status = row.createEl("p", {
-          text: plugin.repository ? "尚未检查更新" : "V500 尚未登记此插件的官方 GitHub 仓库，无法自动判断更新。",
+          text: plugin.repository ? "尚未检查更新" : "V500 尚未登记此插件的GitHub 上游仓库，无法自动判断更新。",
           cls: "setting-item-description",
         });
         const actions = row.createDiv({ cls: "v500-resource-actions" });
