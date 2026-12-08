@@ -137,6 +137,7 @@ const responseCache = new Map<string, { expiresAt: number; payload: unknown }>()
 const inFlightRequests = new Map<string, Promise<unknown>>();
 let requestQueue: Promise<void> = Promise.resolve();
 let lastRequestAt = 0;
+let apiBlockedUntil = 0;
 
 function headerValue(headers: unknown, name: string): string | null {
   if (!headers || typeof headers !== "object") return null;
@@ -158,6 +159,13 @@ function rateLimitError(status: number, headers: unknown, payload: unknown): Err
   const retryAfter = headerValue(headers, "retry-after");
   const message = responseMessage(payload);
   let waitHint = "";
+  if (retryAfter && /^\\d+$/.test(retryAfter)) {
+    apiBlockedUntil = Math.max(apiBlockedUntil, Date.now() + Number(retryAfter) * 1000);
+  } else if (reset && /^\\d+$/.test(reset) && remaining === "0") {
+    apiBlockedUntil = Math.max(apiBlockedUntil, Number(reset) * 1000);
+  } else if (status === 429 || /secondary rate limit|abuse detection/i.test(message || "")) {
+    apiBlockedUntil = Math.max(apiBlockedUntil, Date.now() + 60 * 1000);
+  }
   if (retryAfter && /^\d+$/.test(retryAfter)) {
     waitHint = ` Retry after approximately ${retryAfter} seconds.`;
   } else if (reset && /^\d+$/.test(reset)) {
@@ -175,6 +183,10 @@ function rateLimitError(status: number, headers: unknown, payload: unknown): Err
 
 async function serializedRequest(url: string): Promise<unknown> {
   const run = requestQueue.then(async () => {
+    if (apiBlockedUntil > Date.now()) {
+      const resumeAt = new Date(apiBlockedUntil).toLocaleString();
+      throw new Error(`GitHub API requests are temporarily paused after rate limiting. Try again after ${resumeAt}.`);
+    }
     const delay = Math.max(0, REQUEST_SPACING_MS - (Date.now() - lastRequestAt));
     if (delay > 0) await new Promise<void>((resolve) => setTimeout(resolve, delay));
     const response = await requestUrl({
@@ -216,6 +228,7 @@ async function fetchJson(url: string): Promise<unknown> {
 /** Clear the in-memory release metadata cache; exported for deterministic tests. */
 export function clearReleaseInspectionCache(): void {
   responseCache.clear();
+  apiBlockedUntil = 0;
 }
 
 
