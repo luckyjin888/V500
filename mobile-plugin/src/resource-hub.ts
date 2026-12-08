@@ -2,6 +2,7 @@ import { App, Modal, Notice, requestUrl } from "obsidian";
 import resourceData from "../../shared/resource-catalog.json";
 import pluginData from "../../shared/plugin-catalog.json";
 import { GithubStarsLeaderboardModal } from "./github-stars-leaderboard";
+import { PluginBatchInstallModal } from "./plugin-batch-install";
 
 type ResourceType =
   | "all"
@@ -175,6 +176,7 @@ export class ResourceHubModal extends Modal {
   private showFavorites = false;
   private query = "";
   private compareIds: string[] = [];
+  private selectedResourceIds = new Set<string>();
   private showComparison = false;
   private readonly refreshingGithub = new Set<string>();
 
@@ -184,6 +186,7 @@ export class ResourceHubModal extends Modal {
     saveState: (state: ResourceHubState) => Promise<void>,
     private readonly openPluginInstaller: (pluginId: string) => void,
     private readonly openPluginUpdates: () => void,
+    private readonly openPluginBatchInstaller: (pluginIds: string[]) => void,
   ) {
     super(app);
     this.state = normalizeState(state);
@@ -451,8 +454,62 @@ export class ResourceHubModal extends Modal {
       return;
     }
 
+    const selectable = matches.filter((item) =>
+      item.type === "plugin" || item.type === "knowledge-base" || item.type === "obsidian-knowledge-base",
+    );
+    if (selectable.length > 0) {
+      const bulk = list.createDiv({ cls: "v500-resource-bulk-actions" });
+      bulk.createEl("span", { text: `已选择 ${selectable.filter((item) => this.selectedResourceIds.has(item.id)).length} / ${selectable.length}` });
+      const selectAll = bulk.createEl("button", { text: "全选当前筛选结果" });
+      selectAll.addEventListener("click", () => {
+        for (const item of selectable) this.selectedResourceIds.add(item.id);
+        this.renderResults();
+      });
+      const clear = bulk.createEl("button", { text: "取消全选" });
+      clear.addEventListener("click", () => {
+        for (const item of selectable) this.selectedResourceIds.delete(item.id);
+        this.renderResults();
+      });
+      const selectedPlugins = selectable.filter((item) => item.type === "plugin" && this.selectedResourceIds.has(item.id));
+      if (selectedPlugins.length > 0) {
+        const install = bulk.createEl("button", { text: `一次性安装所选插件（${selectedPlugins.length}）` });
+        install.addEventListener("click", () => this.openPluginBatchInstaller(selectedPlugins.map((item) => item.id.slice("plugin-".length))));
+      }
+      const selectedKnowledge = selectable.filter((item) =>
+        (item.type === "knowledge-base" || item.type === "obsidian-knowledge-base") && this.selectedResourceIds.has(item.id),
+      );
+      if (selectedKnowledge.length > 0) {
+        const acquire = bulk.createEl("button", { text: `批量打开所选知识库来源（${selectedKnowledge.length}）` });
+        acquire.addEventListener("click", () => {
+          let opened = 0;
+          for (const item of selectedKnowledge) {
+            const url = safeHttpsUrl(item.source_url) || safeHttpsUrl(item.official_url);
+            if (!url) continue;
+            const win = this.containerEl.ownerDocument.defaultView;
+            if (win?.open(url, "_blank", "noopener,noreferrer")) opened += 1;
+          }
+          new Notice(`已尝试打开 ${opened} 个知识库来源。此操作是批量打开网页，不是下载或安装知识库。`, 10000);
+        });
+        bulk.createEl("p", {
+          text: "知识库必须有经过核验的直接下载地址、文件格式、许可证和导入规则才能批量下载/导入。当前目录中的知识库主要是网站或目录入口，V500 不会把网页地址伪装成可安装文件。",
+          cls: "setting-item-description",
+        });
+      }
+    }
+
     for (const item of matches) {
       const card = list.createDiv({ cls: "v500-resource-card" });
+      if (item.type === "plugin" || item.type === "knowledge-base" || item.type === "obsidian-knowledge-base") {
+        const selection = card.createEl("label", { cls: "v500-resource-select" });
+        const checkbox = selection.createEl("input", { attr: { type: "checkbox", "aria-label": `选择 ${item.name}` } });
+        checkbox.checked = this.selectedResourceIds.has(item.id);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) this.selectedResourceIds.add(item.id);
+          else this.selectedResourceIds.delete(item.id);
+          this.renderResults();
+        });
+        selection.appendText(" 选择");
+      }
       const heading = card.createDiv({ cls: "v500-resource-card-heading" });
       heading.createEl("h4", { text: item.name });
       heading.createEl("span", {
