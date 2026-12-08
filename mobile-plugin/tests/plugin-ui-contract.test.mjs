@@ -23,3 +23,11 @@ test("catalogue options expose safe project and optional resource links", () => 
   assert.match(view, /item\.win\.navigator\.clipboard/);
   assert.match(view, /openPluginLink\(upstreamUrl, item\.win\)/);
 });
+
+test("focused single-plugin install skips search and automatically inspects and verifies the selected release", () => {
+  const view = read("../src/catalog-view.ts");
+  assert.match(view, /this\.onlyPluginId \? null : contentEl\.createEl\("input"/);
+  assert.match(view, /if \(this\.onlyPluginId\) releaseButton\.click\(\)/);
+  assert.match(view, /if \(report\.verified && this\.onlyPluginId\) installButton\.click\(\)/);
+  assert.match(view, /const confirmed = window\.confirm/);
+});
