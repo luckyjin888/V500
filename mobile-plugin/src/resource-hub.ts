@@ -501,7 +501,7 @@ export class ResourceHubView extends ItemView {
       });
       const selectedPlugins = selectable.filter((item) => item.type === "plugin" && this.selectedResourceIds.has(item.id));
       if (selectedPlugins.length > 0) {
-        const install = bulk.createEl("button", { text: `一次性安装所选插件（${selectedPlugins.length}）` });
+        const install = bulk.createEl("button", { text: `一次性安装所选插件（${selectedPlugins.length}）`, cls: "v500-button-primary" });
         install.addEventListener("click", () => this.openPluginBatchInstaller(selectedPlugins.map((item) => item.id.slice("plugin-".length))));
       }
       const selectedKnowledge = selectable.filter((item) =>
@@ -623,7 +623,7 @@ export class ResourceHubView extends ItemView {
 
       const actions = card.createDiv({ cls: "v500-resource-actions" });
       if (item.type === "plugin") {
-        const install = actions.createEl("button", { text: "单独安装此插件" });
+        const install = actions.createEl("button", { text: "单独安装此插件", cls: "v500-button-primary" });
         install.addEventListener("click", () => {
           this.openPluginInstaller(item.id.slice("plugin-".length));
         });
