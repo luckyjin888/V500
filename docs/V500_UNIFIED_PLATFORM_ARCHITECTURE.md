@@ -45,7 +45,7 @@ Plugin services:
 - Historical stable-release selection, semantic version comparison, per-plugin version locks, and user-confirmed single-plugin update/downgrade.
 - Restore from V500-managed allowlisted backups after SHA-256 verification, with a fresh backup of current runtime files before restoration.
 - Verified single-plugin installation launched directly from the selected plugin's card in the unified resource hub, with compatibility/release checks, explicit confirmation, allowlisted backup, verification and rollback.
-- Batch operations as a separate multi-select capability, with whole-batch preflight, dependency ordering, explicit confirmation, backups and rollback; users are never forced into batch installation.
+- Batch operations as a separate multi-select capability: current Obsidian adapter supports sequential plugin installs after one explicit batch confirmation, with per-plugin checks, backups, rollback attempts, continue-on-error and a result report. Dependency-aware ordering and atomic batch rollback are not claimed; users are never forced into batch installation.
 - Maintenance and security notifications.
 
 Functional overlap is not automatically a runtime conflict. V500 may recommend division of responsibilities but must allow users to keep overlapping plugins. It must not silently disable or remove a plugin. High-risk shell/agent tools require clear risk explanations and deliberate authorization.
@@ -94,7 +94,7 @@ Knowledge-base services:
 - Source/license checks and quality assessment.
 - Structure and metadata preview.
 - Similar-library comparison and alternatives.
-- Download, subscription, import, local organization and update checks when technically and legally supported.
+- Download, subscription, import, local organization and update checks when technically and legally supported. Obsidian bulk knowledge-base acquisition requires verified direct-download metadata, file/size/license checks, safe archive handling and conflict-aware import; batch-opening source pages is not the same as installing a knowledge base.
 - Optional document classification, summaries, deduplication, indexing and RAG-readiness analysis.
 
 A knowledge base is not a plugin. Do not force it through a plugin installer. Before import, inspect source, license, archive paths, file types, size, available space and destination conflicts. Preview the operation and obtain confirmation. Never silently overwrite existing Vault notes or files. Do not upload Vault note contents as a side effect.
