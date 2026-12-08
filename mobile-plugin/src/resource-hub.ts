@@ -183,6 +183,7 @@ export class ResourceHubModal extends Modal {
     state: Partial<ResourceHubState> | null | undefined,
     saveState: (state: ResourceHubState) => Promise<void>,
     private readonly openPluginInstaller: (pluginId: string) => void,
+    private readonly openPluginUpdates: () => void,
   ) {
     super(app);
     this.state = normalizeState(state);
@@ -222,6 +223,9 @@ export class ResourceHubModal extends Modal {
       text: "发现插件、知识库、开源项目、AI 模型、软件工具、工作流、数据集与模板。",
       cls: "setting-item-description",
     });
+
+    const pluginUpdatesButton = contentEl.createEl("button", { text: "插件更新与版本管理" });
+    pluginUpdatesButton.addEventListener("click", () => this.openPluginUpdates());
 
     const githubLeaderboardButton = contentEl.createEl("button", { text: "查看 GitHub 全球 Stars 前 100" });
     githubLeaderboardButton.addEventListener("click", () => new GithubStarsLeaderboardModal(this.app).open());
