@@ -83,6 +83,7 @@ export interface ResourceHubState {
   ratings: Record<string, number>;
   notes: Record<string, string>;
   githubStats: Record<string, GithubStats>;
+  referralCode: string;
 }
 
 const catalog = resourceData as ResourceCatalog;
@@ -163,6 +164,7 @@ function normalizeState(value: Partial<ResourceHubState> | null | undefined): Re
     ratings: value?.ratings && typeof value.ratings === "object" ? value.ratings : {},
     notes: value?.notes && typeof value.notes === "object" ? value.notes : {},
     githubStats: value?.githubStats && typeof value.githubStats === "object" ? value.githubStats : {},
+    referralCode: typeof value?.referralCode === "string" && value.referralCode.trim() ? value.referralCode.trim().slice(0, 32) : "SP500",
   };
 }
 
@@ -229,13 +231,18 @@ export class ResourceHubView extends ItemView {
     referralCopy.createEl("strong", { text: "量化交易资源 · Binance 邀请码" });
     referralCopy.createEl("p", { text: "探索量化研究、策略回测、风险管理与加密资产工具。注册是否符合邀请奖励条件，以 Binance 官方页面及适用地区规则为准；交易存在风险，不保证收益。", cls: "setting-item-description" });
     const referralAction = referral.createDiv({ cls: "v500-referral-action" });
-    referralAction.createEl("code", { text: "SP500" });
+    const referralCodeInput = referralAction.createEl("input", { type: "text", placeholder: "输入你的邀请码", attr: { "aria-label": "Binance 邀请码", maxlength: "32" } });
+    referralCodeInput.value = this.state.referralCode;
+    referralCodeInput.addEventListener("change", async () => {
+      this.state.referralCode = referralCodeInput.value.trim().slice(0, 32);
+      await this.persist();
+    });
     const copyReferral = referralAction.createEl("button", { text: "复制邀请码" });
     copyReferral.addClass("v500-button-secondary");
     copyReferral.addEventListener("click", () => {
       const clipboard = this.containerEl.ownerDocument.defaultView?.navigator.clipboard;
-      if (clipboard?.writeText) void clipboard.writeText("SP500").then(() => new Notice("邀请码 SP500 已复制。")).catch(() => new Notice("复制失败，请手动输入 SP500。"));
-      else new Notice("请手动输入邀请码：SP500");
+      if (clipboard?.writeText) void clipboard.writeText(this.state.referralCode).then(() => new Notice(`邀请码 ${this.state.referralCode} 已复制。`)).catch(() => new Notice("复制失败，请手动输入 SP500。"));
+      else new Notice(`请手动输入邀请码：${this.state.referralCode}`);
     });
     const quantShortcut = referralAction.createEl("button", { text: "浏览量化交易资源" });
     quantShortcut.addClass("v500-button-primary");
