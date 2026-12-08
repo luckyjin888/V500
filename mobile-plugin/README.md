@@ -31,7 +31,8 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Restore a prior V500-managed plugin version from a retained, SHA-256-verified allowlisted backup; the restore transaction first backs up the current allowlisted runtime files.
 - Download only allowlisted release assets and verify their GitHub-published SHA-256 digests.
 - Validate the downloaded manifest, plugin ID, release version, and minimum Obsidian API version.
-- Install one individually selected plugin directly from its resource card after explicit user confirmation; the focused installer view performs the existing compatibility, release, digest, manifest, backup, write-verification, and rollback checks.
+- Select individual plugins or use **全选当前筛选结果** in the resource hub, then run a sequential batch installation with one explicit batch confirmation and independent compatibility, release, digest, manifest, version-lock, backup, write-verification, and rollback checks per plugin.
+- Continue processing later plugins when one selected plugin is skipped or fails, and show a per-plugin result report. Single-plugin installation remains available.
 - Stage verified files, back up existing `manifest.json`, `main.js`, and `styles.css`, verify writes, and attempt rollback if a live write fails.
 - Preview and manage the current Vault's shared desired-plugin policy, including backup and restore workflows.
 
@@ -44,10 +45,11 @@ The installer writes only the selected plugin's allowlisted runtime files under 
 - Personal ratings, favorites, usage states, and notes are local to this Vault and stored only in V500's own plugin data.
 - GitHub community metrics are read-only public metadata, not unique users, installations, quality scores, or endorsements. Public API rate limits apply; unavailable fields remain unknown.
 - Resource metadata is not continuously synchronized; each record shows its catalogue date, explicit verification date (or “not verified”), and evidence status. Unknown fields remain unknown.
-- This adapter currently supports **single-plugin installation** from the unified resource hub; batch/multi-select installation is not implemented.
+- Batch plugin installation is available as a sequential operation, not an atomic all-or-nothing transaction. A failure in one plugin does not undo successful earlier installations; each item has its own backup and rollback attempt.
 - It does not enable, disable, or uninstall third-party plugins. Use Obsidian's native Community plugins controls for those lifecycle actions.
 - It does not back up or restore arbitrary third-party plugin settings or credentials. Historical rollback only uses V500-created backups of `manifest.json`, `main.js`, and optional `styles.css`.
 - It does not synchronize plugin binaries, settings, credentials, or enablement between devices.
+- Knowledge-base records can be selected together and their source pages opened in one user action. This is not a download/import operation. The current starter catalogue does not provide verified direct archive URLs, file formats, sizes, licenses and importer metadata for bulk knowledge-base installation; those records remain external resources until verified acquisition metadata and the safe importer are implemented.
 - It manages only the current Vault; it cannot manage other Vaults.
 
 ## Platform compatibility and safety
