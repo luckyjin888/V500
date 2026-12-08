@@ -1,3 +1,16 @@
+## [0.2.6] - 2026-12-08
+
+### Added
+- Convert the main V500 resource hub from a modal into a native Obsidian workspace ItemView, opened in a normal tab and reusable across workspace activations.
+- Add a configurable-by-source Binance referral banner displaying the owner-provided code SP500, a copy action, and a shortcut to finance/quantitative resources.
+- Add a combined quantitative-trading industry shortcut covering finance/quantitative and crypto-asset catalogue labels.
+- Highlight individual and batch plugin installation actions with the primary accent color.
+
+### Safety and transparency
+- The referral banner identifies the code as an invitation code and does not promise rewards, eligibility, trading returns, or Binance endorsement.
+- No referral URL was fabricated; the banner copies the supplied code only.
+- Existing resource discovery, comparison, favorites, plugin installation and knowledge-base batch acquisition workflows remain in place.
+
 ## [0.2.5] - 2026-12-08
 
 ### Added

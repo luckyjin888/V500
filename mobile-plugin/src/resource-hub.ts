@@ -1,4 +1,4 @@
-import { App, Modal, Notice, requestUrl } from "obsidian";
+import { ItemView, Notice, requestUrl, WorkspaceLeaf } from "obsidian";
 import resourceData from "../../shared/resource-catalog.json";
 import pluginData from "../../shared/plugin-catalog.json";
 import { GithubStarsLeaderboardModal } from "./github-stars-leaderboard";
@@ -83,6 +83,7 @@ export interface ResourceHubState {
   ratings: Record<string, number>;
   notes: Record<string, string>;
   githubStats: Record<string, GithubStats>;
+  referralCode: string;
 }
 
 const catalog = resourceData as ResourceCatalog;
@@ -163,10 +164,13 @@ function normalizeState(value: Partial<ResourceHubState> | null | undefined): Re
     ratings: value?.ratings && typeof value.ratings === "object" ? value.ratings : {},
     notes: value?.notes && typeof value.notes === "object" ? value.notes : {},
     githubStats: value?.githubStats && typeof value.githubStats === "object" ? value.githubStats : {},
+    referralCode: typeof value?.referralCode === "string" && value.referralCode.trim() ? value.referralCode.trim().slice(0, 32) : "SP500",
   };
 }
 
-export class ResourceHubModal extends Modal {
+export const V500_RESOURCE_HUB_VIEW = "v500-resource-hub-view";
+
+export class ResourceHubView extends ItemView {
   private readonly state: ResourceHubState;
   private readonly saveState: (state: ResourceHubState) => Promise<void>;
   private selectedType: ResourceType = "all";
@@ -181,7 +185,7 @@ export class ResourceHubModal extends Modal {
   private readonly refreshingGithub = new Set<string>();
 
   constructor(
-    app: App,
+    leaf: WorkspaceLeaf,
     state: Partial<ResourceHubState> | null | undefined,
     saveState: (state: ResourceHubState) => Promise<void>,
     private readonly openPluginInstaller: (pluginId: string) => void,
@@ -189,14 +193,24 @@ export class ResourceHubModal extends Modal {
     private readonly openPluginBatchInstaller: (pluginIds: string[]) => void,
     private readonly openKnowledgeBaseBatchImporter: (resources: ResourceRecord[]) => void,
   ) {
-    super(app);
+    super(leaf);
     this.state = normalizeState(state);
     this.saveState = saveState;
-    this.modalEl.addClass("v500-resource-hub-modal");
+    this.contentEl.addClass("v500-resource-hub-view");
   }
 
-  onOpen(): void {
+  getViewType(): string { return V500_RESOURCE_HUB_VIEW; }
+
+  getDisplayText(): string { return "V500 全生态资源中心"; }
+
+  getIcon(): string { return "blocks"; }
+
+  async onOpen(): Promise<void> {
     this.render();
+  }
+
+  async onClose(): Promise<void> {
+    this.contentEl.empty();
   }
 
   private async persist(): Promise<void> {
@@ -212,6 +226,27 @@ export class ResourceHubModal extends Modal {
     const { contentEl } = this;
     contentEl.empty();
     contentEl.createEl("h2", { text: "V500 全生态资源中心" });
+    const referral = contentEl.createDiv({ cls: "v500-referral-banner" });
+    const referralCopy = referral.createDiv({ cls: "v500-referral-copy" });
+    referralCopy.createEl("strong", { text: "量化交易资源 · Binance 邀请码" });
+    referralCopy.createEl("p", { text: "探索量化研究、策略回测、风险管理与加密资产工具。注册是否符合邀请奖励条件，以 Binance 官方页面及适用地区规则为准；交易存在风险，不保证收益。", cls: "setting-item-description" });
+    const referralAction = referral.createDiv({ cls: "v500-referral-action" });
+    const referralCodeInput = referralAction.createEl("input", { type: "text", placeholder: "输入你的邀请码", attr: { "aria-label": "Binance 邀请码", maxlength: "32" } });
+    referralCodeInput.value = this.state.referralCode;
+    referralCodeInput.addEventListener("change", async () => {
+      this.state.referralCode = referralCodeInput.value.trim().slice(0, 32);
+      await this.persist();
+    });
+    const copyReferral = referralAction.createEl("button", { text: "复制邀请码" });
+    copyReferral.addClass("v500-button-secondary");
+    copyReferral.addEventListener("click", () => {
+      const clipboard = this.containerEl.ownerDocument.defaultView?.navigator.clipboard;
+      if (clipboard?.writeText) void clipboard.writeText(this.state.referralCode).then(() => new Notice(`邀请码 ${this.state.referralCode} 已复制。`)).catch(() => new Notice("复制失败，请手动输入 SP500。"));
+      else new Notice(`请手动输入邀请码：${this.state.referralCode}`);
+    });
+    const quantShortcut = referralAction.createEl("button", { text: "浏览量化交易资源" });
+    quantShortcut.addClass("v500-button-primary");
+    quantShortcut.addEventListener("click", () => { this.selectedType = "all"; this.selectedIndustry = "金融与量化"; this.showFavorites = false; this.render(); });
     const compareButton = contentEl.createEl("button", {
       text: `对比已选资源（${this.compareIds.length}）`,
     });
@@ -428,7 +463,7 @@ export class ResourceHubModal extends Modal {
     const normalized = this.query.trim().toLowerCase();
     const matches = resourceRecords
       .filter((item) => this.selectedType === "all" || item.type === this.selectedType)
-      .filter((item) => this.selectedIndustry === "all" || item.industries.includes(this.selectedIndustry))
+      .filter((item) => this.selectedIndustry === "all" || (this.selectedIndustry === "金融与量化" ? item.industries.some((industry) => ["金融与量化", "金融量化", "加密资产"].includes(industry)) : item.industries.includes(this.selectedIndustry)))
       .filter((item) => this.selectedSubcategory === "all" || (item.subcategories || []).includes(this.selectedSubcategory))
       .filter((item) => !this.showFavorites || this.state.favorites.includes(item.id))
       .filter((item) => {
@@ -473,7 +508,7 @@ export class ResourceHubModal extends Modal {
       });
       const selectedPlugins = selectable.filter((item) => item.type === "plugin" && this.selectedResourceIds.has(item.id));
       if (selectedPlugins.length > 0) {
-        const install = bulk.createEl("button", { text: `一次性安装所选插件（${selectedPlugins.length}）` });
+        const install = bulk.createEl("button", { text: `一次性安装所选插件（${selectedPlugins.length}）`, cls: "v500-button-primary" });
         install.addEventListener("click", () => this.openPluginBatchInstaller(selectedPlugins.map((item) => item.id.slice("plugin-".length))));
       }
       const selectedKnowledge = selectable.filter((item) =>
@@ -595,7 +630,7 @@ export class ResourceHubModal extends Modal {
 
       const actions = card.createDiv({ cls: "v500-resource-actions" });
       if (item.type === "plugin") {
-        const install = actions.createEl("button", { text: "单独安装此插件" });
+        const install = actions.createEl("button", { text: "单独安装此插件", cls: "v500-button-primary" });
         install.addEventListener("click", () => {
           this.openPluginInstaller(item.id.slice("plugin-".length));
         });

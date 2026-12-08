@@ -27,9 +27,34 @@
   width: 100%;
 }
 
-.v500-resource-hub-modal {
-  width: min(900px, 92vw);
+.v500-resource-hub-view {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--size-4-4);
 }
+
+.v500-referral-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  padding: 1rem;
+  margin: 0.8rem 0 1.1rem;
+  border: 1px solid var(--interactive-accent);
+  border-radius: var(--radius-l);
+  background: var(--background-secondary);
+}
+
+.v500-referral-copy { flex: 1 1 22rem; }
+.v500-referral-copy strong { color: var(--text-normal); font-size: var(--font-ui-medium); }
+.v500-referral-copy p { margin: 0.35rem 0 0; }
+.v500-referral-action { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.v500-referral-action code { font-size: 1.1em; padding: 0.45rem 0.65rem; border-radius: var(--radius-s); background: var(--background-primary); }
+.v500-button-primary { background: var(--interactive-accent) !important; color: var(--text-on-accent) !important; font-weight: 700; border-color: var(--interactive-accent) !important; }
+.v500-button-primary:hover { filter: brightness(1.08); }
+.v500-button-secondary { background: var(--background-secondary); color: var(--text-normal); }
 
 .v500-resource-hub-notice {
   border: 1px solid var(--background-modifier-border);
@@ -168,3 +193,10 @@
 .v500-github-metric strong {
   overflow-wrap: anywhere;
 }
+
+
+/* V500 primary actions: keep installation actions visually prominent. */
+.v500-resource-bulk-actions button, .v500-resource-actions button { margin: 0.15rem; }
+.v500-resource-actions button:first-child,
+.v500-resource-bulk-actions button[class*="install"] { font-weight: 600; }
+.v500-resource-hub-view button { min-height: 2rem; }
