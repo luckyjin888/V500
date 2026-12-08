@@ -32,6 +32,7 @@ export class PluginBatchInstallModal extends Modal {
     for (const plugin of selected) {
       const row = results.createDiv({ cls: "v500-batch-install-row" });
       row.createEl("strong", { text: plugin.name });
+      row.createEl("p", { text: `风险等级：${plugin.risk_level}。高风险插件安装后仍不会自动启用。`, cls: "setting-item-description" });
       row.createEl("p", { text: "等待安装", cls: "setting-item-description" });
     }
     const run = contentEl.createEl("button", { text: `确认并依次安装 ${selected.length} 个插件` });
@@ -42,7 +43,9 @@ export class PluginBatchInstallModal extends Modal {
         new Notice("当前运行环境不支持批量安装。", 8000);
         return;
       }
-      if (!window.confirm(`即将按顺序安装 ${selected.length} 个插件到当前 Vault。每个插件会先完成兼容性和完整性检查，并单独备份。平台证据不足、版本锁定冲突或校验失败的项目会跳过；不会修改插件私有设置或启用状态。继续吗？`)) return;
+      const highRisk = selected.filter((plugin) => plugin.risk_level === "high");
+      const names = selected.map((plugin) => plugin.name).join("、");
+      if (!window.confirm(`即将按顺序安装以下 ${selected.length} 个插件到当前 Vault：${names}。每个插件会先完成兼容性和完整性检查，并单独备份。平台证据不足、版本锁定冲突或校验失败的项目会跳过；不会修改插件私有设置或启用状态。${highRisk.length ? `其中有 ${highRisk.length} 个高风险插件：${highRisk.map((plugin) => plugin.name).join("、")}。安装不会自动启用它们。` : ""}继续吗？`)) return;
       run.disabled = true;
       let success = 0;
       let skipped = 0;
