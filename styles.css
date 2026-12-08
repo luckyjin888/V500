@@ -197,7 +197,6 @@
 
 /* V500 primary actions: keep installation actions visually prominent. */
 .v500-resource-bulk-actions button, .v500-resource-actions button { margin: 0.15rem; }
-.v500-resource-bulk-actions button:has(+ button) { }
 .v500-resource-actions button:first-child,
 .v500-resource-bulk-actions button[class*="install"] { font-weight: 600; }
 .v500-resource-hub-view button { min-height: 2rem; }
