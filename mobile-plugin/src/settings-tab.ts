@@ -25,7 +25,7 @@ export class V500SettingTab extends PluginSettingTab {
         .setCta()
         .onClick(() => this.openResourceHub()));
 
-        new Setting(containerEl)
+    new Setting(containerEl)
       .setName("产品信息")
       .setDesc("V500 是统一数字资源生态平台；Obsidian 是 V500 的运行环境适配形态。个人评分和备注不会上传，也不会进入公共排行榜。");
   }
