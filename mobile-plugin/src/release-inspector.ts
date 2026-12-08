@@ -141,8 +141,10 @@ let lastRequestAt = 0;
 function headerValue(headers: unknown, name: string): string | null {
   if (!headers || typeof headers !== "object") return null;
   const record = headers as Record<string, unknown>;
-  const value = record[name] ?? record[name.toLowerCase()] ?? record[name.toUpperCase()];
-  return typeof value === "string" ? value : null;
+  const direct = record[name] ?? record[name.toLowerCase()] ?? record[name.toUpperCase()];
+  if (typeof direct === "string") return direct;
+  const matching = Object.entries(record).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
+  return typeof matching === "string" ? matching : null;
 }
 
 function responseMessage(payload: unknown): string | null {
