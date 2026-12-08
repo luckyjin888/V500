@@ -1,3 +1,24 @@
+## [0.2.4] - 2026-12-08
+
+### Added
+- Add an installed-plugin update dashboard for the active Vault using Obsidian's configured plugin directory and manifest-only discovery.
+- Check latest stable releases for plugins with an explicit V500 upstream mapping; sequentially check all mapped installed plugins on demand.
+- Inspect up to 100 published stable releases and choose a historical version for an individually confirmed update or downgrade.
+- Add per-plugin version locks stored in V500's own plugin data.
+- Add SHA-256-verified rollback from V500-managed allowlisted backups, with a fresh backup of current runtime files before restoration.
+
+### Safety and limits
+- Never read or modify third-party `data.json`, private settings, credentials, or enablement state.
+- Only restore `manifest.json`, `main.js`, and optional `styles.css` files present in a V500-created backup.
+- Require verified platform evidence and a compatible minimum Obsidian API version before rollback.
+- Batch/multi-select update installation remains future work; unknown upstream repositories are not guessed.
+
+## [0.2.3] - 2026-12-08
+
+### Added
+- Integrate individual plugin installation directly into each plugin resource card in the unified V500 resource hub.
+- Remove the separate plugin-catalogue top-level entry while preserving the focused compatibility and safe-install workflow.
+
 ## [0.2.2] - 2026-12-08
 
 ### Added
