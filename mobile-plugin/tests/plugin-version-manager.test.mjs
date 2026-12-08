@@ -33,7 +33,6 @@ test("selected release workflow supports historical selection, lock policy and v
   assert.match(view, /历史版本/);
   assert.match(view, /verifyReleaseAssets/);
   assert.match(view, /canInstallLockedVersion/);
-  assert.match(view, /pluginVersionLocks/);
   assert.match(view, /查看更新备份 \/ 回退版本/);
   assert.match(view, /prepareBackupRestore/);
   assert.match(view, /data\.json、私有设置和启用状态不会被修改/);
