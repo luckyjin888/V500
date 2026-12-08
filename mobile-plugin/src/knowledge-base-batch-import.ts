@@ -130,9 +130,14 @@ export class KnowledgeBaseBatchImportModal extends Modal {
             continue;
           }
           status.setText(`许可和清单通过，正在导入 ${files.length} 个文件…`);
-          await adapter.mkdir("V500").catch(() => undefined);
-          await adapter.mkdir("V500/Knowledge-Bases").catch(() => undefined);
-          await adapter.mkdir(destination);
+          const createdDirectories: string[] = [];
+          const createdFiles: string[] = [];
+          for (const directory of ["V500", "V500/Knowledge-Bases", destination]) {
+            if (!(await adapter.exists(directory))) {
+              await adapter.mkdir(directory);
+              createdDirectories.push(directory);
+            }
+          }
           let written = 0;
           try {
             for (const file of files) {
@@ -150,7 +155,9 @@ export class KnowledgeBaseBatchImportModal extends Modal {
                 parent += `/${segment}`;
                 if (!(await adapter.exists(parent))) await adapter.mkdir(parent);
               }
-              await adapter.writeBinary(`${destination}/${file.path}`, bytes);
+              const outputPath = `${destination}/${file.path}`;
+              await adapter.writeBinary(outputPath, bytes);
+              createdFiles.push(outputPath);
               written += 1;
             }
             await adapter.write(`${destination}/V500-IMPORT-INFO.md`,
@@ -158,12 +165,13 @@ export class KnowledgeBaseBatchImportModal extends Modal {
             status.setText(`导入成功：${written} 个文件 · 许可证 ${license} · ${destination}`);
             imported += 1;
           } catch (error) {
-            // The destination is manager-owned and was confirmed absent. Remove only files created in this transaction.
-            for (const file of files.slice(0, written)) {
-              try { await adapter.remove(`${destination}/${file.path}`); } catch { /* report partial cleanup below */ }
+            // Remove only files/directories created by this transaction; never recursively erase concurrent user content.
+            for (const outputPath of createdFiles.reverse()) {
+              try { await adapter.remove(outputPath); } catch { /* retain leftovers for manual recovery */ }
             }
-            try { await adapter.remove(`${destination}/V500-IMPORT-INFO.md`); } catch { /* not written */ }
-            try { await adapter.rmdir(destination, true); } catch { /* retain leftovers for manual recovery */ }
+            for (const directory of createdDirectories.reverse()) {
+              try { await adapter.rmdir(directory, false); } catch { /* retain non-empty folders for manual recovery */ }
+            }
             throw error;
           }
         } catch (error) {
