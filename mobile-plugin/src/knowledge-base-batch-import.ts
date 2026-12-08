@@ -173,7 +173,7 @@ export class KnowledgeBaseBatchImportModal extends Modal {
             }
             const outputPath = `${destination}/${file.path}`;
             createdFiles.push(outputPath);
-            await adapter.writeBinary(outputPath, bytes);
+            await adapter.writeBinary(outputPath, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
             written += 1;
             status.setText(`正在导入：${written}/${files.length}`);
           }
