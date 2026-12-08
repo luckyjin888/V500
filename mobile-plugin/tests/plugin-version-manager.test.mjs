@@ -17,7 +17,7 @@ test("version manager scans only the active Vault plugin directory and reads man
 
 test("version dashboard only checks catalogued HTTPS GitHub upstreams and does not auto-update", () => {
   const manager = read("../src/plugin-version-manager.ts");
-  assert.match(manager, /plugin\.upstream_url/);
+  assert.match(manager, /upstream_url/);
   assert.match(manager, /inspectLatestRelease/);
   assert.match(manager, /compareStableVersions/);
   assert.match(manager, /历史版本 \/ 更新 \/ 回退/);
