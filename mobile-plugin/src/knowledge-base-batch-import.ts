@@ -19,6 +19,7 @@ interface GitTreeEntry {
   type: string;
   mode: string;
   size?: number;
+  sha: string;
 }
 interface GitTree {
   truncated: boolean;
@@ -30,7 +31,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set([
   ".md", ".canvas", ".txt", ".csv", ".json", ".yaml", ".yml",
-  ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".pdf",
+  ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf",
 ]);
 const API_HEADERS = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
 
@@ -57,6 +58,14 @@ function extension(path: string): string {
 }
 function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64) || "knowledge-base";
+}
+async function gitBlobSha(bytes: Uint8Array): Promise<string> {
+  const header = new TextEncoder().encode(`blob ${bytes.byteLength}\\0`);
+  const payload = new Uint8Array(header.byteLength + bytes.byteLength);
+  payload.set(header);
+  payload.set(bytes, header.byteLength);
+  const digest = await crypto.subtle.digest("SHA-1", payload);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 function decodeBase64(value: string): Uint8Array {
   const binary = atob(value.replace(/\s/g, ""));
@@ -141,6 +150,7 @@ export class KnowledgeBaseBatchImportModal extends Modal {
               if (raw.status !== 200) throw new Error(`下载失败：${file.path}（HTTP ${raw.status}）。`);
               const bytes = new Uint8Array(raw.arrayBuffer);
               if (bytes.byteLength !== file.size) throw new Error(`文件大小校验失败：${file.path}。`);
+              if (await gitBlobSha(bytes) !== file.sha) throw new Error(`Git 对象 SHA-1 校验失败：${file.path}。`);
               const segments = file.path.split("/");
               let parent = destination;
               for (const segment of segments.slice(0, -1)) {
