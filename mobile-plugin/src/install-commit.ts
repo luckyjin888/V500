@@ -1,9 +1,9 @@
 import type { Vault } from "obsidian";
 import type { InstallPlan } from "./install-transaction";
 import type { StagedInstallFile } from "./install-staging";
+import { isSafeCommunityPluginId } from "./plugin-id-policy";
 
 const ALLOWED = new Set(["manifest.json", "main.js", "styles.css"]);
-const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SAFE_TX = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const BACKUP_ROOT = "PluginManager/install-backups";
 
@@ -30,8 +30,7 @@ async function digest(bytes: Uint8Array): Promise<string> {
 }
 
 function validTarget(plan: InstallPlan, staged: StagedInstallFile[], transactionId: string, stagingDirectory: string): boolean {
-  if (!SAFE_ID.test(plan.pluginId) || !SAFE_TX.test(transactionId)) return false;
-  if (plan.pluginId.includes("obsidian") || plan.pluginId.endsWith("plugin")) return false;
+  if (!isSafeCommunityPluginId(plan.pluginId) || !SAFE_TX.test(transactionId)) return false;
   const target = plan.targetDirectory.split("/");
   if (target.some((part) => !part || part === "." || part === "..") ||
       target[target.length - 2] !== "plugins" || target[target.length - 1] !== plan.pluginId) return false;

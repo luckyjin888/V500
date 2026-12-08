@@ -3,6 +3,8 @@ import { V500SettingTab } from "./settings-tab";
 import { detectRuntimePlatform, isMobileRuntime } from "./platform";
 import { PluginCatalogModal } from "./catalog-view";
 import { PluginVersionManagerModal } from "./plugin-version-manager";
+import { PluginBatchInstallModal } from "./plugin-batch-install";
+import { KnowledgeBaseBatchImportModal, type KnowledgeBaseSource } from "./knowledge-base-batch-import";
 import { ResourceHubModal, type ResourceHubState } from "./resource-hub";
 import { SharedPolicyBackupPreviewModal, SharedPolicyPreviewModal } from "./shared-policy-view";
 import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
@@ -74,6 +76,24 @@ export default class CrossPlatformPluginManager extends Plugin {
     }
   }
 
+  private openKnowledgeBaseBatchImporter(resources: KnowledgeBaseSource[]): void {
+    new KnowledgeBaseBatchImportModal(this.app, resources).open();
+  }
+
+  private async openPluginBatchInstaller(pluginIds: string[]): Promise<void> {
+    try {
+      const stored = await this.loadData();
+      const root = stored && typeof stored === "object" ? stored as Record<string, unknown> : {};
+      const rawLocks = root.pluginVersionLocks;
+      const locks = rawLocks && typeof rawLocks === "object" ? rawLocks as Record<string, unknown> : {};
+      const versionLocks: Record<string, string> = {};
+      for (const [id, value] of Object.entries(locks)) if (typeof value === "string") versionLocks[id] = value;
+      new PluginBatchInstallModal(this.app, pluginIds, versionLocks).open();
+    } catch (error) {
+      new Notice(`V500 批量安装无法打开：${error instanceof Error ? error.message : "未知错误"}`);
+    }
+  }
+
   private async openResourceHub(): Promise<void> {
     try {
       const stored = await this.loadData();
@@ -88,7 +108,7 @@ export default class CrossPlatformPluginManager extends Plugin {
           : {};
         next.resourceHub = state;
         await this.saveData(next);
-      }, (pluginId) => { void this.openPluginVersionDetails(pluginId); }, () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open());
+      }, (pluginId) => { void this.openPluginVersionDetails(pluginId); }, () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open(), (pluginIds) => { void this.openPluginBatchInstaller(pluginIds); }, (resources) => { this.openKnowledgeBaseBatchImporter(resources); });
       modal.open();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";

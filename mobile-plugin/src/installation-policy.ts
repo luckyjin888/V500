@@ -1,4 +1,5 @@
 import type { RuntimePlatform } from "./platform";
+import { isSafeCommunityPluginId } from "./plugin-id-policy";
 
 export type CataloguePlatform = "windows" | "macos" | "ios" | "ipados" | "android";
 export type CompatibilityStatus = "verified" | "declared_unverified" | "incompatible" | "unknown";
@@ -26,9 +27,7 @@ export function assessInstallEligibility(
   platform: RuntimePlatform,
 ): EligibilityDecision {
   const reasons: string[] = [];
-  const idIsSafe = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(candidate.id)
-    && !candidate.id.includes("obsidian")
-    && !candidate.id.endsWith("plugin");
+  const idIsSafe = isSafeCommunityPluginId(candidate.id);
   if (!idIsSafe) reasons.push("Plugin ID does not satisfy the safe community-plugin ID rules.");
 
   let source: URL | null = null;

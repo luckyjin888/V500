@@ -1,3 +1,18 @@
+## [0.2.5] - 2026-12-08
+
+### Added
+- Add select-all, clear-all and individual selection for plugin and knowledge-base resources in the unified resource hub.
+- Add sequential multi-plugin installation with one batch confirmation, per-plugin release/platform/version-lock/hash/manifest checks, independent backups, rollback attempts, continue-on-error and a result report.
+- Add one-confirmation batch knowledge-base acquisition for eligible public GitHub repositories, importing into `V500/Knowledge-Bases/<resource-id>/`.
+- Verify GitHub SPDX license metadata, file sizes and Git blob SHA-1; allowlist Markdown, Canvas, text/data, PDF and common raster-image files.
+- Add strict repository limits (250 files, 5 MB per file, 25 MB total), path filtering, collision refusal and transaction-scoped cleanup.
+
+### Safety and limits
+- Preserve single-plugin installation; do not modify third-party plugin data.json, private settings or enablement state.
+- Unverified plugin platform entries remain blocked; CI builds do not establish device compatibility.
+- Website-only knowledge bases, non-GitHub sources, unknown licenses, truncated repositories, unsupported formats and oversized repositories remain external or are skipped.
+- No existing Vault files or notes are overwritten or uploaded. Broader archive formats, resource-root customization/migration and physical iOS/iPadOS/Android device certification remain future work.
+
 ## [0.2.4] - 2026-12-08
 
 ### Added

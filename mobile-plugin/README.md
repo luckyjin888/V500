@@ -4,7 +4,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current release version: `0.2.4`
+- Current release version: `0.2.5`
 - License: GPL-3.0-only
 
 ## Features in this adapter
@@ -31,11 +31,12 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Restore a prior V500-managed plugin version from a retained, SHA-256-verified allowlisted backup; the restore transaction first backs up the current allowlisted runtime files.
 - Download only allowlisted release assets and verify their GitHub-published SHA-256 digests.
 - Validate the downloaded manifest, plugin ID, release version, and minimum Obsidian API version.
-- Install one individually selected plugin directly from its resource card after explicit user confirmation; the focused installer view performs the existing compatibility, release, digest, manifest, backup, write-verification, and rollback checks.
+- Select individual plugins or use **全选当前筛选结果** in the resource hub, then run a sequential batch installation with one explicit batch confirmation and independent compatibility, release, digest, manifest, version-lock, backup, write-verification, and rollback checks per plugin.
+- Continue processing later plugins when one selected plugin is skipped or fails, and show a per-plugin result report. Single-plugin installation remains available.\n- Select multiple knowledge bases and preflight all sources together, then confirm once to import eligible public GitHub repositories into `V500/Knowledge-Bases/<resource-id>/`; non-GitHub sites and unverifiable licenses remain external links.\n- Verify each imported file against its GitHub Git blob SHA-1 and expected size; skip hidden paths, symlinks, unsupported formats, oversized repositories and existing destinations. Imports are capped at 250 files, 5 MB per file and 25 MB total per repository.
 - Stage verified files, back up existing `manifest.json`, `main.js`, and `styles.css`, verify writes, and attempt rollback if a live write fails.
 - Preview and manage the current Vault's shared desired-plugin policy, including backup and restore workflows.
 
-The installer writes only the selected plugin's allowlisted runtime files under the current Vault's configured `configDir/plugins/<plugin-id>/` directory. It does not overwrite `data.json`, arbitrary plugin settings, unknown files, or enablement state. A user may need to enable/reload an installed plugin manually.
+For each plugin that passes the gates, the installer writes only that plugin's allowlisted runtime files under the current Vault's configured `configDir/plugins/<plugin-id>/` directory. Valid upstream IDs such as `obsidian-git` are accepted; only V500's own `cross-platform-manager` ID is excluded to prevent self-overwrite. The current catalogue has no verified device-level platform entries, so installation remains blocked until evidence is added. It does not overwrite `data.json`, arbitrary plugin settings, unknown files, or enablement state. A user may need to enable/reload an installed plugin manually.
 
 ## Important product limits
 
@@ -44,10 +45,11 @@ The installer writes only the selected plugin's allowlisted runtime files under 
 - Personal ratings, favorites, usage states, and notes are local to this Vault and stored only in V500's own plugin data.
 - GitHub community metrics are read-only public metadata, not unique users, installations, quality scores, or endorsements. Public API rate limits apply; unavailable fields remain unknown.
 - Resource metadata is not continuously synchronized; each record shows its catalogue date, explicit verification date (or “not verified”), and evidence status. Unknown fields remain unknown.
-- This adapter currently supports **single-plugin installation** from the unified resource hub; batch/multi-select installation is not implemented.
+- Batch plugin installation is available as a sequential operation, not an atomic all-or-nothing transaction. A failure in one plugin does not undo successful earlier installations; each item has its own backup and rollback attempt.
 - It does not enable, disable, or uninstall third-party plugins. Use Obsidian's native Community plugins controls for those lifecycle actions.
 - It does not back up or restore arbitrary third-party plugin settings or credentials. Historical rollback only uses V500-created backups of `manifest.json`, `main.js`, and optional `styles.css`.
 - It does not synchronize plugin binaries, settings, credentials, or enablement between devices.
+- Knowledge-base records can be selected together and acquired through the guarded GitHub repository importer when the source is a public GitHub repository with an SPDX license GitHub can verify. The importer accepts Markdown, Canvas, text, CSV/JSON/YAML, PDF and common raster image files; it caps each repository at 250 files / 25 MB total / 5 MB per file, verifies each downloaded Git blob SHA-1, refuses existing destination folders, skips symlinks/hidden paths/unsupported files and never overwrites existing Vault content. Website-only sources, unknown licenses, truncated trees and unsupported sources are skipped and can still be opened in a browser. Imports go to `V500/Knowledge-Bases/<resource-id>/` in the current Vault.
 - It manages only the current Vault; it cannot manage other Vaults.
 
 ## Platform compatibility and safety

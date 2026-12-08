@@ -1,0 +1,143 @@
+import { App, Modal, Notice, apiVersion } from "obsidian";
+import pluginData from "../../shared/plugin-catalog.json";
+import { detectRuntimePlatform } from "./platform";
+import { inspectReleaseHistory } from "./release-inspector";
+import { verifyReleaseAssets } from "./release-verifier";
+import { buildInstallPlan } from "./install-transaction";
+import { stageInstallPlan, createObsidianInstallStagingAdapter, cleanupStagedInstall } from "./install-staging";
+import { commitStagedInstall, createObsidianInstallCommitAdapter } from "./install-commit";
+import { getVersionChangeKind, canInstallLockedVersion } from "./version-policy";
+
+interface PluginEntry {
+  id: string;
+  name: string;
+  upstream_url: string | null;
+  risk_level: string;
+  platforms: Record<string, { status: "verified" | "declared_unverified" | "incompatible" | "unknown"; evidence: string }>;
+}
+const plugins = (pluginData as { plugins: PluginEntry[] }).plugins;
+
+export class PluginBatchInstallModal extends Modal {
+  constructor(app: App, private readonly selectedIds: string[], private readonly versionLocks: Record<string, string> = {}) {
+    super(app);
+  }
+
+  onOpen(): void {
+    const { contentEl } = this;
+    contentEl.empty();
+    contentEl.createEl("h2", { text: "V500 批量安装插件" });
+    contentEl.createEl("p", { text: `已选择 ${this.selectedIds.length} 个插件。V500 将按顺序逐个检查稳定 Release、平台证据、版本锁定、SHA-256 和 manifest；每个插件独立备份和提交。失败项不会阻止后续项目。插件私有设置、data.json 和启用状态不会被修改。`, cls: "setting-item-description" });
+    const runtimeAtOpen = detectRuntimePlatform();
+    const verifiedCount = this.selectedIds.map((id) => plugins.find((item) => item.id === id))
+      .filter((plugin): plugin is PluginEntry => Boolean(plugin))
+      .filter((plugin) => runtimeAtOpen === "ios"
+        ? plugin.platforms.ios.status === "verified" && plugin.platforms.ipados.status === "verified"
+        : runtimeAtOpen !== "linux" && runtimeAtOpen !== "other"
+          && plugin.platforms[runtimeAtOpen]?.status === "verified").length;
+    contentEl.createEl("p", {
+      text: verifiedCount === 0
+        ? `重要提示：当前目录中所选插件没有任何一个在本设备（${runtimeAtOpen}）具备已核验的兼容性证据。按照 V500 安全规则，它们会被跳过；不能仅凭 manifest 或 CI 结果强行安装。`
+        : `当前设备已有 ${verifiedCount} 个所选插件具备已核验的平台兼容性证据，其余项目可能会被安全检查跳过。`,
+      cls: "setting-item-description",
+    });
+    const results = contentEl.createDiv({ cls: "v500-batch-install-results" });
+    const selected = this.selectedIds.map((id) => plugins.find((item) => item.id === id)).filter((item): item is PluginEntry => Boolean(item));
+    for (const plugin of selected) {
+      const row = results.createDiv({ cls: "v500-batch-install-row" });
+      row.createEl("strong", { text: plugin.name });
+      row.createEl("p", { text: `风险等级：${plugin.risk_level}。高风险插件安装后仍不会自动启用。`, cls: "setting-item-description" });
+      row.createEl("p", { text: "等待安装", cls: "setting-item-description" });
+    }
+    const run = contentEl.createEl("button", { text: `确认并依次安装 ${selected.length} 个插件` });
+    run.disabled = selected.length === 0;
+    run.addEventListener("click", async () => {
+      const runtime = detectRuntimePlatform();
+      if (runtime !== "windows" && runtime !== "macos" && runtime !== "ios" && runtime !== "android") {
+        new Notice("当前运行环境不支持批量安装。", 8000);
+        return;
+      }
+      const highRisk = selected.filter((plugin) => plugin.risk_level === "high");
+      const names = selected.map((plugin) => plugin.name).join("、");
+      if (!window.confirm(`即将按顺序安装以下 ${selected.length} 个插件到当前 Vault：${names}。每个插件会先完成兼容性和完整性检查，并单独备份。平台证据不足、版本锁定冲突或校验失败的项目会跳过；不会修改插件私有设置或启用状态。${highRisk.length ? `其中有 ${highRisk.length} 个高风险插件：${highRisk.map((plugin) => plugin.name).join("、")}。安装不会自动启用它们。` : ""}继续吗？`)) return;
+      run.disabled = true;
+      let success = 0;
+      let skipped = 0;
+      const rows = Array.from(results.children) as HTMLElement[];
+      for (let index = 0; index < selected.length; index += 1) {
+        const plugin = selected[index];
+        const row = rows[index];
+        const status = row.createEl("p", { text: "正在检查 GitHub Release…", cls: "setting-item-description" });
+        try {
+          if (!plugin.upstream_url) throw new Error("V500 尚未登记官方 GitHub 仓库。");
+          const history = await inspectReleaseHistory(plugin.upstream_url);
+          const lock = this.versionLocks[plugin.id];
+          const latest = history.find((release) => release.ok && release.installable && release.version
+            && (!lock || release.version === lock));
+          if (!latest) throw new Error(lock
+            ? `已锁定版本 ${lock} 不在可校验的稳定 Release 列表中。`
+            : "没有可校验的稳定 Release。");
+          const planResult = await verifyReleaseAssets(latest, plugin.id, apiVersion);
+          if (!planResult.verified || !planResult.verifiedAssets.length) throw new Error(`Release 校验失败：${planResult.reasons.join(" ")}`);
+          const decision = await buildInstallPlan({
+            pluginId: plugin.id,
+            releaseVersion: latest.version || "",
+            obsidianApiVersion: apiVersion,
+            runtimePlatform: runtime,
+            platformEvidence: {
+              windows: plugin.platforms.windows.status,
+              macos: plugin.platforms.macos.status,
+              ios: plugin.platforms.ios.status,
+              ipados: plugin.platforms.ipados.status,
+              android: plugin.platforms.android.status,
+            },
+            configDir: this.app.vault.configDir,
+            assets: planResult.verifiedAssets,
+          });
+          if (decision.status !== "ready") throw new Error(decision.reasons.join(" "));
+          const target = `${this.app.vault.configDir}/plugins/${plugin.id}/manifest.json`;
+          let currentVersion: string | null = null;
+          const hasExistingManifest = await this.app.vault.adapter.exists(target);
+          try {
+            if (hasExistingManifest) {
+              const parsed: unknown = JSON.parse(await this.app.vault.adapter.read(target));
+              if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+                  && (parsed as { id?: unknown }).id === plugin.id
+                  && typeof (parsed as { version?: unknown }).version === "string") {
+                currentVersion = (parsed as { version: string }).version.replace(/^v/, "");
+              }
+            }
+          } catch { /* malformed existing manifest is blocked below */ }
+          if (hasExistingManifest && !currentVersion) throw new Error("当前插件 manifest.json 无法安全识别，已阻止覆盖。");
+          const change = getVersionChangeKind(currentVersion, latest.version || "");
+          if (change === "same") throw new Error(`已安装相同版本 ${latest.version}，无需重复安装。`);
+          if (change === "unknown") throw new Error("无法安全比较当前版本，已跳过。");
+          const lockDecision = canInstallLockedVersion(latest.version || "", lock ? { version: lock, lockedAt: "" } : null);
+          if (!lockDecision.allowed) throw new Error(lockDecision.reason || "版本锁定阻止安装。");
+          status.setText("完整性检查通过，正在暂存并备份…");
+          const transactionId = globalThis.crypto.randomUUID().replace(/-/g, "");
+          const stagingAdapter = createObsidianInstallStagingAdapter(this.app.vault.adapter);
+          const staged = await stageInstallPlan({ adapter: stagingAdapter, plan: decision.plan, transactionId, confirmed: true });
+          if (staged.status !== "staged") throw new Error(staged.status === "blocked" ? staged.reason : `${staged.reason} ${staged.leftoverPaths.join(", ")}`);
+          const committed = await commitStagedInstall(
+            createObsidianInstallCommitAdapter(this.app.vault.adapter),
+            decision.plan, staged.files, staged.stagingDirectory, transactionId, true, new Date().toISOString(),
+          );
+          if (committed.status !== "installed") {
+            await cleanupStagedInstall(stagingAdapter, staged.files, staged.stagingDirectory);
+            throw new Error(committed.status === "blocked" ? committed.reason : `${committed.reason}；回滚：${committed.rollback}；${committed.rollbackFailures.join(", ")}`);
+          }
+          const cleanup = await cleanupStagedInstall(stagingAdapter, staged.files, staged.stagingDirectory);
+          status.setText(`安装成功：v${latest.version}；备份：${committed.backupDirectory}${cleanup.leftoverPaths.length ? `；暂存清理待检查：${cleanup.leftoverPaths.join(", ")}` : ""}`);
+          success += 1;
+        } catch (error) {
+          status.setText(`跳过 / 失败：${error instanceof Error ? error.message : "未知错误"}`);
+          skipped += 1;
+        }
+      }
+      const summary = results.createEl("p", { text: `批量任务完成：成功 ${success} 个，跳过或失败 ${skipped} 个。插件安装后可能需要在 Obsidian 插件设置中手动启用或重新加载。` });
+      summary.addClass("v500-batch-install-summary");
+      run.setText("批量安装已完成");
+      new Notice(`V500 批量安装完成：成功 ${success}，跳过 / 失败 ${skipped}。`, 12000);
+    });
+  }
+}
