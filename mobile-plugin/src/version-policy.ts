@@ -3,7 +3,7 @@ export interface VersionLock {
   lockedAt: string;
 }
 
-const STABLE_VERSION = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/;
+const STABLE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 export function compareStableVersions(left: string, right: string): number | null {
   const a = left.match(STABLE_VERSION);
