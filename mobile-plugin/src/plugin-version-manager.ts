@@ -1,4 +1,4 @@
-import { App, Modal, Notice } from "obsidian";
+import { App, Modal } from "obsidian";
 import pluginData from "../../shared/plugin-catalog.json";
 import { inspectLatestRelease } from "./release-inspector";
 import { compareStableVersions } from "./version-policy";
