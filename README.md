@@ -24,9 +24,9 @@ After installing and enabling V500 from Settings → Community plugins:
 2. Browse the cross-category curated starter list or filter by plugins, knowledge bases, open-source projects, AI models, software tools, workflows, datasets, and templates; use the industry selector for video production, CAD/engineering, finance, research, design, and other available industries.
 3. Use each resource's official/source links. Unknown pricing, license, and maintenance fields are intentionally not guessed.
 4. Compare up to four resources side by side, then save personal favorites, usage status, a 1–5 personal rating, and private notes. Open **我的资源库** to review your saved favorites. These remain in this Vault's V500 plugin data.
-5. Open **插件目录** from V500 settings or the command palette to use the existing plugin compatibility and safe-install workflow.
+5. Open any plugin from the unified resource hub to review compatibility and start its individual safe-install workflow.
 
-The resource hub's first curated order is editorial navigation only. It must not be presented as a real-time leaderboard or a measured quality score. Resource-level review, pricing, license, and maintenance evidence must be completed before making stronger claims.
+The resource hub is the single user-facing entry point for plugins, knowledge bases, and other resources. Individual plugin installation is available directly from each plugin resource card; batch installation is not yet implemented. The resource hub's first curated order is editorial navigation only. It must not be presented as a real-time leaderboard or a measured quality score. Resource-level review, pricing, license, and maintenance evidence must be completed before making stronger claims.
 
 **Current plugin safety limitation:** catalogue entries without verified platform evidence remain blocked from installation. Do not interpret `isDesktopOnly=false` or CI success as proof of device compatibility. Batch install, enable/disable/uninstall, and arbitrary third-party settings backup are not available in this adapter.
 

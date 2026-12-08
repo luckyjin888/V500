@@ -66,13 +66,20 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /releasesResponse\.status < 200/);
 });
 
-test("resource hub is the primary ribbon and settings entry while plugin catalogue remains available", () => {
+test("resource hub is the sole user-facing entry and plugin cards launch focused single-plugin installation", () => {
   const main = read("../src/main.ts");
   const settings = read("../src/settings-tab.ts");
+  const hub = read("../src/resource-hub.ts");
+  const installer = read("../src/catalog-view.ts");
   assert.match(main, /Open V500 resource hub/);
-  assert.match(main, /open-plugin-compatibility-catalogue/);
+  assert.match(main, /new ResourceHubModal/);
+  assert.doesNotMatch(main, /open-plugin-compatibility-catalogue/);
   assert.match(settings, /打开资源中心/);
-  assert.match(settings, /打开插件目录/);
+  assert.doesNotMatch(settings, /打开插件目录/);
+  assert.match(hub, /单独安装此插件/);
+  assert.match(hub, /this\.openPluginInstaller\(item\.id\.slice\("plugin-"\.length\)\)/);
+  assert.match(installer, /constructor\(app: App, private readonly onlyPluginId\?: string\)/);
+  assert.match(installer, /plugin\.id === this\.onlyPluginId/);
 });
 
 

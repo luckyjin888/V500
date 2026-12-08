@@ -69,14 +69,14 @@ function statusLabel(status: CompatibilityStatus): string {
 }
 
 export class PluginCatalogModal extends Modal {
-  constructor(app: App) {
+  constructor(app: App, private readonly onlyPluginId?: string) {
     super(app);
   }
 
   onOpen(): void {
     const { contentEl } = this;
     contentEl.empty();
-    contentEl.createEl("h2", { text: "Plugin compatibility catalogue" });
+    contentEl.createEl("h2", { text: this.onlyPluginId ? "V500 插件详情与单独安装" : "Plugin compatibility catalogue" });
     contentEl.createEl("p", {
       text: `Catalogue v${catalog.catalog_version} · Updated ${catalog.generated_at}`,
       cls: "setting-item-description",
@@ -97,11 +97,12 @@ export class PluginCatalogModal extends Modal {
       list.empty();
       const normalized = query.trim().toLowerCase();
       const matches = catalog.plugins.filter((plugin) =>
-        `${plugin.name} ${plugin.id}`.toLowerCase().includes(normalized),
+        (!this.onlyPluginId || plugin.id === this.onlyPluginId)
+        && `${plugin.name} ${plugin.id}`.toLowerCase().includes(normalized),
       );
 
       if (matches.length === 0) {
-        list.createEl("p", { text: "No matching plugins." });
+        list.createEl("p", { text: this.onlyPluginId ? "该插件不在 V500 当前插件目录中，无法通过此安装流程安装。" : "No matching plugins." });
         return;
       }
 
