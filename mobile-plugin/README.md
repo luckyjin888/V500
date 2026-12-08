@@ -4,7 +4,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current release version: `0.2.9`
+- Current release version: `0.3.0`
 - License: GPL-3.0-only
 
 ## Features in this adapter
@@ -30,6 +30,8 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Compare current and selected semantic versions to distinguish updates, same-version installs and downgrades.
 - Persist per-plugin version locks in V500's own plugin data and block installation of a different version until the lock is changed or removed.
 - Restore a prior V500-managed plugin version from a retained, SHA-256-verified allowlisted backup; the restore transaction first backs up the current allowlisted runtime files.
+- Cache successful GitHub Release metadata in memory for five minutes, coalesce duplicate in-flight lookups, and serialize API requests to reduce repeated and burst traffic.
+- Distinguish GitHub primary API quota exhaustion, secondary throttling, and other HTTP 403 access restrictions; show available retry/reset guidance rather than a generic error.
 - Download only allowlisted release assets and verify their GitHub-published SHA-256 digests.
 - Validate the downloaded manifest, plugin ID, release version, and minimum Obsidian API version.
 - Select individual plugins or use **全选当前筛选结果** in the resource hub, then run a sequential batch installation with one explicit batch confirmation and independent compatibility, release, digest, manifest, version-lock, backup, write-verification, and rollback checks per plugin.
