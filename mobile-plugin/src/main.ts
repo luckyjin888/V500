@@ -4,6 +4,7 @@ import { detectRuntimePlatform, isMobileRuntime } from "./platform";
 import { PluginCatalogModal } from "./catalog-view";
 import { PluginVersionManagerModal } from "./plugin-version-manager";
 import { PluginBatchInstallModal } from "./plugin-batch-install";
+import { KnowledgeBaseBatchImportModal, type KnowledgeBaseSource } from "./knowledge-base-batch-import";
 import { ResourceHubModal, type ResourceHubState } from "./resource-hub";
 import { SharedPolicyBackupPreviewModal, SharedPolicyPreviewModal } from "./shared-policy-view";
 import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
@@ -75,6 +76,10 @@ export default class CrossPlatformPluginManager extends Plugin {
     }
   }
 
+  private openKnowledgeBaseBatchImporter(resources: KnowledgeBaseSource[]): void {
+    new KnowledgeBaseBatchImportModal(this.app, resources).open();
+  }
+
   private async openPluginBatchInstaller(pluginIds: string[]): Promise<void> {
     try {
       const stored = await this.loadData();
@@ -103,7 +108,7 @@ export default class CrossPlatformPluginManager extends Plugin {
           : {};
         next.resourceHub = state;
         await this.saveData(next);
-      }, (pluginId) => { void this.openPluginVersionDetails(pluginId); }, () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open(), (pluginIds) => { void this.openPluginBatchInstaller(pluginIds); });
+      }, (pluginId) => { void this.openPluginVersionDetails(pluginId); }, () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open(), (pluginIds) => { void this.openPluginBatchInstaller(pluginIds); }, (resources) => { this.openKnowledgeBaseBatchImporter(resources); });
       modal.open();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
