@@ -19,7 +19,7 @@ test("quantitative repository downloads are ZIP-only, bounded, confirmed, and Va
   assert.match(source, /V500\/Resources\/Quantitative-Open-Source/);
   assert.match(source, /MAX_ARCHIVE_BYTES = 50 \* 1024 \* 1024/);
   assert.match(source, /bytes\[0\] !== 0x50/);
-  assert.match(source, /adapter\.writeBinary\(filePath, bytes\)/);
+  assert.match(source, /adapter\.writeBinary\(filePath, archiveBuffer\)/);
   assert.match(source, /不会执行或安装/);
   assert.match(source, /entry\.fullName/);
 });
