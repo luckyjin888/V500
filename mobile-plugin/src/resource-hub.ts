@@ -2,6 +2,7 @@ import { App, Modal, Notice, requestUrl } from "obsidian";
 import resourceData from "../../shared/resource-catalog.json";
 import pluginData from "../../shared/plugin-catalog.json";
 import { GithubStarsLeaderboardModal } from "./github-stars-leaderboard";
+import { KnowledgeBaseBatchImportModal } from "./knowledge-base-batch-import";
 
 type ResourceType =
   | "all"
@@ -186,6 +187,7 @@ export class ResourceHubModal extends Modal {
     private readonly openPluginInstaller: (pluginId: string) => void,
     private readonly openPluginUpdates: () => void,
     private readonly openPluginBatchInstaller: (pluginIds: string[]) => void,
+    private readonly openKnowledgeBaseBatchImporter: (resources: ResourceRecord[]) => void,
   ) {
     super(app);
     this.state = normalizeState(state);
@@ -478,8 +480,10 @@ export class ResourceHubModal extends Modal {
         (item.type === "knowledge-base" || item.type === "obsidian-knowledge-base") && this.selectedResourceIds.has(item.id),
       );
       if (selectedKnowledge.length > 0) {
-        const acquire = bulk.createEl("button", { text: `批量打开所选知识库来源（${selectedKnowledge.length}）` });
-        acquire.addEventListener("click", () => {
+        const acquire = bulk.createEl("button", { text: `检查并批量获取所选知识库（${selectedKnowledge.length}）` });
+        acquire.addEventListener("click", () => this.openKnowledgeBaseBatchImporter(selectedKnowledge));
+        const openSources = bulk.createEl("button", { text: "批量打开来源网页" });
+        openSources.addEventListener("click", () => {
           let opened = 0;
           for (const item of selectedKnowledge) {
             const url = safeHttpsUrl(item.source_url) || safeHttpsUrl(item.official_url);
@@ -487,10 +491,10 @@ export class ResourceHubModal extends Modal {
             const win = this.containerEl.ownerDocument.defaultView;
             if (win?.open(url, "_blank", "noopener,noreferrer")) opened += 1;
           }
-          new Notice(`已尝试打开 ${opened} 个知识库来源。此操作是批量打开网页，不是下载或安装知识库。`, 10000);
+          new Notice(`已尝试打开 ${opened} 个知识库来源网页。`, 10000);
         });
         bulk.createEl("p", {
-          text: "知识库必须有经过核验的直接下载地址、文件格式、许可证和导入规则才能批量下载/导入。当前目录中的知识库主要是网站或目录入口，V500 不会把网页地址伪装成可安装文件。",
+          text: "GitHub 知识库会先核验仓库许可证、文件清单、文件类型与大小，再预览并逐个确认导入；网站目录、未知许可证或超出限制的资源会跳过，不会覆盖已有文件。",
           cls: "setting-item-description",
         });
       }
