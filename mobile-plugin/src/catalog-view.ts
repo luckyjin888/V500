@@ -155,18 +155,18 @@ export class PluginCatalogModal extends Modal {
           text: this.lockedVersion ? `版本锁定：${this.lockedVersion}` : "版本锁定：未启用",
           cls: "setting-item-description",
         });
-        const lockButton = item.createEl("button", { text: this.lockedVersion ? "解除版本锁定" : "锁定当前版本" });
+        const lockButton = item.createEl("button", { text: this.lockedVersion ? "解除版本锁定" : "锁定当前 / 所选版本" });
         lockButton.addEventListener("click", async () => {
-          const next = this.lockedVersion ? null : installedVersion;
+          const next = this.lockedVersion ? null : (latestReleaseReport?.version || installedVersion);
           if (!next && !this.lockedVersion) {
-            new Notice("尚未检测到当前安装版本；请先选择一个历史版本，再锁定所选版本。");
+            new Notice("尚未检测到当前版本或已选择的发行版本，无法锁定。");
             return;
           }
           try {
             await this.onVersionLockChange?.(next);
             this.lockedVersion = next;
             lockStatus.setText(next ? `版本锁定：${next}` : "版本锁定：未启用");
-            lockButton.setText(next ? "解除版本锁定" : "锁定当前版本");
+            lockButton.setText(next ? "解除版本锁定" : "锁定当前 / 所选版本");
             new Notice(next ? `已锁定 ${plugin.name} v${next}。` : "已解除版本锁定。");
           } catch (error) {
             new Notice(`版本锁定保存失败：${error instanceof Error ? error.message : "未知错误"}`);
