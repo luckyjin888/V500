@@ -1,3 +1,16 @@
+## [0.3.2] - 2026-12-08
+
+### Added
+- Add a dedicated live GitHub Stars Top 100 leaderboard for quantitative open-source repositories, using quantitative-finance, algorithmic-trading, trading-bot, backtesting, and portfolio-optimization search terms.
+- Show each repository's Stars, Forks, primary language, license metadata, latest push date, archive status, description, and source link.
+- Add a one-click, user-confirmed ZIP download into the active Vault at `V500/Resources/Quantitative-Open-Source/`; downloaded source archives are not executed or installed as Obsidian plugins.
+- Cache successful ranking results in memory for up to ten minutes and support manual refresh.
+
+### Safety and ranking notes
+- The ranking is a keyword-based GitHub repository search, ordered by Stars; it is not a curated profitability ranking, code-quality score, security audit, or endorsement.
+- Repository license metadata may be missing or unrecognized; users must inspect each repository's license and dependencies before reuse.
+- Downloads are limited to ZIP archives of at most 50 MB, require explicit confirmation, and are saved only in the active Vault's V500 resource directory. No other Vault or computer directories are accessed.
+
 ## [0.3.1] - 2026-12-08
 
 ### Added
