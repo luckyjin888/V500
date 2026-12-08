@@ -20,13 +20,13 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Compare up to four selected resources side by side using available metadata; missing or unverified values are not inferred.
 - Save local favorites, usage status, personal 1–5 ratings, and private notes in V500's own plugin data for the current Vault.
 - Keep personal ratings and notes in V500's own plugin data; V500 does not send them to its own servers or include them in public/global rankings. If the user enables Obsidian settings sync, Obsidian may synchronize plugin data.
-- Open the original plugin compatibility catalogue from Settings or the command palette.
+- Open a plugin's focused compatibility and verified single-install workflow directly from its plugin card in the unified resource hub; there is no separate top-level plugin-catalogue entry.
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
 - Inspect the latest stable GitHub Release of a catalogue entry.
 - Download only allowlisted release assets and verify their GitHub-published SHA-256 digests.
 - Validate the downloaded manifest, plugin ID, release version, and minimum Obsidian API version.
-- Install one selected plugin at a time after explicit user confirmation.
+- Install one individually selected plugin directly from its resource card after explicit user confirmation; the focused installer view performs the existing compatibility, release, digest, manifest, backup, write-verification, and rollback checks.
 - Stage verified files, back up existing `manifest.json`, `main.js`, and `styles.css`, verify writes, and attempt rollback if a live write fails.
 - Preview and manage the current Vault's shared desired-plugin policy, including backup and restore workflows.
 
@@ -39,7 +39,7 @@ The installer writes only the selected plugin's allowlisted runtime files under 
 - Personal ratings, favorites, usage states, and notes are local to this Vault and stored only in V500's own plugin data.
 - GitHub community metrics are read-only public metadata, not unique users, installations, quality scores, or endorsements. Public API rate limits apply; unavailable fields remain unknown.
 - Resource metadata is not continuously synchronized; each record shows its catalogue date, explicit verification date (or “not verified”), and evidence status. Unknown fields remain unknown.
-- This adapter currently installs **one plugin at a time**; batch installation is not implemented.
+- This adapter currently supports **single-plugin installation** from the unified resource hub; batch/multi-select installation is not implemented.
 - It does not enable, disable, or uninstall third-party plugins. Use Obsidian's native Community plugins controls for those lifecycle actions.
 - It does not back up or restore arbitrary third-party plugin settings or credentials.
 - It does not synchronize plugin binaries, settings, credentials, or enablement between devices.
