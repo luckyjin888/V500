@@ -33,3 +33,6 @@ The resource hub's first curated order is editorial navigation only. It must not
 ## Chinese documentation
 
 A Chinese-language version of the project documentation is available in [README.zh-CN.md](README.zh-CN.md).
+
+
+- Resource storage and installation boundaries: `docs/RESOURCE_STORAGE_AND_INSTALLATION.md` (default `V500/` resource root; host-managed plugin runtime directories remain separate)
