@@ -145,13 +145,14 @@ export class QuantitativeOpenSourceLeaderboardModal extends Modal {
         headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
       });
       if (response.status < 200 || response.status >= 300) throw new Error("GitHub 下载返回 HTTP " + response.status);
-      const bytes = new Uint8Array(response.arrayBuffer);
+      const archiveBuffer = response.arrayBuffer;
+      const bytes = new Uint8Array(archiveBuffer);
       if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error("下载内容不是有效 ZIP 文件。");
       if (bytes.length > MAX_ARCHIVE_BYTES) throw new Error("源码包超过 50 MB 安全上限；请在 GitHub 页面手动查看。");
       const adapter = this.app.vault.adapter;
       if (!(await adapter.exists(RESOURCE_ROOT))) await adapter.mkdir(RESOURCE_ROOT);
       if (await adapter.exists(filePath)) throw new Error("目标文件已存在，为避免覆盖已取消下载。");
-      await adapter.writeBinary(filePath, bytes);
+      await adapter.writeBinary(filePath, archiveBuffer);
       new Notice("已保存量化源码包：" + filePath, 8000);
       button.setText("已下载到 V500");
     } catch (error) {
