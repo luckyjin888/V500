@@ -3,7 +3,7 @@ import type { InstallPlan, InstallPlatform } from "./install-transaction";
 const ALLOWED = new Set(["manifest.json", "main.js", "styles.css"]);
 const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SAFE_TX = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
-const VERSION = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/;
+const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const MAX_SIZES: Record<string, number> = {
   "manifest.json": 256 * 1024,
   "main.js": 20 * 1024 * 1024,
@@ -48,7 +48,7 @@ export async function prepareBackupRestore(input: BackupRestoreInput): Promise<B
   if (!SAFE_ID.test(input.pluginId) || input.pluginId.includes("obsidian") || input.pluginId.endsWith("plugin")) {
     reasons.push("Plugin ID is not eligible for the guarded restore flow.");
   }
-  if (!input.configDir || input.configDir.startsWith("/") || input.configDir.includes("\\\\")
+  if (!input.configDir || input.configDir.startsWith("/") || input.configDir.includes("\\")
       || input.configDir.split("/").some((part) => !part || part === "." || part === "..")) {
     reasons.push("Obsidian configDir is not a safe Vault-relative path.");
   }
