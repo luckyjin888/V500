@@ -13,14 +13,14 @@ const bundled = await build({
     setup(build) {
       build.onResolve({ filter: /^obsidian$/ }, () => ({ path: "obsidian-test-double", namespace: "test" }));
       build.onLoad({ filter: /.*/, namespace: "test" }, () => ({
-        contents: `export async function requestUrl({ url }) { const value = globalThis.__releaseResponses?.[url]; if (!value) throw new Error("Unexpected URL: " + url); return value; }`,
+        contents: `export async function requestUrl({ url }) { const value = globalThis.__releaseResponses?.[url]; if (!value) throw new Error("Unexpected URL: " + url); return typeof value === "function" ? value() : value; }`,
         loader: "js",
       }));
     },
   }],
 });
 const encoded = Buffer.from(bundled.outputFiles[0].text).toString("base64");
-const { inspectReleaseHistory } = await import(`data:text/javascript;base64,${encoded}`);
+const { inspectReleaseHistory, clearReleaseInspectionCache } = await import(`data:text/javascript;base64,${encoded}`);
 
 function release(tag, overrides = {}) {
   return {
@@ -40,6 +40,7 @@ function release(tag, overrides = {}) {
 }
 
 test("release history returns stable published versions newest-first and excludes drafts/prereleases", async () => {
+  clearReleaseInspectionCache();
   const endpoint = "https://api.github.com/repos/acme/demo/releases?per_page=100";
   globalThis.__releaseResponses = {
     [endpoint]: { status: 200, json: [
@@ -57,6 +58,7 @@ test("release history returns stable published versions newest-first and exclude
 });
 
 test("release history keeps malformed stable releases visible but non-installable", async () => {
+  clearReleaseInspectionCache();
   const endpoint = "https://api.github.com/repos/acme/demo/releases?per_page=100";
   globalThis.__releaseResponses = {
     [endpoint]: { status: 200, json: [
@@ -71,6 +73,54 @@ test("release history keeps malformed stable releases visible but non-installabl
 });
 
 test("release history rejects non-canonical upstream URLs", async () => {
+  clearReleaseInspectionCache();
   await assert.rejects(() => inspectReleaseHistory("https://github.com/acme/demo/issues"), /canonical HTTPS/);
   await assert.rejects(() => inspectReleaseHistory("http://github.com/acme/demo"), /canonical HTTPS/);
+});
+
+
+test("release history caches successful metadata and avoids duplicate API calls", async () => {
+  clearReleaseInspectionCache();
+  const endpoint = "https://api.github.com/repos/acme/cache-demo/releases?per_page=100";
+  let calls = 0;
+  globalThis.__releaseResponses = {
+    [endpoint]: { status: 200, json: [release("v1.2.3")] },
+  };
+  const original = globalThis.__releaseResponses[endpoint];
+  globalThis.__releaseResponses[endpoint] = () => { calls += 1; return original; };
+  await inspectReleaseHistory("https://github.com/acme/cache-demo");
+  await inspectReleaseHistory("https://github.com/acme/cache-demo");
+  assert.equal(calls, 1);
+});
+
+test("GitHub primary rate-limit 403 explains quota reset instead of a generic access error", async () => {
+  clearReleaseInspectionCache();
+  const endpoint = "https://api.github.com/repos/acme/limited/releases?per_page=100";
+  globalThis.__releaseResponses = {
+    [endpoint]: {
+      status: 403,
+      headers: { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1893456000" },
+      json: { message: "API rate limit exceeded" },
+    },
+  };
+  await assert.rejects(
+    () => inspectReleaseHistory("https://github.com/acme/limited"),
+    /unauthenticated API quota is exhausted.*quota resets/i,
+  );
+});
+
+test("GitHub secondary throttling 403 is reported separately", async () => {
+  clearReleaseInspectionCache();
+  const endpoint = "https://api.github.com/repos/acme/secondary/releases?per_page=100";
+  globalThis.__releaseResponses = {
+    [endpoint]: {
+      status: 403,
+      headers: { "retry-after": "30" },
+      json: { message: "You have exceeded a secondary rate limit." },
+    },
+  };
+  await assert.rejects(
+    () => inspectReleaseHistory("https://github.com/acme/secondary"),
+    /temporarily throttled.*30 seconds/i,
+  );
 });
