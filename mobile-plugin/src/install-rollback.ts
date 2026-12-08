@@ -24,6 +24,7 @@ export interface BackupRestoreInput {
   pluginId: string;
   configDir: string;
   runtimePlatform: InstallPlatform;
+  obsidianApiVersion: string;
   backupDirectory: string;
   manifestText: string;
   files: Record<string, Uint8Array>;
@@ -114,6 +115,22 @@ export async function prepareBackupRestore(input: BackupRestoreInput): Promise<B
       || typeof pluginManifest.version !== "string" || !VERSION.test(pluginManifest.version)
       || typeof pluginManifest.minAppVersion !== "string" || !VERSION.test(pluginManifest.minAppVersion)) {
     reasons.push("Backed-up plugin manifest identity or version is invalid.");
+  } else {
+    const current = input.obsidianApiVersion.match(VERSION);
+    const minimum = pluginManifest.minAppVersion.match(VERSION);
+    if (!current || !minimum) reasons.push("Current Obsidian API version cannot be compared with the backup.");
+    else {
+      for (let index = 1; index <= 3; index += 1) {
+        if (Number(current[index]) < Number(minimum[index])) {
+          reasons.push(`Backup requires Obsidian ${pluginManifest.minAppVersion} or newer.`);
+          break;
+        }
+        if (Number(current[index]) > Number(minimum[index])) break;
+      }
+    }
+    if (pluginManifest.isDesktopOnly !== false && input.runtimePlatform !== "windows" && input.runtimePlatform !== "macos") {
+      reasons.push("This backed-up plugin is not explicitly declared mobile-compatible.");
+    }
   }
   if (reasons.length || !pluginManifest) return { status: "blocked", reasons };
   return {
