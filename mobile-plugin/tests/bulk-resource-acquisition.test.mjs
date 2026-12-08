@@ -49,7 +49,7 @@ test("knowledge-base batch importer validates GitHub source, license, tree, limi
   assert.match(importer, /Git 对象 SHA-1 校验失败/);
   assert.match(importer, /V500\/Knowledge-Bases/);
   assert.match(importer, /adapter\.exists\(destination\)/);
-  assert.match(importer, /不会覆盖已有文件/);
+  assert.match(importer, /为防止覆盖/);
   assert.match(importer, /adapter\.rmdir\(directory, false\)/);
 });
 
