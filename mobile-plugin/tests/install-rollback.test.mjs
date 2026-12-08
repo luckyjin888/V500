@@ -74,3 +74,21 @@ test("blocks backups for another plugin or an unsafe target path", async () => {
   });
   assert.equal(unsafe.status, "blocked");
 });
+
+test("blocks rollback without verified platform evidence or sufficient Obsidian API version", async () => {
+  const input = fixture();
+  const unverified = await prepareBackupRestore({
+    pluginId: "sample-tool", configDir: ".obsidian", runtimePlatform: "macos",
+    platformEvidence: { macos: "declared_unverified" }, obsidianApiVersion: "1.13.2",
+    backupDirectory: "PluginManager/install-backups/sample-tool/tx-previous", ...input,
+  });
+  assert.equal(unverified.status, "blocked");
+  assert.match(unverified.reasons.join(" "), /compatibility evidence/);
+  const tooOld = await prepareBackupRestore({
+    pluginId: "sample-tool", configDir: ".obsidian", runtimePlatform: "macos",
+    platformEvidence: { macos: "verified" }, obsidianApiVersion: "1.4.0",
+    backupDirectory: "PluginManager/install-backups/sample-tool/tx-previous", ...input,
+  });
+  assert.equal(tooOld.status, "blocked");
+  assert.match(tooOld.reasons.join(" "), /requires Obsidian/);
+});
