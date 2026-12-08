@@ -11,7 +11,7 @@ test("version manager scans only the active Vault plugin directory and reads man
   assert.match(manager, /adapter\.readdir/);
   assert.match(manager, /manifest\.json/);
   assert.match(manager, /adapter\.read\(/);
-  assert.doesNotMatch(manager, /adapter\\.read\\([^\\n]*data\\.json/);
+  assert.doesNotMatch(manager, /adapter\.read\([^\n]*data\.json/);
   assert.doesNotMatch(manager, /node:fs|require\(["']fs/);
 });
 
