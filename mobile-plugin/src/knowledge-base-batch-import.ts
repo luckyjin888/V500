@@ -7,25 +7,20 @@ export interface KnowledgeBaseSource {
   official_url: string;
   license: string;
 }
-
-interface GitHubRepository {
-  default_branch: string;
-  size: number;
-  archived: boolean;
-  license?: { spdx_id?: string | null; name?: string | null } | null;
+interface GitHubRepository { default_branch: string; archived: boolean; }
+interface GitTreeEntry { path: string; type: string; mode: string; size?: number; sha: string; }
+interface GitTree { truncated: boolean; tree: GitTreeEntry[]; }
+interface ImportPlan {
+  source: KnowledgeBaseSource;
+  owner: string;
+  repo: string;
+  branch: string;
+  license: string;
+  files: GitTreeEntry[];
+  totalBytes: number;
+  destination: string;
+  status: HTMLElement;
 }
-interface GitTreeEntry {
-  path: string;
-  type: string;
-  mode: string;
-  size?: number;
-  sha: string;
-}
-interface GitTree {
-  truncated: boolean;
-  tree: GitTreeEntry[];
-}
-
 const MAX_FILES = 250;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
@@ -67,6 +62,7 @@ async function gitBlobSha(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-1", payload);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
+
 export class KnowledgeBaseBatchImportModal extends Modal {
   constructor(app: App, private readonly sources: KnowledgeBaseSource[]) { super(app); }
 
@@ -75,7 +71,7 @@ export class KnowledgeBaseBatchImportModal extends Modal {
     contentEl.empty();
     contentEl.createEl("h2", { text: "V500 批量获取知识库" });
     contentEl.createEl("p", {
-      text: "支持从公开 GitHub 仓库导入经过许可核验的 Markdown、Canvas、文本、数据和常见附件文件。网站目录、非 GitHub 来源、未知许可证和超出安全限制的仓库会被跳过；不会覆盖已有文件。",
+      text: "一次预检全部所选资源，并在一个确认后依次导入。仅支持公开 GitHub 仓库、GitHub 可核验的 SPDX 许可证及允许的文件类型；网站目录、未知许可证、超限仓库会跳过，不覆盖现有文件。",
       cls: "setting-item-description",
     });
     const list = contentEl.createDiv();
@@ -84,17 +80,17 @@ export class KnowledgeBaseBatchImportModal extends Modal {
       row.createEl("strong", { text: source.name });
       row.createEl("p", { text: source.source_url || source.official_url, cls: "setting-item-description" });
     }
-    const run = contentEl.createEl("button", { text: `检查并导入所选知识库（${this.sources.length}）` });
+    const run = contentEl.createEl("button", { text: `预检并一次性导入所选知识库（${this.sources.length}）` });
     run.disabled = this.sources.length === 0;
     run.addEventListener("click", async () => {
       run.disabled = true;
-      let imported = 0;
+      const plans: ImportPlan[] = [];
       let skipped = 0;
       for (const source of this.sources) {
-        const status = list.createEl("p", { text: `${source.name}：正在检查来源、许可证和文件清单…`, cls: "setting-item-description" });
+        const status = list.createEl("p", { text: `${source.name}：正在核验来源、许可证和文件清单…`, cls: "setting-item-description" });
         try {
           const parsed = parseRepository(source.source_url) || parseRepository(source.official_url);
-          if (!parsed) throw new Error("不是可识别的 GitHub 仓库地址；请通过资源卡片打开来源。");
+          if (!parsed) throw new Error("不是可识别的 GitHub 仓库地址；仅可批量导入公开 GitHub 仓库。");
           const base = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}`;
           const repositoryResponse = await requestUrl({ url: base, headers: API_HEADERS });
           if (repositoryResponse.status !== 200) throw new Error(`GitHub 仓库信息请求失败（HTTP ${repositoryResponse.status}）。`);
@@ -115,70 +111,86 @@ export class KnowledgeBaseBatchImportModal extends Modal {
             && safePath(entry.path) && ALLOWED_EXTENSIONS.has(extension(entry.path)));
           if (files.length === 0) throw new Error("仓库中没有受支持的知识库文件。");
           if (files.length > MAX_FILES) throw new Error(`文件数 ${files.length} 超过上限 ${MAX_FILES}。`);
-          const total = files.reduce((sum, file) => sum + (file.size || 0), 0);
+          const totalBytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
           if (files.some((file) => !Number.isSafeInteger(file.size) || (file.size || 0) > MAX_FILE_BYTES)
-              || total > MAX_TOTAL_BYTES) throw new Error("文件大小超过单文件 5 MB 或总计 25 MB 的安全限制。");
+              || totalBytes > MAX_TOTAL_BYTES) throw new Error("文件大小超过单文件 5 MB 或总计 25 MB 的安全限制。");
           const destination = `V500/Knowledge-Bases/${slug(source.id)}`;
-          const adapter = this.app.vault.adapter;
-          const existing = await adapter.exists(destination);
-          if (existing) throw new Error(`目标目录已存在：${destination}。为防止覆盖，请先手动检查或改名。`);
-          if (!window.confirm(
-            `即将导入：${source.name}\n仓库：${parsed.owner}/${parsed.repo}\n许可证：${license}\n文件：${files.length}\n预计大小：${(total / 1024 / 1024).toFixed(2)} MB\n目标：${destination}\n\n只导入允许的文本和附件格式，不覆盖现有文件。继续？`,
-          )) {
-            status.setText("用户取消");
-            skipped += 1;
-            continue;
-          }
-          status.setText(`许可和清单通过，正在导入 ${files.length} 个文件…`);
-          const createdDirectories: string[] = [];
-          const createdFiles: string[] = [];
+          if (await this.app.vault.adapter.exists(destination)) throw new Error(`目标目录已存在：${destination}。为防止覆盖，请先手动检查或改名。`);
+          plans.push({ source, owner: parsed.owner, repo: parsed.repo, branch: repository.default_branch, license, files, totalBytes, destination, status });
+          status.setText(`预检通过：${files.length} 个文件 · ${(totalBytes / 1024 / 1024).toFixed(2)} MB · ${license}`);
+        } catch (error) {
+          status.setText(`跳过：${error instanceof Error ? error.message : "未知错误"}`);
+          skipped += 1;
+        }
+      }
+      if (plans.length === 0) {
+        list.createEl("p", { text: `没有可安全导入的知识库；跳过 ${skipped} 个。` });
+        run.setText("预检完成，无可导入项");
+        new Notice(`V500 知识库预检结束：可导入 0，跳过 ${skipped}。`, 10000);
+        return;
+      }
+      const totalFiles = plans.reduce((sum, plan) => sum + plan.files.length, 0);
+      const totalBytes = plans.reduce((sum, plan) => sum + plan.totalBytes, 0);
+      const summary = plans.map((plan) => `${plan.source.name}（${plan.license}，${plan.files.length} 文件，${(plan.totalBytes / 1024 / 1024).toFixed(2)} MB）`).join("\\n");
+      if (!window.confirm(
+        `V500 将一次性导入以下 ${plans.length} 个知识库：\\n\\n${summary}\\n\\n合计：${totalFiles} 个文件，${(totalBytes / 1024 / 1024).toFixed(2)} MB。\\n目标目录：当前 Vault/V500/Knowledge-Bases/\\n只导入允许的文件类型；逐文件校验 Git SHA-1；任何已存在目标均跳过，不覆盖文件。每个知识库独立处理，失败不会撤销已成功项目。\\n\\n确认开始？`,
+      )) {
+        for (const plan of plans) plan.status.setText("预检通过；用户取消导入");
+        run.setText("已取消");
+        return;
+      }
+      let imported = 0;
+      for (const plan of plans) {
+        const { source, owner, repo, branch, license, files, destination, status } = plan;
+        const adapter = this.app.vault.adapter;
+        const createdDirectories: string[] = [];
+        const createdFiles: string[] = [];
+        let written = 0;
+        try {
+          status.setText(`正在下载并校验 ${files.length} 个文件…`);
           for (const directory of ["V500", "V500/Knowledge-Bases", destination]) {
             if (!(await adapter.exists(directory))) {
               await adapter.mkdir(directory);
               createdDirectories.push(directory);
             }
           }
-          let written = 0;
-          try {
-            for (const file of files) {
-              const raw = await requestUrl({
-                url: `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${encodeURIComponent(repository.default_branch)}/${file.path.split("/").map(encodeURIComponent).join("/")}`,
-                headers: { Accept: "application/octet-stream" },
-              });
-              if (raw.status !== 200) throw new Error(`下载失败：${file.path}（HTTP ${raw.status}）。`);
-              const bytes = new Uint8Array(raw.arrayBuffer);
-              if (bytes.byteLength !== file.size) throw new Error(`文件大小校验失败：${file.path}。`);
-              if (await gitBlobSha(bytes) !== file.sha) throw new Error(`Git 对象 SHA-1 校验失败：${file.path}。`);
-              const segments = file.path.split("/");
-              let parent = destination;
-              for (const segment of segments.slice(0, -1)) {
-                parent += `/${segment}`;
-                if (!(await adapter.exists(parent))) {
-                  await adapter.mkdir(parent);
-                  createdDirectories.push(parent);
-                }
+          for (const file of files) {
+            const raw = await requestUrl({
+              url: `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${file.path.split("/").map(encodeURIComponent).join("/")}`,
+              headers: { Accept: "application/octet-stream" },
+            });
+            if (raw.status !== 200) throw new Error(`下载失败：${file.path}（HTTP ${raw.status}）。`);
+            const bytes = new Uint8Array(raw.arrayBuffer);
+            if (bytes.byteLength !== file.size) throw new Error(`文件大小校验失败：${file.path}。`);
+            if (await gitBlobSha(bytes) !== file.sha) throw new Error(`Git 对象 SHA-1 校验失败：${file.path}。`);
+            let parent = destination;
+            for (const segment of file.path.split("/").slice(0, -1)) {
+              parent += `/${segment}`;
+              if (!(await adapter.exists(parent))) {
+                await adapter.mkdir(parent);
+                createdDirectories.push(parent);
               }
-              const outputPath = `${destination}/${file.path}`;
-              createdFiles.push(outputPath);
-              await adapter.writeBinary(outputPath, bytes);
-              written += 1;
             }
-            await adapter.write(`${destination}/V500-IMPORT-INFO.md`,
-              `# ${source.name}\n\n- Source: https://github.com/${parsed.owner}/${parsed.repo}\n- License: ${license}\n- Imported: ${new Date().toISOString()}\n- Files: ${written}\n\nThis import contains only supported file types. Review upstream attribution and any external assets/links.`);
-            status.setText(`导入成功：${written} 个文件 · 许可证 ${license} · ${destination}`);
-            imported += 1;
-          } catch (error) {
-            // Remove only files/directories created by this transaction; never recursively erase concurrent user content.
-            for (const outputPath of createdFiles.reverse()) {
-              try { await adapter.remove(outputPath); } catch { /* retain leftovers for manual recovery */ }
-            }
-            for (const directory of createdDirectories.reverse()) {
-              try { await adapter.rmdir(directory, false); } catch { /* retain non-empty folders for manual recovery */ }
-            }
-            throw error;
+            const outputPath = `${destination}/${file.path}`;
+            createdFiles.push(outputPath);
+            await adapter.writeBinary(outputPath, bytes);
+            written += 1;
+            status.setText(`正在导入：${written}/${files.length}`);
           }
+          const infoPath = `${destination}/V500-IMPORT-INFO.md`;
+          createdFiles.push(infoPath);
+          await adapter.write(infoPath,
+            `# ${source.name}\\n\\n- Source: https://github.com/${owner}/${repo}\\n- License: ${license}\\n- Imported: ${new Date().toISOString()}\\n- Files: ${written}\\n\\nThis import contains only supported file types. Review upstream attribution and any external assets/links.`);
+          status.setText(`导入成功：${written} 个文件 · ${license} · ${destination}`);
+          imported += 1;
         } catch (error) {
-          status.setText(`跳过 / 失败：${error instanceof Error ? error.message : "未知错误"}`);
+          for (const outputPath of createdFiles.reverse()) {
+            try { await adapter.remove(outputPath); } catch { /* retain leftovers for manual recovery */ }
+          }
+          for (const directory of createdDirectories.reverse()) {
+            try { await adapter.rmdir(directory, false); } catch { /* retain non-empty folders for manual recovery */ }
+          }
+          status.setText(`导入失败（已尝试清理本次创建内容）：${error instanceof Error ? error.message : "未知错误"}`);
           skipped += 1;
         }
       }
