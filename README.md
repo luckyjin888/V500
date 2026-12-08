@@ -29,7 +29,7 @@ After installing and enabling V500 from Settings → Community plugins:
 
 The resource hub is the single user-facing entry point for plugins, knowledge bases, and other resources. Individual plugin installation remains available directly from each plugin resource card. Select multiple plugin cards and choose **一次性安装所选插件** for a sequential batch operation. Knowledge-base selection currently supports batch opening source pages only—not downloading or installing files. The resource hub's first curated order is editorial navigation only. It must not be presented as a real-time leaderboard or a measured quality score. Resource-level review, pricing, license, and maintenance evidence must be completed before making stronger claims.
 
-**Current plugin safety limitation:** catalogue entries without verified platform evidence remain blocked from installation. Do not interpret `isDesktopOnly=false` or CI success as proof of device compatibility. Batch install, enable/disable/uninstall, and arbitrary third-party settings backup are not available in this adapter.
+**Current plugin safety limitation:** catalogue entries without verified platform evidence remain blocked from installation. The current starter plugin catalogue has not yet recorded verified device evidence, so the batch workflow may skip every selected plugin until platform tests are documented. Do not interpret `isDesktopOnly=false` or CI success as proof of device compatibility. Enable/disable/uninstall and arbitrary third-party settings backup are not available in this adapter.
 
 ## Chinese documentation
 
