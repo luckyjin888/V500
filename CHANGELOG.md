@@ -1,3 +1,15 @@
+## [0.2.2] - 2026-12-08
+
+### Added
+- Add an on-demand GitHub global public-repository leaderboard showing the top 100 repositories sorted by live Star count.
+- Show repository description, Stars, Forks, primary language, license metadata, last push date, archived status, and direct repository links.
+- Cache leaderboard results in memory for up to 10 minutes and provide an explicit refresh action.
+
+### Transparency and privacy
+- The leaderboard reads public GitHub repository metadata only; it does not upload Vault notes, personal ratings, API keys, or private configuration.
+- Stars are a community-interest signal, not a quality, security, maintenance, or endorsement score. License metadata is informational and is not a legal determination.
+- The ranking includes archived repositories and is not limited to OSI-approved open-source licenses.
+
 ## [0.2.1] - 2026-12-08
 
 ### Added

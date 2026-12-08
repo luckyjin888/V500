@@ -1,4 +1,4 @@
-# V500 Resource Catalogue — 0.2.1
+# V500 Resource Catalogue — 0.2.2
 
 ## Resource domains
 
@@ -85,3 +85,11 @@ The user-facing V500 taxonomy has three top-level categories:
 Existing machine-readable type values may remain more granular for backward compatibility. They are subtypes under these three product categories; do not interpret each subtype as an independent product or additional top-level category. The resource envelope and type-specific profile rules are documented in [the unified platform architecture](V500_UNIFIED_PLATFORM_ARCHITECTURE.md).
 
 Shared services (search, source provenance, reviews, evaluation, recommendation, ranking, comparison, favorites and relationships) apply across categories. Type-specific schemas and evaluation criteria remain separate.
+
+## GitHub global Stars top 100
+
+The Obsidian resource hub provides an on-demand global leaderboard of the top 100 public GitHub repositories, sorted by GitHub Search API Star count in descending order. The list is fetched from GitHub rather than hard-coded into the V500 catalogue and is cached in memory for up to 10 minutes.
+
+The leaderboard displays repository name, description, Stars, Forks, primary language, license metadata, last push date, and archived status. It includes archived repositories and does not assume every repository is OSI-approved open source. Stars measure community attention only; they do not establish quality, security, maintenance, or endorsement. License metadata is informational and must be checked at the project level.
+
+GitHub Search API availability and unauthenticated rate limits apply. Failed or incomplete responses are shown as errors; V500 does not silently substitute an incomplete list.

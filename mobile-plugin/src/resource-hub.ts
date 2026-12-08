@@ -1,6 +1,7 @@
 import { App, Modal, Notice, requestUrl } from "obsidian";
 import resourceData from "../../shared/resource-catalog.json";
 import pluginData from "../../shared/plugin-catalog.json";
+import { GithubStarsLeaderboardModal } from "./github-stars-leaderboard";
 
 type ResourceType =
   | "all"
@@ -220,6 +221,9 @@ export class ResourceHubModal extends Modal {
       text: "发现插件、知识库、开源项目、AI 模型、软件工具、工作流、数据集与模板。",
       cls: "setting-item-description",
     });
+
+    const githubLeaderboardButton = contentEl.createEl("button", { text: "查看 GitHub 全球 Stars 前 100" });
+    githubLeaderboardButton.addEventListener("click", () => new GithubStarsLeaderboardModal(this.app).open());
 
     const notice = contentEl.createDiv({ cls: "v500-resource-hub-notice" });
     notice.createEl("strong", { text: "排行榜说明" });

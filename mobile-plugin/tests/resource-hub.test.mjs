@@ -101,3 +101,15 @@ test("personal resource library can show only the current Vault's favorites", ()
   assert.match(hub, /!this\.showFavorites \|\| this\.state\.favorites\.includes/);
   assert.match(hub, /我的资源库还是空的/);
 });
+
+test("resource hub exposes a live GitHub Stars top-100 leaderboard", () => {
+  const hub = read("../src/resource-hub.ts");
+  const leaderboard = read("../src/github-stars-leaderboard.ts");
+  assert.match(hub, /查看 GitHub 全球 Stars 前 100/);
+  assert.match(hub, /GithubStarsLeaderboardModal/);
+  assert.match(leaderboard, /sort=stars&order=desc&per_page=100/);
+  assert.match(leaderboard, /slice\(0, 100\)/);
+  assert.match(leaderboard, /Stars 代表社区关注度/);
+  assert.match(leaderboard, /许可证/);
+  assert.match(leaderboard, /已归档/);
+});
