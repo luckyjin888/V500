@@ -1,3 +1,16 @@
+## [0.3.0] - 2026-12-08
+
+### Fixed
+- Cache successful GitHub Release metadata in memory for five minutes and coalesce duplicate concurrent lookups for the same repository.
+- Serialize Release API requests with a small spacing interval to reduce burst traffic and secondary throttling.
+- Distinguish exhausted unauthenticated API quota, secondary rate limiting, and other HTTP 403 access restrictions; display GitHub-provided retry/reset guidance when available.
+- Pause further API calls during a known rate-limit cooldown so repeated clicks do not keep hitting a blocked endpoint.
+- Keep all release asset SHA-256, manifest, compatibility, backup, confirmation, and rollback checks unchanged.
+
+### Limitations
+- GitHub's unauthenticated REST API quota is still controlled by GitHub and shared by the network egress IP. Local caching and pacing reduce avoidable requests but cannot increase the quota or guarantee unlimited installs across many unique repositories.
+- V500 does not embed or transmit a personal GitHub token. A future authenticated or hosted service requires a separately reviewed secure design.
+
 ## [0.2.9] - 2026-12-08
 
 ### Changed

@@ -131,20 +131,106 @@ function inspectReleasePayload(raw: unknown, owner: string, repo: string): Relea
   };
 }
 
-async function fetchJson(url: string): Promise<unknown> {
-  const response = await requestUrl({
-    url,
-    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-    throw: false,
-  });
-  if (response.status === 403 || response.status === 429) {
-    throw new Error(`GitHub API rate limit or access restriction (HTTP ${response.status}); retry later.`);
-  }
-  if (response.status < 200 || response.status >= 300) {
-    throw new Error(`GitHub Release lookup failed (HTTP ${response.status}).`);
-  }
-  return response.json;
+const RELEASE_CACHE_TTL_MS = 5 * 60 * 1000;
+const REQUEST_SPACING_MS = 350;
+const responseCache = new Map<string, { expiresAt: number; payload: unknown }>();
+const inFlightRequests = new Map<string, Promise<unknown>>();
+let requestQueue: Promise<void> = Promise.resolve();
+let lastRequestAt = 0;
+let apiBlockedUntil = 0;
+
+function headerValue(headers: unknown, name: string): string | null {
+  if (!headers || typeof headers !== "object") return null;
+  const record = headers as Record<string, unknown>;
+  const direct = record[name] ?? record[name.toLowerCase()] ?? record[name.toUpperCase()];
+  if (typeof direct === "string") return direct;
+  const matching = Object.entries(record).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
+  return typeof matching === "string" ? matching : null;
 }
+
+function responseMessage(payload: unknown): string | null {
+  if (!isRecord(payload)) return null;
+  return typeof payload.message === "string" ? payload.message : null;
+}
+
+function rateLimitError(status: number, headers: unknown, payload: unknown): Error {
+  const remaining = headerValue(headers, "x-ratelimit-remaining");
+  const reset = headerValue(headers, "x-ratelimit-reset");
+  const retryAfter = headerValue(headers, "retry-after");
+  const message = responseMessage(payload);
+  let waitHint = "";
+  if (retryAfter && /^\d+$/.test(retryAfter)) {
+    apiBlockedUntil = Math.max(apiBlockedUntil, Date.now() + Number(retryAfter) * 1000);
+  } else if (reset && /^\d+$/.test(reset) && remaining === "0") {
+    apiBlockedUntil = Math.max(apiBlockedUntil, Number(reset) * 1000);
+  } else if (status === 429 || /secondary rate limit|abuse detection/i.test(message || "")) {
+    apiBlockedUntil = Math.max(apiBlockedUntil, Date.now() + 60 * 1000);
+  }
+  if (retryAfter && /^\d+$/.test(retryAfter)) {
+    waitHint = ` Retry after approximately ${retryAfter} seconds.`;
+  } else if (reset && /^\d+$/.test(reset)) {
+    const resetDate = new Date(Number(reset) * 1000);
+    if (!Number.isNaN(resetDate.getTime())) waitHint = ` GitHub says the quota resets at ${resetDate.toLocaleString()}.`;
+  }
+  if (status === 429 || retryAfter || /secondary rate limit|abuse detection/i.test(message || "")) {
+    return new Error(`GitHub temporarily throttled this request (HTTP ${status}). Stop retrying and wait before trying again.${waitHint}${message ? ` Details: ${message}` : ""}`);
+  }
+  if (remaining === "0") {
+    return new Error(`GitHub's unauthenticated API quota is exhausted (HTTP 403). V500 will not bypass GitHub's limit. Wait for the quota reset, then retry.${waitHint}${message ? ` Details: ${message}` : ""}`);
+  }
+  return new Error(`GitHub refused the API request (HTTP ${status}); this may be a repository access restriction, an API policy restriction, or a rate limit. Check the repository visibility and network/proxy route before retrying.${waitHint}${message ? ` Details: ${message}` : ""}`);
+}
+
+async function serializedRequest(url: string): Promise<unknown> {
+  const run = requestQueue.then(async () => {
+    if (apiBlockedUntil > Date.now()) {
+      const resumeAt = new Date(apiBlockedUntil).toLocaleString();
+      throw new Error(`GitHub API requests are temporarily paused after rate limiting. Try again after ${resumeAt}.`);
+    }
+    const delay = Math.max(0, REQUEST_SPACING_MS - (Date.now() - lastRequestAt));
+    if (delay > 0) await new Promise<void>((resolve) => setTimeout(resolve, delay));
+    const response = await requestUrl({
+      url,
+      headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      throw: false,
+    });
+    lastRequestAt = Date.now();
+    if (response.status === 403 || response.status === 429) {
+      return Promise.reject(rateLimitError(response.status, response.headers, response.json));
+    }
+    if (response.status < 200 || response.status >= 300) {
+      throw new Error(`GitHub Release lookup failed (HTTP ${response.status}).`);
+    }
+    return response.json;
+  });
+  requestQueue = run.then(() => undefined, () => undefined);
+  return run;
+}
+
+async function fetchJson(url: string): Promise<unknown> {
+  const cached = responseCache.get(url);
+  if (cached && cached.expiresAt > Date.now()) return cached.payload;
+  if (cached) responseCache.delete(url);
+
+  const existing = inFlightRequests.get(url);
+  if (existing) return existing;
+
+  const request = serializedRequest(url).then((payload) => {
+    responseCache.set(url, { expiresAt: Date.now() + RELEASE_CACHE_TTL_MS, payload });
+    return payload;
+  }).finally(() => {
+    inFlightRequests.delete(url);
+  });
+  inFlightRequests.set(url, request);
+  return request;
+}
+
+/** Clear the in-memory release metadata cache; exported for deterministic tests. */
+export function clearReleaseInspectionCache(): void {
+  responseCache.clear();
+  apiBlockedUntil = 0;
+}
+
 
 /** Inspects the latest stable release metadata only; no Vault writes occur. */
 export async function inspectLatestRelease(repositoryUrl: string): Promise<ReleaseInspection> {
