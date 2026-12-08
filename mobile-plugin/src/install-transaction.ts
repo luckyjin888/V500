@@ -67,7 +67,7 @@ const MAX_SIZES: Record<string, number> = {
 };
 const MAX_TOTAL_SIZE = 25 * 1024 * 1024;
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const SAFE_PLUGIN_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+import { isSafeCommunityPluginId } from "./plugin-id-policy";
 
 interface ParsedManifest {
   id?: unknown;
@@ -121,9 +121,7 @@ export async function buildInstallPlan(input: BuildInstallPlanInput): Promise<In
   const reasons: string[] = [];
 
   if (
-    !SAFE_PLUGIN_ID.test(input.pluginId)
-    || input.pluginId.includes("obsidian")
-    || input.pluginId.endsWith("plugin")
+    !isSafeCommunityPluginId(input.pluginId)
   ) {
     reasons.push("Plugin ID does not satisfy the safe community-plugin ID rules.");
   }
