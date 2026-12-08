@@ -62,8 +62,9 @@ export async function prepareBackupRestore(input: BackupRestoreInput): Promise<B
   }
   if (!backup) return { status: "blocked", reasons };
   const expectedTarget = `${input.configDir}/plugins/${input.pluginId}`;
+  const expectedBackupDirectory = `PluginManager/install-backups/${input.pluginId}/${backup.transaction_id}`;
   if (backup.schema_version !== 1 || backup.plugin_id !== input.pluginId
-      || backup.target_directory !== expectedTarget || !SAFE_TX.test(backup.transaction_id)
+      || backup.target_directory !== expectedTarget || input.backupDirectory !== expectedBackupDirectory || !SAFE_TX.test(backup.transaction_id)
       || !Array.isArray(backup.files) || !Number.isFinite(Date.parse(backup.created_at))) {
     reasons.push("Backup manifest identity, target path, schema or timestamp is invalid.");
   }
