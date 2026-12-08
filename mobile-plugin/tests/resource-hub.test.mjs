@@ -81,7 +81,9 @@ test("resource hub is the sole user-facing entry and plugin cards launch focused
   assert.match(hub, /浏览量化交易资源/);
   assert.match(hub, /https:\/\/www\.bsmkweb\.net\/register\?ref=/);
   assert.match(hub, /打开注册页面/);
-  assert.match(hub, /并非 binance\.com/);
+  assert.match(hub, /币安官方核验/);
+  assert.match(hub, /official-verification/);
+  assert.match(hub, /域名不同本身不能单独判断真伪/);
   assert.match(hub, /noopener,noreferrer/);
   assert.doesNotMatch(main, /open-plugin-compatibility-catalogue/);
   assert.match(settings, /打开资源中心/);
