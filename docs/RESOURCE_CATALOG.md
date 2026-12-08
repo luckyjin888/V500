@@ -62,3 +62,13 @@ The validator checks IDs, duplicate records, resource types, HTTPS URLs (includi
 ## Future work
 
 The starter catalogue does not provide public user accounts, cross-user reviews, global ranking aggregation, hosted recommendations, continuous source ingestion, or moderation. These require shared V500 services, hosting, privacy/security design, and operational governance. Do not advertise them as implemented by this adapter.
+
+
+## Resource storage and acquisition
+
+Resource discovery and resource storage are separate concerns. The V500 resource-root and installation rules are defined in [`RESOURCE_STORAGE_AND_INSTALLATION.md`](RESOURCE_STORAGE_AND_INSTALLATION.md).
+
+- Plugin runtime files remain in the host's required plugin directory; V500 manages their catalogue, verified installation workflow, and authorized backups.
+- Knowledge-base files and ordinary downloadable resources use the configured V500 resource root.
+- External services, websites, and independently installed applications use the appropriate open, subscribe, download, import, or external-install action rather than a generic file-install action.
+- A resource record's availability or catalogue presence does not imply that it can be installed into the current Vault.
