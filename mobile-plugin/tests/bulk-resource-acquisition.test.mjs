@@ -11,7 +11,8 @@ test("resource hub supports select-all and individual selection for plugins and 
   assert.match(hub, /selectedResourceIds/);
   assert.match(hub, /item\.type === "plugin" \|\| item\.type === "knowledge-base"/);
   assert.match(hub, /一次性安装所选插件/);
-  assert.match(hub, /批量打开所选知识库来源/);
+  assert.match(hub, /检查并批量获取所选知识库/);
+  assert.match(hub, /批量打开来源网页/);
 });
 
 test("batch plugin installer reuses verified per-plugin transaction and continues after failures", () => {
@@ -34,8 +35,23 @@ test("batch installer is wired through the single V500 resource hub entry", () =
   assert.match(main, /new ResourceHubModal/);
 });
 
-test("knowledge-base batch action is explicit about opening sources rather than pretending websites are installable archives", () => {
+test("knowledge-base batch importer validates GitHub source, license, tree, limits and blob hashes", () => {
+  const importer = read("../src/knowledge-base-batch-import.ts");
+  assert.match(importer, /parseRepository/);
+  assert.match(importer, /\/license/);
+  assert.match(importer, /git\/trees/);
+  assert.match(importer, /MAX_FILES/);
+  assert.match(importer, /MAX_TOTAL_BYTES/);
+  assert.match(importer, /gitBlobSha/);
+  assert.match(importer, /Git 对象 SHA-1 校验失败/);
+  assert.match(importer, /V500\/Knowledge-Bases/);
+  assert.match(importer, /adapter\.exists\(destination\)/);
+  assert.match(importer, /不会覆盖已有文件/);
+});
+
+test("knowledge-base batch importer is connected to the unified resource hub", () => {
   const hub = read("../src/resource-hub.ts");
-  assert.match(hub, /此操作是批量打开网页，不是下载或安装知识库/);
-  assert.match(hub, /经过核验的直接下载地址、文件格式、许可证和导入规则/);
+  const main = read("../src/main.ts");
+  assert.match(hub, /KnowledgeBaseBatchImportModal/);
+  assert.match(main, /openKnowledgeBaseBatchImporter/);
 });
