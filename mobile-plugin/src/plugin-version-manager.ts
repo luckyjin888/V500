@@ -31,7 +31,7 @@ export class PluginVersionManagerModal extends Modal {
   private async readInstalledPlugins(): Promise<InstalledPlugin[]> {
     const root = `${this.app.vault.configDir}/plugins`;
     if (!(await this.app.vault.adapter.exists(root))) return [];
-    const entries = await this.app.vault.adapter.readdir(root);
+    const entries = await this.app.vault.adapter.list(root);
     const installed: InstalledPlugin[] = [];
     for (const id of entries.folders) {
       if (id.startsWith(".") || id === "PluginManager") continue;
