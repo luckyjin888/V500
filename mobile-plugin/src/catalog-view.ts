@@ -4,6 +4,7 @@ import { detectRuntimePlatform } from "./platform";
 import { inspectReleaseHistory, type ReleaseInspection } from "./release-inspector";
 import { verifyReleaseAssets } from "./release-verifier";
 import { canInstallLockedVersion, getVersionChangeKind } from "./version-policy";
+import { prepareBackupRestore } from "./install-rollback";
 import { buildInstallPlan } from "./install-transaction";
 import { cleanupStagedInstall, createObsidianInstallStagingAdapter, stageInstallPlan } from "./install-staging";
 import { commitStagedInstall, createObsidianInstallCommitAdapter } from "./install-commit";
@@ -170,6 +171,102 @@ export class PluginCatalogModal extends Modal {
             new Notice(next ? `已锁定 ${plugin.name} v${next}。` : "已解除版本锁定。");
           } catch (error) {
             new Notice(`版本锁定保存失败：${error instanceof Error ? error.message : "未知错误"}`);
+          }
+        });
+
+        const backupsButton = item.createEl("button", { text: "查看更新备份 / 回退版本" });
+        const backupsPanel = item.createDiv({ cls: "plugin-catalog-backups" });
+        backupsButton.addEventListener("click", async () => {
+          backupsButton.disabled = true;
+          backupsButton.setText("读取备份…");
+          backupsPanel.empty();
+          try {
+            const backupRoot = `PluginManager/install-backups/${plugin.id}`;
+            const entries = await this.app.vault.adapter.readdir(backupRoot);
+            if (entries.folders.length === 0) {
+              backupsPanel.createEl("p", { text: "尚无可用的版本备份。" });
+              return;
+            }
+            for (const transactionId of entries.folders) {
+              if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(transactionId)) continue;
+              const backupDirectory = `${backupRoot}/${transactionId}`;
+              const backupManifestPath = `${backupDirectory}/backup-manifest.json`;
+              try {
+                const manifestText = await this.app.vault.adapter.read(backupManifestPath);
+                const metadata: unknown = JSON.parse(manifestText);
+                if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) continue;
+                const records = (metadata as { files?: Array<{ name?: string }> }).files;
+                if (!Array.isArray(records)) continue;
+                const backupFiles: Record<string, Uint8Array> = {};
+                for (const record of records) {
+                  if (!record || !["manifest.json", "main.js", "styles.css"].includes(record.name || "")) continue;
+                  backupFiles[record.name!] = new Uint8Array(await this.app.vault.adapter.readBinary(`${backupDirectory}/${record.name}`));
+                }
+                const restore = await prepareBackupRestore({
+                  pluginId: plugin.id,
+                  configDir: this.app.vault.configDir,
+                  runtimePlatform: detectRuntimePlatform(),
+                  backupDirectory,
+                  manifestText,
+                  files: backupFiles,
+                });
+                const backupRow = backupsPanel.createDiv({ cls: "plugin-catalog-backup-row" });
+                if (restore.status !== "ready") {
+                  backupRow.createEl("p", { text: `${transactionId} · 不可恢复：${restore.reasons.join(" ")}` });
+                  continue;
+                }
+                backupRow.createEl("p", { text: `备份版本：${restore.previousVersion} · ${transactionId}` });
+                const restoreButton = backupRow.createEl("button", { text: `回退到 ${restore.previousVersion}` });
+                restoreButton.addEventListener("click", async () => {
+                  const runtime = detectRuntimePlatform();
+                  if (runtime !== "windows" && runtime !== "macos" && runtime !== "ios" && runtime !== "android") {
+                    new Notice("当前运行环境不支持此回退操作。", 8000);
+                    return;
+                  }
+                  const confirmed = window.confirm(`将 ${plugin.name} 回退到 ${restore.previousVersion}？V500 会先备份当前允许管理的文件，再恢复该备份。插件 data.json、私有设置和启用状态不会被修改；可能需要手动重新加载插件。`);
+                  if (!confirmed) return;
+                  restoreButton.disabled = true;
+                  try {
+                    const transactionId = globalThis.crypto.randomUUID().replace(/-/g, "");
+                    const staged = await stageInstallPlan({
+                      adapter: createObsidianInstallStagingAdapter(this.app.vault.adapter),
+                      plan: restore.plan,
+                      transactionId,
+                      confirmed: true,
+                    });
+                    if (staged.status !== "staged") {
+                      new Notice(staged.status === "blocked" ? `回退已阻止：${staged.reason}` : `回退暂存失败：${staged.reason}`, 10000);
+                      return;
+                    }
+                    const committed = await commitStagedInstall(
+                      createObsidianInstallCommitAdapter(this.app.vault.adapter),
+                      restore.plan, staged.files, staged.stagingDirectory, transactionId, true, new Date().toISOString(),
+                    );
+                    if (committed.status === "installed") {
+                      const cleanup = await cleanupStagedInstall(createObsidianInstallStagingAdapter(this.app.vault.adapter), staged.files, staged.stagingDirectory);
+                      installedVersion = restore.previousVersion;
+                      currentVersionEl.setText(`当前安装版本：${installedVersion}`);
+                      new Notice(`已回退到 ${restore.previousVersion}。当前版本备份保存在 ${committed.backupDirectory}。${cleanup.leftoverPaths.length ? " 暂存清理需检查：" + cleanup.leftoverPaths.join(", ") : ""}`, 12000);
+                    } else if (committed.status === "blocked") {
+                      new Notice(`回退已阻止：${committed.reason}`, 10000);
+                    } else {
+                      new Notice(`回退失败：${committed.reason}；回滚状态：${committed.rollback}；${committed.rollbackFailures.join(", ")}`, 12000);
+                    }
+                  } catch (error) {
+                    new Notice(`回退失败：${error instanceof Error ? error.message : "未知错误"}`, 10000);
+                  } finally {
+                    restoreButton.disabled = false;
+                  }
+                });
+              } catch (error) {
+                backupsPanel.createEl("p", { text: `${transactionId} · 备份读取失败：${error instanceof Error ? error.message : "未知错误"}` });
+              }
+            }
+          } catch {
+            backupsPanel.createEl("p", { text: "没有找到 V500 管理的备份，或当前 Obsidian 不允许读取该目录。" });
+          } finally {
+            backupsButton.disabled = false;
+            backupsButton.setText("查看更新备份 / 回退版本");
           }
         });
 
