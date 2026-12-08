@@ -211,6 +211,13 @@ export class PluginCatalogModal extends Modal {
                   pluginId: plugin.id,
                   configDir: this.app.vault.configDir,
                   runtimePlatform: backupRuntime,
+                  platformEvidence: {
+                    windows: plugin.platforms.windows.status,
+                    macos: plugin.platforms.macos.status,
+                    ios: plugin.platforms.ios.status,
+                    ipados: plugin.platforms.ipados.status,
+                    android: plugin.platforms.android.status,
+                  },
                   obsidianApiVersion: apiVersion,
                   backupDirectory,
                   manifestText,
