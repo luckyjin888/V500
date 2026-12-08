@@ -20,8 +20,8 @@ test("version dashboard only checks catalogued HTTPS GitHub upstreams and does n
   assert.match(manager, /upstream_url/);
   assert.match(manager, /inspectLatestRelease/);
   assert.match(manager, /compareStableVersions/);
-  assert.match(manager, /历史版本 \/ 更新 \/ 回退/);
-  assert.match(manager, /检查全部可识别插件更新/);
+  assert.match(manager, /查看版本 \/ 更新/);
+  assert.match(manager, /检查全部已登记插件的最新稳定版本/);
   assert.doesNotMatch(manager, /commitStagedInstall/);
   assert.doesNotMatch(manager, /stageInstallPlan/);
 });
