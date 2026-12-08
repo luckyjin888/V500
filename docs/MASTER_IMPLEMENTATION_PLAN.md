@@ -39,7 +39,7 @@ The repository already contains:
 - Shared plugin-policy preview/save/restore functions.
 - Python unit tests, adapter helper tests, type-check, runtime API checks, build and package workflows.
 
-Current adapter documentation says it does not yet provide a complete public reviews/ranking backend, verified knowledge-base bulk download/import, arbitrary third-party plugin settings backup, cross-device binary/settings sync, or full lifecycle management of other plugins. Custom resource-root setting/migration and knowledge-base import are not implemented merely by the storage specification.
+Current adapter documentation says it does not yet provide a complete public reviews/ranking backend, full cross-source knowledge-base import beyond the guarded GitHub repository importer (which is limited to allowlisted file types and size caps), arbitrary third-party plugin settings backup, cross-device binary/settings sync, or full lifecycle management of other plugins. Custom resource-root setting/migration and knowledge-base import are not implemented merely by the storage specification.
 
 This is a documentation/source-level inventory, not a full line-by-line audit of every UI path.
 
