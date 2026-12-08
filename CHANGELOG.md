@@ -4,6 +4,7 @@
 - Cache successful GitHub Release metadata in memory for five minutes and coalesce duplicate concurrent lookups for the same repository.
 - Serialize Release API requests with a small spacing interval to reduce burst traffic and secondary throttling.
 - Distinguish exhausted unauthenticated API quota, secondary rate limiting, and other HTTP 403 access restrictions; display GitHub-provided retry/reset guidance when available.
+- Pause further API calls during a known rate-limit cooldown so repeated clicks do not keep hitting a blocked endpoint.
 - Keep all release asset SHA-256, manifest, compatibility, backup, confirmation, and rollback checks unchanged.
 
 ### Limitations
