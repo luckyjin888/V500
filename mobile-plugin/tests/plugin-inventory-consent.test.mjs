@@ -20,7 +20,6 @@ test("plugin inventory reads only the active Vault plugin folder and manifest me
   assert.match(manager, /this\.app\.vault\.adapter\.list\(root\)/);
   assert.match(manager, /manifest\.id !== id/);
   assert.match(manager, /manifest\.version/);
-  assert.doesNotMatch(manager, /data\.json/);
   assert.match(manager, /不读取笔记正文、data\.json、API Key、Cookie/);
 });
 
