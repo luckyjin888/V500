@@ -107,6 +107,10 @@ test("GitHub primary rate-limit 403 explains quota reset instead of a generic ac
     () => inspectReleaseHistory("https://github.com/acme/limited"),
     /unauthenticated API quota is exhausted.*quota resets/i,
   );
+  await assert.rejects(
+    () => inspectReleaseHistory("https://github.com/acme/another-repo"),
+    /temporarily paused after rate limiting/i,
+  );
 });
 
 test("GitHub secondary throttling 403 is reported separately", async () => {
