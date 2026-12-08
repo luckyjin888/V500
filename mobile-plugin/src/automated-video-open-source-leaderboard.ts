@@ -71,7 +71,7 @@ function normalize(value: unknown): VideoEntry | null {
 
 export async function fetchAutomatedVideoTop100(forceRefresh = false): Promise<VideoEntry[]> {
   if (!forceRefresh && cache.length === 100 && Date.now() - cacheAt < CACHE_MS) return cache;
-  const query = '"video generation" OR "text-to-video" OR "image-to-video" OR "video editing" OR "video automation" OR "video agent" OR "video workflow" OR "automated video" OR "subtitle generation" OR "talking avatar" OR "digital human" OR FFmpeg';
+  const query = '"AI video" OR "video generation" OR "video generator" OR "video maker" OR "video creation" OR "video production" OR "video synthesis" OR "text-to-video" OR "image-to-video" OR "video editing" OR "video automation" OR "video agent" OR "video workflow" OR "automated video" OR "video summarization" OR "video translation" OR "subtitle generation" OR "talking avatar" OR "digital human" OR "lip sync" OR "voice cloning" OR "screen recording" OR "FFmpeg automation" OR FFmpeg';
   const response = await requestUrl({
     url: "https://api.github.com/search/repositories?q=" + encodeURIComponent(query) + "&sort=stars&order=desc&per_page=100&page=1",
     headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
