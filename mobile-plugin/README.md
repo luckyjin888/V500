@@ -24,7 +24,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Review risk notes and separate Windows, macOS, iOS, iPadOS, and Android compatibility evidence.
 - Check installation eligibility against the current runtime and evidence policy.
 - Scan the active Vault's configured Obsidian plugin directory and list installed plugin manifests without reading plugin settings or data files.
-- Check latest stable GitHub Releases for installed plugins whose official upstream repositories are present in the V500 catalogue; unknown upstreams remain explicitly unchecked.
+- Check latest stable GitHub Releases for installed plugins whose upstream GitHub repositories are present in the V500 catalogue; unknown upstreams remain explicitly unchecked.
 - Inspect up to 100 published stable historical GitHub Releases, including release dates and notes; draft and prerelease releases are excluded.
 - Compare current and selected semantic versions to distinguish updates, same-version installs and downgrades.
 - Persist per-plugin version locks in V500's own plugin data and block installation of a different version until the lock is changed or removed.
