@@ -72,3 +72,16 @@ Resource discovery and resource storage are separate concerns. The V500 resource
 - Knowledge-base files and ordinary downloadable resources use the configured V500 resource root.
 - External services, websites, and independently installed applications use the appropriate open, subscribe, download, import, or external-install action rather than a generic file-install action.
 - A resource record's availability or catalogue presence does not imply that it can be installed into the current Vault.
+
+
+## Top-level taxonomy
+
+The user-facing V500 taxonomy has three top-level categories:
+
+1. **Plugins** — host-loaded extensions, including Obsidian, editor/IDE, browser and desktop plugins.
+2. **Knowledge Bases** — curated professional knowledge collections, documentation sets, Vaults and reference libraries.
+3. **Other Digital Resources** — open-source projects, AI models/services, software/tools, workflows/agents, datasets, templates and resource packs.
+
+Existing machine-readable type values may remain more granular for backward compatibility. They are subtypes under these three product categories; do not interpret each subtype as an independent product or additional top-level category. The resource envelope and type-specific profile rules are documented in [the unified platform architecture](V500_UNIFIED_PLATFORM_ARCHITECTURE.md).
+
+Shared services (search, source provenance, reviews, evaluation, recommendation, ranking, comparison, favorites and relationships) apply across categories. Type-specific schemas and evaluation criteria remain separate.
