@@ -72,7 +72,7 @@ export class PluginVersionManagerModal extends Modal {
     const permissionLabel = permissionRow.createEl("label");
     const permission = permissionLabel.createEl("input", { type: "checkbox" });
     permission.checked = await this.getInventoryConsent();
-    permissionLabel.appendText(" 允许 V500 检查当前 Vault 已安装的 Obsidian 插件及其版本");
+    permissionLabel.createSpan({ text: " 允许 V500 检查当前 Vault 已安装的 Obsidian 插件及其版本" });
     permission.addEventListener("change", async () => {
       permission.disabled = true;
       try {
