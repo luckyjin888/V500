@@ -28,6 +28,7 @@ test("focused single-plugin install skips search and automatically inspects and 
   const view = read("../src/catalog-view.ts");
   assert.match(view, /this\.onlyPluginId \? null : contentEl\.createEl\("input"/);
   assert.match(view, /if \(this\.onlyPluginId\) releaseButton\.click\(\)/);
+  assert.match(view, /if \(this\.onlyPluginId\) void verifyButton\.click\(\)/);
   assert.match(view, /if \(report\.verified && this\.onlyPluginId\) installButton\.click\(\)/);
   assert.match(view, /const confirmed = window\.confirm/);
 });
