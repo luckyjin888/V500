@@ -49,7 +49,7 @@ export default class CrossPlatformPluginManager extends Plugin {
       callback: () => new SharedPolicyBackupPreviewModal(this.app).open(),
     });
 
-      }
+  }
 
   private async openResourceHub(): Promise<void> {
     try {
