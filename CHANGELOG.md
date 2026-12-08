@@ -1,3 +1,13 @@
+## [0.2.7] - 2026-12-08
+
+### Added
+- Add the user-supplied registration URL to the top referral banner, alongside the editable invitation code and copy action.
+- Add a prominent **打开注册页面** action; the referral query parameter follows the currently saved code.
+
+### Safety and transparency
+- Display a clear notice that the supplied host `bsmkweb.net` is not `binance.com` and V500 has not independently verified its official relationship to Binance.
+- Ask users to verify the destination domain, operator and applicable terms before submitting personal information; make no promise of rewards or trading returns.
+
 ## [0.2.6] - 2026-12-08
 
 ### Added

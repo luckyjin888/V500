@@ -79,6 +79,10 @@ test("resource hub is the sole user-facing entry and plugin cards launch focused
   assert.match(hub, /SP500/);
   assert.match(hub, /v500-referral-banner/);
   assert.match(hub, /浏览量化交易资源/);
+  assert.match(hub, /https:\/\/www\.bsmkweb\.net\/register\?ref=/);
+  assert.match(hub, /打开注册页面/);
+  assert.match(hub, /并非 binance\.com/);
+  assert.match(hub, /noopener,noreferrer/);
   assert.doesNotMatch(main, /open-plugin-compatibility-catalogue/);
   assert.match(settings, /打开资源中心/);
   assert.doesNotMatch(settings, /打开插件目录/);
