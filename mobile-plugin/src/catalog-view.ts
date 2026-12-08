@@ -206,6 +206,7 @@ export class PluginCatalogModal extends Modal {
                   pluginId: plugin.id,
                   configDir: this.app.vault.configDir,
                   runtimePlatform: detectRuntimePlatform(),
+                  obsidianApiVersion: apiVersion,
                   backupDirectory,
                   manifestText,
                   files: backupFiles,
