@@ -120,3 +120,14 @@ test("resource hub exposes a live GitHub Stars top-100 leaderboard", () => {
   assert.match(leaderboard, /许可证/);
   assert.match(leaderboard, /已归档/);
 });
+
+test("resource hub exposes the installed-plugin version dashboard as an internal resource service", () => {
+  const hub = read("../src/resource-hub.ts");
+  const main = read("../src/main.ts");
+  const manager = read("../src/plugin-version-manager.ts");
+  assert.match(hub, /插件更新与版本管理/);
+  assert.match(hub, /openPluginUpdates/);
+  assert.match(main, /new PluginVersionManagerModal/);
+  assert.match(manager, /扫描当前 Vault/);
+  assert.match(manager, /检查全部可识别插件更新/);
+});
