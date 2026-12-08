@@ -1,7 +1,7 @@
 {
   "id": "cross-platform-manager",
   "name": "V500",
-  "version": "0.2.9",
+  "version": "0.3.0",
   "minAppVersion": "1.13.2",
   "description": "Discover resources, batch-install verified plugins, and safely import knowledge bases in a native workspace view.",
   "author": "luckyjin888",
