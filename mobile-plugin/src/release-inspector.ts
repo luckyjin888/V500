@@ -156,9 +156,9 @@ function rateLimitError(status: number, headers: unknown, payload: unknown): Err
   const retryAfter = headerValue(headers, "retry-after");
   const message = responseMessage(payload);
   let waitHint = "";
-  if (retryAfter && /^\\d+$/.test(retryAfter)) {
+  if (retryAfter && /^\d+$/.test(retryAfter)) {
     waitHint = ` Retry after approximately ${retryAfter} seconds.`;
-  } else if (reset && /^\\d+$/.test(reset)) {
+  } else if (reset && /^\d+$/.test(reset)) {
     const resetDate = new Date(Number(reset) * 1000);
     if (!Number.isNaN(resetDate.getTime())) waitHint = ` GitHub says the quota resets at ${resetDate.toLocaleString()}.`;
   }
