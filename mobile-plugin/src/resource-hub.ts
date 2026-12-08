@@ -182,6 +182,7 @@ export class ResourceHubModal extends Modal {
     app: App,
     state: Partial<ResourceHubState> | null | undefined,
     saveState: (state: ResourceHubState) => Promise<void>,
+    private readonly openPluginInstaller: (pluginId: string) => void,
   ) {
     super(app);
     this.state = normalizeState(state);
@@ -529,6 +530,12 @@ export class ResourceHubModal extends Modal {
       }
 
       const actions = card.createDiv({ cls: "v500-resource-actions" });
+      if (item.type === "plugin") {
+        const install = actions.createEl("button", { text: "单独安装此插件" });
+        install.addEventListener("click", () => {
+          this.openPluginInstaller(item.id.slice("plugin-".length));
+        });
+      }
       const officialUrl = safeHttpsUrl(item.official_url);
       if (officialUrl) {
         const open = actions.createEl("button", { text: "官方网站" });
