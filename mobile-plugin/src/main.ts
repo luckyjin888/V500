@@ -48,7 +48,6 @@ export default class CrossPlatformPluginManager extends Plugin {
       name: "Preview shared policy backups (read-only)",
       callback: () => new SharedPolicyBackupPreviewModal(this.app).open(),
     });
-
   }
 
   private async openResourceHub(): Promise<void> {
