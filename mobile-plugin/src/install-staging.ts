@@ -1,5 +1,6 @@
 import type { Vault } from "obsidian";
 import type { InstallPlan, PlannedInstallAsset } from "./install-transaction";
+import { isSafeCommunityPluginId } from "./plugin-id-policy";
 
 /**
  * P4.4.2 — isolated staging transaction.
@@ -36,7 +37,6 @@ export type StageInstallResult =
   | { status: "blocked"; reason: string }
   | { status: "failed"; reason: string; leftoverPaths: string[] };
 
-const SAFE_PLUGIN_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SAFE_TRANSACTION_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const ALLOWED = new Set(["manifest.json", "main.js", "styles.css"]);
 
@@ -50,7 +50,7 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 function validPlan(plan: InstallPlan): boolean {
-  if (!SAFE_PLUGIN_ID.test(plan.pluginId) || plan.pluginId.includes("obsidian") || plan.pluginId.endsWith("plugin")) return false;
+  if (!isSafeCommunityPluginId(plan.pluginId)) return false;
   if (typeof plan.targetDirectory !== "string" || plan.targetDirectory.includes("\\") || plan.targetDirectory.includes(String.fromCharCode(0))) return false;
   const parts = plan.targetDirectory.split("/");
   if (parts.some((part) => !part || part === "." || part === "..")) return false;
