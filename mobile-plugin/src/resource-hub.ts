@@ -205,7 +205,7 @@ export class ResourceHubView extends ItemView {
 
   getIcon(): string { return "blocks"; }
 
-  onOpen(): void {
+  async onOpen(): Promise<void> {
     this.render();
   }
 
