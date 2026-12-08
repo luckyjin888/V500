@@ -35,7 +35,7 @@ The repository already contains:
 - Plugin intelligence and compatibility evidence modules.
 - Desktop-side plugin discovery/inspection and install transaction tooling.
 - Obsidian adapter catalogue browsing, resource filters, personal local library data, limited comparison and GitHub community metadata refresh.
-- Obsidian single-plugin verified installation workflow with staging, allowlisted files, backup and rollback attempts.
+- Obsidian single-plugin verified installation workflow with staging, allowlisted files, backup and rollback attempts. The existing workflow is exposed directly from each plugin resource card by this change; batch installation remains separate future work.
 - Shared plugin-policy preview/save/restore functions.
 - Python unit tests, adapter helper tests, type-check, runtime API checks, build and package workflows.
 
@@ -68,7 +68,7 @@ This is a documentation/source-level inventory, not a full line-by-line audit of
 | PLUG-05 | Dependency and conflict graph | Planned | Distinguish verified, upstream-declared, user-reported and inferred |
 | PLUG-06 | Default plugin-role recommendations | Planned | Explain coverage, overlap and trade-offs; user may keep duplicates |
 | PLUG-07 | Compatibility evidence by host/platform | Partial | Host version, OS/device, source and verification date |
-| PLUG-08 | Safe single-plugin install transaction | Existing adapter capability; regression required | Source/release/manifest/hash/path/size checks, confirmation, backup, verification and rollback |
+| PLUG-08 | Safe single-plugin install transaction from the unified resource hub | In development (existing transaction is being integrated into resource cards) | Select one plugin card and launch its focused install flow; source/release/manifest/hash/path/size checks, compatibility preflight, explicit confirmation, allowlisted backup, write verification and rollback |
 | PLUG-09 | Batch plugin install/update | Planned | Whole-batch preflight, dependency ordering, one explicit confirmation and per-item result |
 | PLUG-10 | Enable/disable/uninstall lifecycle | Needs API/safety evaluation | Supported host API, confirmation and recoverable operation; no silent config edits |
 | PLUG-11 | Backup/restore | Partial | Scoped allowlist, integrity check, version metadata and tested recovery |
