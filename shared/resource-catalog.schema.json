@@ -68,6 +68,7 @@
         "type": {
           "enum": [
             "knowledge-base",
+            "obsidian-knowledge-base",
             "open-source-project",
             "ai-model-service",
             "software-tool",
@@ -143,6 +144,101 @@
           ],
           "format": "uri",
           "pattern": "^https://"
+        },
+        "subcategories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "github_snapshot": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "stars",
+            "forks",
+            "open_issues",
+            "watchers",
+            "created_at",
+            "updated_at",
+            "pushed_at",
+            "license",
+            "archived",
+            "latest_release",
+            "release_downloads",
+            "release_count_scanned",
+            "collected_at"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+            },
+            "stars": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "forks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "open_issues": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "watchers": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "pushed_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "license": {
+              "type": "string"
+            },
+            "archived": {
+              "type": "boolean"
+            },
+            "latest_release": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "release_downloads": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "release_count_scanned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "collected_at": {
+              "type": "string",
+              "format": "date"
+            }
+          }
         }
       }
     }

@@ -4,13 +4,15 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current development version: `0.2.0` (bump for the next release only after CI passes)
+- Current development version: `0.2.1` (bump for the next release only after CI passes)
 - License: GPL-3.0-only
 
 ## Features in this adapter
 
 - Open the V500 cross-category resource hub from the left ribbon, Settings, or command palette.
-- Browse a starter catalogue of knowledge bases, open-source projects, AI models/services, software tools, workflows/agents, datasets, and templates/resources.
+- Browse a starter catalogue of knowledge bases, dedicated Obsidian Vaults (with subcategories), open-source projects, AI models/services, software tools, workflows/agents, datasets, and templates/resources.
+- View dated GitHub Stars, Forks, open Issues/PRs, latest Release, Release asset downloads (up to the latest 100 releases), license, archive status, and repository timestamps.
+- Refresh GitHub metrics on demand through Obsidian's public requestUrl API; cache the result in V500's own Vault-local plugin data and sort by Stars, Release downloads, or recent pushes.
 - Browse the existing plugin catalogue as one resource domain without removing its dedicated compatibility and safe-install workflow.
 - Filter resources by type and industry, and search names, summaries, industries, and tasks.
 - View industry-specific resource lists for available sectors such as video production, software development, finance, knowledge management, research, design, and CAD/engineering.
@@ -35,6 +37,7 @@ The installer writes only the selected plugin's allowlisted runtime files under 
 - The bundled cross-category catalogue is an initial curated starter set. Its editorial order is not a live popularity ranking, benchmark score, or completed independent evaluation.
 - Public accounts, cross-user reviews, public review moderation, global ranking aggregation, and a hosted recommendation backend are not implemented in this adapter.
 - Personal ratings, favorites, usage states, and notes are local to this Vault and stored only in V500's own plugin data.
+- GitHub community metrics are read-only public metadata, not unique users, installations, quality scores, or endorsements. Public API rate limits apply; unavailable fields remain unknown.
 - Resource metadata is not continuously synchronized; each record shows its catalogue date, explicit verification date (or “not verified”), and evidence status. Unknown fields remain unknown.
 - This adapter currently installs **one plugin at a time**; batch installation is not implemented.
 - It does not enable, disable, or uninstall third-party plugins. Use Obsidian's native Community plugins controls for those lifecycle actions.

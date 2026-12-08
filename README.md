@@ -1,6 +1,6 @@
 # V500 — Vault 500
 
-**V500** is a digital resource discovery, evaluation, recommendation, comparison, and management platform. Its resource domains include plugins, knowledge bases, open-source projects, AI models and services, software tools, workflows and agents, datasets, and templates/resources.
+**V500** is a digital resource discovery, evaluation, recommendation, comparison, and management platform. Its resource domains include plugins, knowledge bases, open-source projects, AI models and services, software tools, workflows and agents, datasets, and templates/resources, including a dedicated Obsidian Vault and knowledge-base category with GitHub community metrics.
 
 This repository is the single product source of truth. V500 has two coordinated runtime forms: a Python-based desktop manager and an Obsidian TypeScript adapter in `mobile-plugin/`. They share product direction and reusable data/models while keeping platform-specific dependencies, builds, and tests separate. Obsidian is an adapter/runtime form of V500, not a separate product.
 

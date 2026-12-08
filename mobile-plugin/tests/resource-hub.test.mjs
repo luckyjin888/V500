@@ -9,6 +9,7 @@ test("V500 resource hub covers every planned resource domain", () => {
   const types = new Set(catalog.resources.map((resource) => resource.type));
   for (const type of [
     "knowledge-base",
+    "obsidian-knowledge-base",
     "open-source-project",
     "ai-model-service",
     "software-tool",
@@ -53,6 +54,16 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /最多选择 4 项资源/);
   assert.match(hub, /V500 独立评测：待评测/);
   assert.match(hub, /许可证来源/);
+  assert.match(hub, /GitHub 社区数据/);
+  assert.match(hub, /Stars/);
+  assert.match(hub, /Release 下载量/);
+  assert.match(hub, /刷新 GitHub 指标/);
+  assert.match(hub, /requestUrl/);
+  assert.match(hub, /repoData\.subscribers_count/);
+  assert.doesNotMatch(hub, /repoData\.watchers_count/);
+  assert.match(hub, /GitHub Watchers/);
+  assert.match(hub, /repoResponse\.status < 200/);
+  assert.match(hub, /releasesResponse\.status < 200/);
 });
 
 test("resource hub is the primary ribbon and settings entry while plugin catalogue remains available", () => {

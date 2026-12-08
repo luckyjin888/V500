@@ -20,10 +20,47 @@ class ResourceCatalogTests(unittest.TestCase):
     def test_shared_catalog_is_valid(self):
         self.assertEqual(validator.validate(self.catalog), [])
 
-    def test_all_seven_non_plugin_resource_domains_are_present(self):
+    def test_all_eight_non_plugin_resource_domains_are_present(self):
         types = {item["type"] for item in self.catalog["resources"]}
         self.assertEqual(types, validator.RESOURCE_TYPES)
 
+
+    def test_obsidian_knowledge_bases_have_dedicated_subcategories_and_github_evidence(self):
+        records = [item for item in self.catalog["resources"] if item["type"] == "obsidian-knowledge-base"]
+        self.assertGreaterEqual(len(records), 7)
+        self.assertTrue(all(item.get("subcategories") for item in records))
+        self.assertTrue(all(item.get("github_snapshot") for item in records))
+
+    def test_github_snapshot_metrics_are_non_negative_and_timestamped(self):
+        snapshots = [item["github_snapshot"] for item in self.catalog["resources"] if item.get("github_snapshot")]
+        self.assertGreaterEqual(len(snapshots), 15)
+        for snapshot in snapshots:
+            self.assertGreaterEqual(snapshot["stars"], 0)
+            self.assertGreaterEqual(snapshot["release_downloads"], 0)
+            self.assertEqual(snapshot["collected_at"], "2026-12-08")
+
+    def test_unverified_seed_watchers_are_null_not_copied_from_stars(self):
+        for item in self.catalog["resources"]:
+            snapshot = item.get("github_snapshot")
+            if snapshot:
+                self.assertIsNone(snapshot["watchers"])
+
+    def test_malformed_pushed_at_timestamp_is_rejected(self):
+        candidate = dict(self.catalog)
+        candidate["resources"] = [dict(item) for item in self.catalog["resources"]]
+        target = next(item for item in candidate["resources"] if item.get("github_snapshot"))
+        target["github_snapshot"] = dict(target["github_snapshot"])
+        target["github_snapshot"]["pushed_at"] = "not-a-date"
+        self.assertTrue(any("pushed_at must be an ISO" in error for error in validator.validate(candidate)))
+
+    def test_null_pushed_at_and_watchers_are_allowed_when_unverified(self):
+        candidate = dict(self.catalog)
+        candidate["resources"] = [dict(item) for item in self.catalog["resources"]]
+        target = next(item for item in candidate["resources"] if item.get("github_snapshot"))
+        target["github_snapshot"] = dict(target["github_snapshot"])
+        target["github_snapshot"]["pushed_at"] = None
+        target["github_snapshot"]["watchers"] = None
+        self.assertEqual(validator.validate(candidate), [])
 
     def test_quantitative_finance_resources_are_present_and_license_uncertainty_is_explicit(self):
         by_id = {item["id"]: item for item in self.catalog["resources"]}

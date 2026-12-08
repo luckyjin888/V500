@@ -134,3 +134,37 @@
   text-align: left;
   vertical-align: top;
 }
+
+
+.v500-github-metrics {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 0.7rem;
+  margin-top: 0.7rem;
+}
+
+.v500-github-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.v500-github-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.4rem;
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+}
+
+.v500-github-metric span {
+  color: var(--text-muted);
+  font-size: var(--font-smaller);
+}
+
+.v500-github-metric strong {
+  overflow-wrap: anywhere;
+}
