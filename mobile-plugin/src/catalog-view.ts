@@ -1,8 +1,9 @@
 import { Modal, App, Menu, Notice, apiVersion } from "obsidian";
 import { assessInstallEligibility } from "./installation-policy";
 import { detectRuntimePlatform } from "./platform";
-import { inspectLatestRelease, type ReleaseInspection } from "./release-inspector";
-import { verifyLatestReleaseAssets } from "./release-verifier";
+import { inspectReleaseHistory, type ReleaseInspection } from "./release-inspector";
+import { verifyReleaseAssets } from "./release-verifier";
+import { canInstallLockedVersion, getVersionChangeKind } from "./version-policy";
 import { buildInstallPlan } from "./install-transaction";
 import { cleanupStagedInstall, createObsidianInstallStagingAdapter, stageInstallPlan } from "./install-staging";
 import { commitStagedInstall, createObsidianInstallCommitAdapter } from "./install-commit";
@@ -69,8 +70,27 @@ function statusLabel(status: CompatibilityStatus): string {
 }
 
 export class PluginCatalogModal extends Modal {
-  constructor(app: App, private readonly onlyPluginId?: string) {
+  constructor(
+    app: App,
+    private readonly onlyPluginId?: string,
+    private lockedVersion: string | null = null,
+    private readonly onVersionLockChange?: (version: string | null) => Promise<void>,
+  ) {
     super(app);
+  }
+
+  private async readInstalledVersion(pluginId: string): Promise<string | null> {
+    const path = `${this.app.vault.configDir}/plugins/${pluginId}/manifest.json`;
+    try {
+      if (!(await this.app.vault.adapter.exists(path))) return null;
+      const parsed: unknown = JSON.parse(await this.app.vault.adapter.read(path));
+      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
+      const manifest = parsed as { id?: unknown; version?: unknown };
+      if (manifest.id !== pluginId || typeof manifest.version !== "string") return null;
+      return manifest.version.replace(/^v/, "");
+    } catch {
+      return null;
+    }
   }
 
   onOpen(): void {
@@ -125,6 +145,34 @@ export class PluginCatalogModal extends Modal {
         if (plugin.risk_notes.length > 0) {
           item.createEl("p", { text: `Notes: ${plugin.risk_notes.join(" ")}` });
         }
+        const currentVersionEl = item.createEl("p", { text: "正在读取当前安装版本…", cls: "setting-item-description" });
+        let installedVersion: string | null = null;
+        void this.readInstalledVersion(plugin.id).then((version) => {
+          installedVersion = version;
+          currentVersionEl.setText(version ? `当前安装版本：${version}` : "当前 Vault 未检测到此插件，或无法读取其 manifest.json。");
+        });
+        const lockStatus = item.createEl("p", {
+          text: this.lockedVersion ? `版本锁定：${this.lockedVersion}` : "版本锁定：未启用",
+          cls: "setting-item-description",
+        });
+        const lockButton = item.createEl("button", { text: this.lockedVersion ? "解除版本锁定" : "锁定当前版本" });
+        lockButton.addEventListener("click", async () => {
+          const next = this.lockedVersion ? null : installedVersion;
+          if (!next && !this.lockedVersion) {
+            new Notice("尚未检测到当前安装版本；请先选择一个历史版本，再锁定所选版本。");
+            return;
+          }
+          try {
+            await this.onVersionLockChange?.(next);
+            this.lockedVersion = next;
+            lockStatus.setText(next ? `版本锁定：${next}` : "版本锁定：未启用");
+            lockButton.setText(next ? "解除版本锁定" : "锁定当前版本");
+            new Notice(next ? `已锁定 ${plugin.name} v${next}。` : "已解除版本锁定。");
+          } catch (error) {
+            new Notice(`版本锁定保存失败：${error instanceof Error ? error.message : "未知错误"}`);
+          }
+        });
+
         const preflight = item.createEl("button", { text: "Check install eligibility" });
         preflight.addEventListener("click", () => {
           const decision = assessInstallEligibility(plugin, detectRuntimePlatform());
@@ -135,10 +183,34 @@ export class PluginCatalogModal extends Modal {
           }
         });
 
-        const releaseButton = item.createEl("button", { text: "Inspect latest release" });
+        const releaseButton = item.createEl("button", { text: "检查更新 / 查看历史版本" });
         const releaseDetails = item.createDiv({ cls: "plugin-catalog-release" });
         let latestReleaseReport: ReleaseInspection | null = null;
-        let latestVerifiedAssets: Awaited<ReturnType<typeof verifyLatestReleaseAssets>> | null = null;
+        let releaseHistory: ReleaseInspection[] = [];
+        let latestVerifiedAssets: Awaited<ReturnType<typeof verifyReleaseAssets>> | null = null;
+        const versionSelect = item.createEl("select", { attr: { "aria-label": `${plugin.name} 历史版本` } });
+        versionSelect.disabled = true;
+        versionSelect.createEl("option", { value: "", text: "先检查 GitHub 版本历史" });
+        versionSelect.addEventListener("change", () => {
+          latestReleaseReport = releaseHistory.find((release) => release.tag === versionSelect.value) || null;
+          latestVerifiedAssets = null;
+          installButton.disabled = true;
+          renderSelectedRelease();
+        });
+        const renderSelectedRelease = (): void => {
+          releaseDetails.empty();
+          if (!latestReleaseReport) return;
+          const release = latestReleaseReport;
+          const changeKind = getVersionChangeKind(installedVersion, release.version || "");
+          const changeLabel = changeKind === "update" ? "可更新" : changeKind === "downgrade" ? "历史版本 / 降级" : changeKind === "same" ? "已安装此版本" : changeKind === "install" ? "尚未安装" : "版本关系未知";
+          releaseDetails.createEl("p", { text: `${release.name || release.tag} · ${release.publishedAt || "发布日期未知"} · ${changeLabel}` });
+          if (release.htmlUrl) releaseDetails.createEl("a", { text: "GitHub Release 页面", href: release.htmlUrl, attr: { target: "_blank", rel: "noopener noreferrer" } });
+          if (release.notes) releaseDetails.createEl("p", { text: release.notes.slice(0, 4000), cls: "setting-item-description" });
+          for (const asset of release.assets) {
+            releaseDetails.createEl("p", { text: `${asset.name} · ${asset.size.toLocaleString()} bytes · ${asset.digestVerified ? "SHA-256 已发布" : "缺少有效 SHA-256"}` });
+          }
+          if (!release.ok || !release.installable) releaseDetails.createEl("p", { text: `此版本不可安装：${release.reasons.join(" ")}`, cls: "setting-item-description" });
+        };
         releaseButton.addEventListener("click", async () => {
           if (!plugin.upstream_url) {
             new Notice("Release inspection blocked: no upstream repository URL.");
@@ -149,21 +221,22 @@ export class PluginCatalogModal extends Modal {
           releaseDetails.empty();
           latestVerifiedAssets = null;
           try {
-            const report = await inspectLatestRelease(plugin.upstream_url);
-            latestReleaseReport = report;
-            releaseDetails.createEl("p", {
-              text: `Latest stable release: ${report.tag} · ${report.repository}`,
-            });
-            for (const asset of report.assets) {
-              const digestText = asset.digestVerified ? "SHA-256 digest published" : "SHA-256 digest missing/invalid";
-              releaseDetails.createEl("p", {
-                text: `${asset.name} · ${asset.size.toLocaleString()} bytes · ${digestText}`,
-              });
-            }
-            if (report.installable) {
-              new Notice("Release metadata and SHA-256 digest presence checks passed. Downloaded bytes and manifest are not yet verified; installation remains disabled.");
+            releaseHistory = await inspectReleaseHistory(plugin.upstream_url);
+            versionSelect.empty();
+            if (releaseHistory.length === 0) {
+              versionSelect.createEl("option", { value: "", text: "没有可用的稳定发行版本" });
+              versionSelect.disabled = true;
+              latestReleaseReport = null;
+              new Notice("GitHub 没有返回已发布的稳定版本。", 8000);
             } else {
-              new Notice(`Release inspected but blocked: ${report.reasons.join(" ")}`, 10000);
+              versionSelect.disabled = false;
+              for (const release of releaseHistory) {
+                versionSelect.createEl("option", { value: release.tag || "", text: `${release.version || release.tag}${release.installable ? "" : "（不可验证）"}` });
+              }
+              latestReleaseReport = releaseHistory[0];
+              versionSelect.value = latestReleaseReport.tag || "";
+              renderSelectedRelease();
+              new Notice(`已读取 ${releaseHistory.length} 个稳定历史版本；预发布和草稿版本不参与安装。`);
             }
           } catch (error) {
             const message = error instanceof Error ? error.message : "Unknown release inspection error.";
@@ -171,20 +244,20 @@ export class PluginCatalogModal extends Modal {
             new Notice(`Release inspection failed: ${message}`, 10000);
           } finally {
             releaseButton.disabled = false;
-            releaseButton.setText("Inspect latest release");
+            releaseButton.setText("检查更新 / 查看历史版本");
           }
         });
 
         const verifyButton = item.createEl("button", { text: "Verify downloaded release files" });
         verifyButton.addEventListener("click", async () => {
           if (!latestReleaseReport) {
-            new Notice("Inspect the latest release metadata first.");
+            new Notice("请先检查 GitHub 版本历史并选择一个版本。");
             return;
           }
           verifyButton.disabled = true;
           verifyButton.setText("Verifying assets…");
           try {
-            const report = await verifyLatestReleaseAssets(
+            const report = await verifyReleaseAssets(
               latestReleaseReport,
               plugin.id,
               apiVersion,
@@ -209,11 +282,25 @@ export class PluginCatalogModal extends Modal {
           }
         });
 
-        const installButton = item.createEl("button", { text: "Install verified release" });
+        const installButton = item.createEl("button", { text: "安装所选版本" });
         installButton.disabled = true;
         installButton.addEventListener("click", async () => {
           if (!latestReleaseReport || !latestVerifiedAssets?.verified || !latestVerifiedAssets.verifiedAssets.length) {
             new Notice("Inspect and verify release files before installing.");
+            return;
+          }
+          const lockDecision = canInstallLockedVersion(latestReleaseReport.version || "", this.lockedVersion ? { version: this.lockedVersion, lockedAt: "" } : null);
+          if (!lockDecision.allowed) {
+            new Notice(lockDecision.reason || "此插件已锁定版本。", 10000);
+            return;
+          }
+          const changeKind = getVersionChangeKind(installedVersion, latestReleaseReport.version || "");
+          if (changeKind === "same") {
+            new Notice("当前已经安装此版本，无需重复安装。");
+            return;
+          }
+          if (changeKind === "unknown") {
+            new Notice("无法安全比较当前版本与目标版本，已阻止安装。", 10000);
             return;
           }
           const runtime = detectRuntimePlatform();
@@ -242,7 +329,7 @@ export class PluginCatalogModal extends Modal {
           }
           const transactionId = globalThis.crypto.randomUUID().replace(/-/g, "");
           const confirmed = window.confirm(
-            "Install " + plugin.name + " v" + result.plan.releaseVersion + " on " + runtime + "? Existing manifest/main/styles files will be backed up and verified before replacement. Plugin settings/data and enabled state will not be changed. Manual enable/reload may be required.",
+            (changeKind === "downgrade" ? "Downgrade " : "Install/update ") + plugin.name + " from " + (installedVersion || "not installed") + " to v" + result.plan.releaseVersion + " on " + runtime + "? Existing manifest/main/styles files will be backed up and verified before replacement. Plugin settings/data and enabled state will not be changed. Manual enable/reload may be required.",
           );
           if (!confirmed) return;
           installButton.disabled = true;
@@ -272,7 +359,9 @@ export class PluginCatalogModal extends Modal {
               const cleanupNote = cleanup.leftoverPaths.length > 0
                 ? " Temporary staging cleanup needs attention: " + cleanup.leftoverPaths.join(", ")
                 : " Temporary staging files cleaned up.";
-              new Notice("Installed " + plugin.name + " v" + result.plan.releaseVersion + ". Backup retained at " + committed.backupDirectory + ". Plugin enablement was not changed." + cleanupNote, 12000);
+              installedVersion = result.plan.releaseVersion;
+              currentVersionEl.setText(`当前安装版本：${installedVersion}`);
+              new Notice((changeKind === "downgrade" ? "已回退 " : "已安装 ") + plugin.name + " v" + result.plan.releaseVersion + ". Backup retained at " + committed.backupDirectory + ". Plugin enablement was not changed." + cleanupNote, 12000);
               releaseDetails.createEl("p", { text: "Installed " + result.plan.releaseVersion + "; backup retained at " + committed.backupDirectory + ". Enable/reload manually if needed." + cleanupNote });
             } else if (committed.status === "blocked") {
               new Notice("Installation blocked: " + committed.reason, 10000);
@@ -283,7 +372,7 @@ export class PluginCatalogModal extends Modal {
             new Notice("Installation failed: " + (error instanceof Error ? error.message : "unknown error"), 10000);
           } finally {
             installButton.disabled = false;
-            installButton.setText("Install verified release");
+            installButton.setText("安装所选版本");
           }
         });
         const upstreamUrl = safeHttpsUrl(plugin.upstream_url);
