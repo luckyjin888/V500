@@ -41,8 +41,8 @@ Plugin services:
 - Dependency and conflict analysis with evidence levels.
 - Alternatives, complements and recommended plugin sets.
 - Host/version/platform compatibility checks.
-- Verified installation, update, enable/disable and uninstall where host APIs permit.
-- Batch operations with preflight, explicit confirmation, backups and rollback.
+- Verified single-plugin installation launched directly from the selected plugin's card in the unified resource hub, with compatibility/release checks, explicit confirmation, allowlisted backup, verification and rollback.
+- Batch operations as a separate multi-select capability, with whole-batch preflight, dependency ordering, explicit confirmation, backups and rollback; users are never forced into batch installation.
 - Maintenance and security notifications.
 
 Functional overlap is not automatically a runtime conflict. V500 may recommend division of responsibilities but must allow users to keep overlapping plugins. It must not silently disable or remove a plugin. High-risk shell/agent tools require clear risk explanations and deliberate authorization.
