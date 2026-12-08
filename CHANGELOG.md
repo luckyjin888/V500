@@ -1,3 +1,11 @@
+## [0.2.9] - 2026-12-08
+
+### Changed
+- Streamline individual plugin installation from a resource card: the selected plugin is pre-identified, so the focused installer no longer displays a redundant search field.
+- Automatically inspect the latest eligible stable GitHub Release and verify its release assets, SHA-256 digests, manifest, runtime compatibility, and version policy.
+- After successful verification, proceed directly to the existing native install confirmation; retain per-plugin backup, staged writes, verification, and rollback behavior.
+- Keep plugin enablement and third-party private settings/data untouched; users may still need to enable or reload an installed plugin manually.
+
 ## [0.2.8] - 2026-12-08
 
 ### Changed
