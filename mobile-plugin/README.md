@@ -35,7 +35,7 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 - Stage verified files, back up existing `manifest.json`, `main.js`, and `styles.css`, verify writes, and attempt rollback if a live write fails.
 - Preview and manage the current Vault's shared desired-plugin policy, including backup and restore workflows.
 
-The installer writes only the selected plugin's allowlisted runtime files under the current Vault's configured `.obsidian/plugins/<plugin-id>/` directory. It does not overwrite `data.json`, arbitrary plugin settings, unknown files, or enablement state. A user may need to enable/reload an installed plugin manually.
+The installer writes only the selected plugin's allowlisted runtime files under the current Vault's configured `configDir/plugins/<plugin-id>/` directory. It does not overwrite `data.json`, arbitrary plugin settings, unknown files, or enablement state. A user may need to enable/reload an installed plugin manually.
 
 ## Important product limits
 
