@@ -8,7 +8,7 @@ test("version manager scans only the active Vault plugin directory and reads man
   const manager = read("../src/plugin-version-manager.ts");
   assert.match(manager, /this\.app\.vault\.configDir/);
   assert.match(manager, /\/plugins/);
-  assert.match(manager, /adapter\.readdir/);
+  assert.match(manager, /adapter\.list/);
   assert.match(manager, /manifest\.json/);
   assert.match(manager, /adapter\.read\(/);
   assert.doesNotMatch(manager, /adapter\.read\([^\n]*data\.json/);
