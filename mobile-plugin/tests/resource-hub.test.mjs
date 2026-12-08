@@ -141,5 +141,5 @@ test("resource hub exposes the installed-plugin version dashboard as an internal
   assert.match(hub, /openPluginUpdates/);
   assert.match(main, /new PluginVersionManagerModal/);
   assert.match(manager, /扫描当前 Vault/);
-  assert.match(manager, /检查全部可识别插件更新/);
+  assert.match(manager, /检查全部已登记插件的最新稳定版本/);
 });

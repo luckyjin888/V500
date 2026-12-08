@@ -11,6 +11,7 @@ import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 
 export default class CrossPlatformPluginManager extends Plugin {
   private resourceHubState: Partial<ResourceHubState> | undefined;
+
   async onload(): Promise<void> {
     try {
       const stored = await this.loadData();
@@ -30,7 +31,12 @@ export default class CrossPlatformPluginManager extends Plugin {
         await this.saveData(next);
       },
       (pluginId) => { void this.openPluginVersionDetails(pluginId); },
-      () => new PluginVersionManagerModal(this.app, (pluginId) => { void this.openPluginVersionDetails(pluginId); }).open(),
+      () => new PluginVersionManagerModal(
+        this.app,
+        (pluginId) => { void this.openPluginVersionDetails(pluginId); },
+        () => this.hasPluginInventoryConsent(),
+        (enabled) => this.setPluginInventoryConsent(enabled),
+      ).open(),
       (pluginIds) => { void this.openPluginBatchInstaller(pluginIds); },
       (resources) => { this.openKnowledgeBaseBatchImporter(resources); },
     ));
@@ -76,8 +82,31 @@ export default class CrossPlatformPluginManager extends Plugin {
     });
   }
 
+  private async hasPluginInventoryConsent(): Promise<boolean> {
+    const stored = await this.loadData();
+    return Boolean(stored && typeof stored === "object"
+      && (stored as Record<string, unknown>).allowCurrentVaultPluginInventory === true);
+  }
+
+  private async setPluginInventoryConsent(enabled: boolean): Promise<void> {
+    const stored = await this.loadData();
+    const next = stored && typeof stored === "object" ? { ...(stored as Record<string, unknown>) } : {};
+    next.allowCurrentVaultPluginInventory = enabled;
+    await this.saveData(next);
+  }
+
   private async openPluginVersionDetails(pluginId: string): Promise<void> {
     try {
+      if (!(await this.hasPluginInventoryConsent())) {
+        new Notice("请先在插件更新与版本管理中授权检查当前 Vault 的插件安装状态；授权只读取 manifest.json，不会安装或启用插件。", 10000);
+        new PluginVersionManagerModal(
+          this.app,
+          (selectedId) => { void this.openPluginVersionDetails(selectedId); },
+          () => this.hasPluginInventoryConsent(),
+          (enabled) => this.setPluginInventoryConsent(enabled),
+        ).open();
+        return;
+      }
       const stored = await this.loadData();
       const root = stored && typeof stored === "object" ? stored as Record<string, unknown> : {};
       const rawLocks = root.pluginVersionLocks;
