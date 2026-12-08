@@ -1,3 +1,10 @@
+## [0.2.8] - 2026-12-08
+
+### Changed
+- Clarify that the supplied Binance referral entry uses `bsmkweb.net`, a domain different from the commonly recognized `binance.com` main site; a different entry domain alone does not establish whether a link is genuine.
+- Add a direct link to Binance's official Binance Verify page so users can check the domain themselves.
+- Remove the previous categorical wording that the host was not Binance and that its relationship was unverified; the UI now directs users to the official verification result and final registration page.
+
 ## [0.2.7] - 2026-12-08
 
 ### Added
