@@ -30,11 +30,12 @@ export class PluginVersionManagerModal extends Modal {
 
   private async readInstalledPlugins(): Promise<InstalledPlugin[]> {
     const root = `${this.app.vault.configDir}/plugins`;
+    if (!(await this.app.vault.adapter.exists(root))) return [];
     const entries = await this.app.vault.adapter.readdir(root);
     const installed: InstalledPlugin[] = [];
     for (const id of entries.folders) {
       if (id.startsWith(".") || id === "PluginManager") continue;
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) continue;
+      if (!id || id === "." || id === ".." || id.includes("/") || id.includes("\\\\") || id.includes(String.fromCharCode(0))) continue;
       try {
         const raw = await this.app.vault.adapter.read(`${root}/${id}/manifest.json`);
         const value: unknown = JSON.parse(raw);
