@@ -86,3 +86,8 @@ The CI workflow packages a flat ZIP containing `main.js`, `manifest.json`, and `
 ## Official release status
 
 A GitHub Release is separate from Obsidian's Community Directory review and in-app Browse availability. Do not claim official directory approval until Obsidian accepts the listing.
+
+
+## Resource-root storage boundary
+
+The shared storage specification is [`../docs/RESOURCE_STORAGE_AND_INSTALLATION.md`](../docs/RESOURCE_STORAGE_AND_INSTALLATION.md). The default Obsidian resource root is planned as `V500/` at the active Vault root for knowledge bases, other downloadable resources, V500 metadata, and authorized plugin backups. Live plugin runtime files must remain under the Obsidian-configured `plugins/<plugin-id>/` directory. The current adapter does not yet expose a user-configurable resource-root setting or resource-root migration; this architecture document must not be read as a claim that those features have shipped.
