@@ -12,6 +12,14 @@ import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 export default class CrossPlatformPluginManager extends Plugin {
   private resourceHubState: Partial<ResourceHubState> | undefined;
   async onload(): Promise<void> {
+    try {
+      const stored = await this.loadData();
+      this.resourceHubState = stored && typeof stored === "object"
+        ? (stored as Record<string, unknown>).resourceHub as Partial<ResourceHubState> | undefined
+        : undefined;
+    } catch (error) {
+      new Notice(`V500 saved resource settings could not be loaded: ${error instanceof Error ? error.message : "Unknown error"}`);
+    }
     this.registerView(V500_RESOURCE_HUB_VIEW, (leaf) => new ResourceHubView(
       leaf,
       this.resourceHubState,
