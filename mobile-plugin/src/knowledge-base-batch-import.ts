@@ -67,13 +67,6 @@ async function gitBlobSha(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-1", payload);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
-function decodeBase64(value: string): Uint8Array {
-  const binary = atob(value.replace(/\s/g, ""));
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return bytes;
-}
-
 export class KnowledgeBaseBatchImportModal extends Modal {
   constructor(app: App, private readonly sources: KnowledgeBaseSource[]) { super(app); }
 
