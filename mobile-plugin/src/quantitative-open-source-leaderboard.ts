@@ -150,7 +150,9 @@ export class QuantitativeOpenSourceLeaderboardModal extends Modal {
       if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error("下载内容不是有效 ZIP 文件。");
       if (bytes.length > MAX_ARCHIVE_BYTES) throw new Error("源码包超过 50 MB 安全上限；请在 GitHub 页面手动查看。");
       const adapter = this.app.vault.adapter;
-      if (!(await adapter.exists(RESOURCE_ROOT))) await adapter.mkdir(RESOURCE_ROOT);
+      for (const directory of ["V500", "V500/Resources", RESOURCE_ROOT]) {
+        if (!(await adapter.exists(directory))) await adapter.mkdir(directory);
+      }
       if (await adapter.exists(filePath)) throw new Error("目标文件已存在，为避免覆盖已取消下载。");
       await adapter.writeBinary(filePath, archiveBuffer);
       new Notice("已保存量化源码包：" + filePath, 8000);
