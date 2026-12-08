@@ -159,9 +159,9 @@ function rateLimitError(status: number, headers: unknown, payload: unknown): Err
   const retryAfter = headerValue(headers, "retry-after");
   const message = responseMessage(payload);
   let waitHint = "";
-  if (retryAfter && /^\\d+$/.test(retryAfter)) {
+  if (retryAfter && /^\d+$/.test(retryAfter)) {
     apiBlockedUntil = Math.max(apiBlockedUntil, Date.now() + Number(retryAfter) * 1000);
-  } else if (reset && /^\\d+$/.test(reset) && remaining === "0") {
+  } else if (reset && /^\d+$/.test(reset) && remaining === "0") {
     apiBlockedUntil = Math.max(apiBlockedUntil, Number(reset) * 1000);
   } else if (status === 429 || /secondary rate limit|abuse detection/i.test(message || "")) {
     apiBlockedUntil = Math.max(apiBlockedUntil, Date.now() + 60 * 1000);
