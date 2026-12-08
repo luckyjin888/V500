@@ -48,6 +48,7 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /行业筛选/);
   assert.match(hub, /selectedIndustry/);
   assert.match(hub, /item\.industries\.includes/);
+  assert.match(hub, /金融与量化/);
   assert.match(hub, /renderComparison/);
   assert.match(hub, /我的资源库/);
   assert.match(hub, /this\.showFavorites/);
@@ -72,7 +73,12 @@ test("resource hub is the sole user-facing entry and plugin cards launch focused
   const hub = read("../src/resource-hub.ts");
   const installer = read("../src/catalog-view.ts");
   assert.match(main, /Open V500 resource hub/);
-  assert.match(main, /new ResourceHubModal/);
+  assert.match(main, /registerView\(V500_RESOURCE_HUB_VIEW/);
+  assert.match(main, /getLeaf\("tab"\)/);
+  assert.match(hub, /extends ItemView/);
+  assert.match(hub, /SP500/);
+  assert.match(hub, /v500-referral-banner/);
+  assert.match(hub, /浏览量化交易资源/);
   assert.doesNotMatch(main, /open-plugin-compatibility-catalogue/);
   assert.match(settings, /打开资源中心/);
   assert.doesNotMatch(settings, /打开插件目录/);
