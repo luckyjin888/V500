@@ -507,7 +507,7 @@ export class ResourceHubModal extends Modal {
           else this.selectedResourceIds.delete(item.id);
           this.renderResults();
         });
-        selection.appendText(" 选择");
+        selection.createSpan({ text: " 选择" });
       }
       const heading = card.createDiv({ cls: "v500-resource-card-heading" });
       heading.createEl("h4", { text: item.name });
