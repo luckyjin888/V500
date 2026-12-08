@@ -43,10 +43,14 @@ test("knowledge-base batch importer validates GitHub source, license, tree, limi
   assert.match(importer, /MAX_FILES/);
   assert.match(importer, /MAX_TOTAL_BYTES/);
   assert.match(importer, /gitBlobSha/);
+  assert.match(importer, /预检并一次性导入所选知识库/);
+  assert.match(importer, /if \(!window\.confirm\(/);
+  assert.match(importer, /const plans: ImportPlan\[\] = \[\]/);
   assert.match(importer, /Git 对象 SHA-1 校验失败/);
   assert.match(importer, /V500\/Knowledge-Bases/);
   assert.match(importer, /adapter\.exists\(destination\)/);
   assert.match(importer, /不会覆盖已有文件/);
+  assert.match(importer, /adapter\.rmdir\(directory, false\)/);
 });
 
 test("knowledge-base batch importer is connected to the unified resource hub", () => {
