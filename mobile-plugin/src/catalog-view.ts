@@ -353,6 +353,7 @@ export class PluginCatalogModal extends Modal {
               versionSelect.value = latestReleaseReport.tag || "";
               renderSelectedRelease();
               new Notice(`已读取 ${releaseHistory.length} 个稳定历史版本；预发布和草稿版本不参与安装。`);
+              if (this.onlyPluginId) void verifyButton.click();
             }
           } catch (error) {
             const message = error instanceof Error ? error.message : "Unknown release inspection error.";
