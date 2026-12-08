@@ -78,7 +78,7 @@ test("resource hub is the sole user-facing entry and plugin cards launch focused
   assert.doesNotMatch(settings, /打开插件目录/);
   assert.match(hub, /单独安装此插件/);
   assert.match(hub, /this\.openPluginInstaller\(item\.id\.slice\("plugin-"\.length\)\)/);
-  assert.match(installer, /constructor\(app: App, private readonly onlyPluginId\?: string\)/);
+  assert.match(installer, /constructor\([\s\S]*private readonly onlyPluginId\?: string/);
   assert.match(installer, /plugin\.id === this\.onlyPluginId/);
 });
 
