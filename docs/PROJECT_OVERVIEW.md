@@ -97,3 +97,10 @@ Do not reorganize the repository or perform broad rewrites merely to make the di
 ## Feature status
 
 This document describes product identity and direction. Implemented features and release blockers must be tracked in code, tests, and the current release-readiness document. Never advertise roadmap items as shipped.
+
+
+## Resource storage and installation boundaries
+
+The authoritative storage and installation specification is [`RESOURCE_STORAGE_AND_INSTALLATION.md`](RESOURCE_STORAGE_AND_INSTALLATION.md). The default Obsidian resource root is `V500/` at the active Vault root, with a user-configurable Vault-relative path. Live Obsidian plugins remain under the Vault's Obsidian-configured `plugins/<plugin-id>/` directory; plugin backups are V500-managed resources. Knowledge bases and other downloadable resources belong under the V500 resource root. The resource root must never replace or contain a second live copy of installed plugins.
+
+This is an architecture rule, not a claim that configurable paths, migration, or knowledge-base importing are already implemented. Check the implementation status and platform evidence before describing these capabilities as shipped.
