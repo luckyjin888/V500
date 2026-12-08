@@ -228,14 +228,22 @@ export class ResourceHubView extends ItemView {
     contentEl.createEl("h2", { text: "V500 全生态资源中心" });
     const referral = contentEl.createDiv({ cls: "v500-referral-banner" });
     const referralCopy = referral.createDiv({ cls: "v500-referral-copy" });
-    referralCopy.createEl("strong", { text: "量化交易资源 · Binance 邀请码" });
-    referralCopy.createEl("p", { text: "探索量化研究、策略回测、风险管理与加密资产工具。注册是否符合邀请奖励条件，以 Binance 官方页面及适用地区规则为准；交易存在风险，不保证收益。", cls: "setting-item-description" });
+    referralCopy.createEl("strong", { text: "量化交易资源 · 注册邀请" });
+    referralCopy.createEl("p", { text: "探索量化研究、策略回测、风险管理与加密资产工具。邀请码由项目维护者提供；交易存在风险，不保证收益。", cls: "setting-item-description" });
     const referralAction = referral.createDiv({ cls: "v500-referral-action" });
     const referralCodeInput = referralAction.createEl("input", { type: "text", placeholder: "输入你的邀请码", attr: { "aria-label": "Binance 邀请码", maxlength: "32" } });
     referralCodeInput.value = this.state.referralCode;
     referralCodeInput.addEventListener("change", async () => {
       this.state.referralCode = referralCodeInput.value.trim().slice(0, 32);
       await this.persist();
+    });
+    const openRegistration = referralAction.createEl("button", { text: "打开注册页面" });
+    openRegistration.addClass("v500-button-primary");
+    openRegistration.addEventListener("click", () => {
+      const registrationUrl = `https://www.bsmkweb.net/register?ref=${encodeURIComponent(this.state.referralCode)}`;
+      const win = this.containerEl.ownerDocument.defaultView;
+      if (win) win.open(registrationUrl, "_blank", "noopener,noreferrer");
+      else new Notice("当前环境无法打开外部注册页面，请复制邀请码后手动访问。");
     });
     const copyReferral = referralAction.createEl("button", { text: "复制邀请码" });
     copyReferral.addClass("v500-button-secondary");
@@ -245,8 +253,9 @@ export class ResourceHubView extends ItemView {
       else new Notice(`请手动输入邀请码：${this.state.referralCode}`);
     });
     const quantShortcut = referralAction.createEl("button", { text: "浏览量化交易资源" });
-    quantShortcut.addClass("v500-button-primary");
+    quantShortcut.addClass("v500-button-secondary");
     quantShortcut.addEventListener("click", () => { this.selectedType = "all"; this.selectedIndustry = "金融与量化"; this.showFavorites = false; this.render(); });
+    referralCopy.createEl("p", { text: "注册链接由用户提供，域名 bsmkweb.net 并非 binance.com；V500 未能独立核验其与 Binance 的官方关系。请先核对页面域名、运营主体和适用条款，再决定是否提交个人信息。", cls: "setting-item-description" });
     const compareButton = contentEl.createEl("button", {
       text: `对比已选资源（${this.compareIds.length}）`,
     });
