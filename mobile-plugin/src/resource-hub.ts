@@ -595,8 +595,9 @@ export class ResourceHubView extends ItemView {
         (item.type === "knowledge-base" || item.type === "obsidian-knowledge-base") && this.selectedResourceIds.has(item.id),
       );
       if (selectedKnowledge.length > 0) {
-        const acquire = bulk.createEl("button", { text: `检查并批量获取所选知识库（${selectedKnowledge.length}）` });
-        acquire.addEventListener("click", () => this.openKnowledgeBaseBatchImporter(selectedKnowledge));
+        const acquire = bulk.createEl("button", { text: "知识库一键导入暂不可用（安全限制）" });
+        acquire.disabled = true;
+        acquire.setAttribute("aria-label", "知识库批量导入暂时关闭；可使用下方按钮打开原始来源网页");
         const openSources = bulk.createEl("button", { text: "批量打开来源网页" });
         openSources.addEventListener("click", () => {
           let opened = 0;
@@ -609,7 +610,7 @@ export class ResourceHubView extends ItemView {
           new Notice(`已尝试打开 ${opened} 个知识库来源网页。`, 10000);
         });
         bulk.createEl("p", {
-          text: "GitHub 知识库会先核验仓库许可证、文件清单、文件类型与大小，再预览并逐个确认导入；网站目录、未知许可证或超出限制的资源会跳过，不会覆盖已有文件。",
+          text: "知识库可查看介绍并打开原始来源网页。Vault 内批量导入暂时关闭，因为 Obsidian 当前公开下载接口会先缓冲完整响应，无法保证下载过程中的内存上限。",
           cls: "setting-item-description",
         });
       }
