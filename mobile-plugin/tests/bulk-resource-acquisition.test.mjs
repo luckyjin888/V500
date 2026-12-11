@@ -55,11 +55,13 @@ test("knowledge-base batch importer validates GitHub source, license, tree, limi
   assert.match(importer, /adapter\.rmdir\(directory, false\)/);
 });
 
-test("knowledge-base batch importer is connected to the unified resource hub", () => {
+test("knowledge-base batch importer cannot be opened through the resource hub entry point", () => {
   const hub = read("../src/resource-hub.ts");
   const main = read("../src/main.ts");
-  assert.match(hub, /KnowledgeBaseBatchImportModal/);
-  assert.match(main, /openKnowledgeBaseBatchImporter/);
+  assert.match(hub, /知识库一键导入暂不可用（安全限制）/);
+  assert.match(hub, /acquire\.disabled = true/);
+  assert.match(main, /知识库批量导入已关闭/);
+  assert.doesNotMatch(main, /new KnowledgeBaseBatchImportModal/);
 });
 
 
