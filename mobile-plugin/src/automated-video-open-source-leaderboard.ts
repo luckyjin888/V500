@@ -13,6 +13,7 @@ interface GithubVideoItem {
 }
 interface GithubVideoPayload { items?: unknown; total_count?: unknown; incomplete_results?: unknown; }
 interface GithubRepository { default_branch: string; archived: boolean; }
+interface GithubCommit { sha?: unknown; commit?: { tree?: { sha?: unknown } }; }
 interface GitTreeEntry { path: string; type: string; mode: string; size?: number; sha: string; }
 interface GitTree { truncated: boolean; tree: GitTreeEntry[]; }
 interface VideoEntry {
@@ -223,13 +224,6 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
     const repo = parts[1];
     const ownerDirectory = RESOURCE_ROOT + "/" + owner;
     const destination = ownerDirectory + "/" + repo;
-    const confirmed = window.confirm(
-      "将从 GitHub 获取 " + entry.fullName + " 的可识别源码、文档和配置文件到当前 Vault：\n"
-      + destination + "\n\n许可证：" + entry.license + "。V500 不会自动下载模型权重、视频素材、依赖或大型二进制文件。"
-      + "仅保存受支持的文本文件，逐文件校验 Git SHA-1；单文件最多 2 MB、最多 500 个文件、合计最多 50 MB。"
-      + "不会执行代码、安装插件或修改其他 Vault。继续？",
-    );
-    if (!confirmed) return;
     if (activeDownloadDestinations.has(destination)) {
       new Notice("该项目已经在下载中，请等待当前任务完成。");
       return;
@@ -245,8 +239,19 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       if (repositoryResponse.status !== 200) throw new Error("GitHub 仓库信息请求失败（HTTP " + repositoryResponse.status + "）。");
       const repository = repositoryResponse.json as GithubRepository;
       if (repository.archived || entry.archived) throw new Error("仓库已归档，停止自动获取源码。");
+      const commitResponse = await requestUrl({
+        url: base + "/commits/" + encodeURIComponent(repository.default_branch),
+        headers: API_HEADERS,
+      });
+      if (commitResponse.status !== 200) throw new Error("GitHub 分支提交信息读取失败（HTTP " + commitResponse.status + "）。");
+      const commit = commitResponse.json as GithubCommit;
+      if (typeof commit.sha !== "string" || !/^[a-f0-9]{40}$/i.test(commit.sha)
+          || typeof commit.commit?.tree?.sha !== "string" || !/^[a-f0-9]{40}$/i.test(commit.commit.tree.sha)) {
+        throw new Error("GitHub 未返回有效的不可变提交和文件树标识。");
+      }
+      const immutableCommitSha = commit.sha;
       const treeResponse = await requestUrl({
-        url: base + "/git/trees/" + repository.default_branch.split("/").map(encodeURIComponent).join("/") + "?recursive=1",
+        url: base + "/git/trees/" + commit.commit.tree.sha + "?recursive=1",
         headers: API_HEADERS,
       });
       if (treeResponse.status !== 200) throw new Error("GitHub 文件目录读取失败（HTTP " + treeResponse.status + "）。");
@@ -298,26 +303,18 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       let completedFiles = 0;
       for (const file of files) {
         if (!/^[a-f0-9]{40}$/i.test(file.sha)) throw new Error("GitHub 返回了无效的不可变 Blob SHA：" + file.path);
-        // Fetch the immutable Git object, not a mutable branch/raw URL. The
-        // tree's validated size is checked against the blob metadata before
-        // decoding its base64 payload, so a branch update cannot swap in an
-        // unexpectedly large file between inspection and download.
+        // The tree and every raw-file URL are pinned to the same immutable
+        // commit. This keeps requestUrl CORS-free without downloading from a
+        // mutable branch that could replace a small file with a huge one.
         const raw = await requestUrl({
-          url: base + "/git/blobs/" + file.sha,
-          headers: API_HEADERS,
+          url: "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + immutableCommitSha + "/"
+            + file.path.split("/").map(encodeURIComponent).join("/"),
+          headers: { Accept: "application/octet-stream" },
         });
         if (raw.status !== 200) throw new Error("源码文件下载失败：" + file.path + "（HTTP " + raw.status + "）。");
-        const blob = raw.json as { size?: unknown; encoding?: unknown; content?: unknown };
-        if (blob.size !== file.size || blob.encoding !== "base64" || typeof blob.content !== "string") {
-          throw new Error("Git Blob 元数据与已检查文件不一致：" + file.path);
-        }
-        const encoded = blob.content.replace(/\s/g, "");
-        const maxBase64Length = Math.ceil(MAX_SOURCE_FILE_BYTES / 3) * 4;
-        if (encoded.length > maxBase64Length) throw new Error("源码文件编码内容超过单文件安全上限：" + file.path);
-        const binary = atob(encoded);
-        const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+        const bytes = new Uint8Array(raw.arrayBuffer);
         if (bytes.byteLength > MAX_SOURCE_FILE_BYTES || bytes.byteLength !== file.size) {
-          throw new Error("源码文件大小与不可变 Git Blob 不一致或超过单文件限制：" + file.path);
+          throw new Error("源码文件大小与不可变提交中的文件树不一致或超过单文件限制：" + file.path);
         }
         if (await gitBlobSha(bytes) !== file.sha) throw new Error("Git SHA-1 校验失败：" + file.path);
         let parent = destination;
