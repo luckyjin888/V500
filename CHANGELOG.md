@@ -1,11 +1,5 @@
 ## [0.3.2] - 2026-12-08
 
-### Safety hardening
-- Temporarily disable in-Vault knowledge-base batch import until a receive-time bounded transport is supported and verified on desktop and mobile. Keep source links available.
-- Apply strict GitHub release metadata preflight limits before downloading plugin assets: manifest 256 KiB, main.js 4 MiB, styles.css 1 MiB, and 5 MiB total. The verifier independently enforces the same limits.
-- These metadata limits reduce exposure to unexpectedly large assets but do not claim a hard receive-time memory cap because Obsidian's documented `requestUrl` buffers responses.
-
-
 ### Added
 - Add a dedicated live GitHub Stars Top 100 leaderboard for quantitative open-source repositories, using quantitative-finance, algorithmic-trading, trading-bot, backtesting, and portfolio-optimization search terms.
 - Show each repository's Stars, Forks, primary language, license metadata, latest push date, archive status, description, and source link.
