@@ -36,9 +36,9 @@ test("video source acquisition pins CORS-free per-file downloads to immutable co
   assert.ok(source.includes("媒体/模型/压缩包等非源码资源"));
   assert.ok(source.includes('file.path.toLowerCase() !== reservedPath'));
   assert.ok(source.includes("大小写冲突的路径"));
-  assert.ok(source.includes("activeDownloadDestinations.has(destination)"));
-  assert.ok(source.includes("activeDownloadDestinations.add(destination)"));
-  assert.ok(source.includes("activeDownloadDestinations.delete(destination)"));
+  assert.ok(source.includes("activeDownloadDestinations.has(downloadLockKey)"));
+  assert.ok(source.includes("activeDownloadDestinations.add(downloadLockKey)"));
+  assert.ok(source.includes("activeDownloadDestinations.delete(downloadLockKey)"));
   assert.match(source, /gitBlobSha\(bytes\)/);
   assert.ok(source.includes('url.pathname.replace(/\\/$/, "")'));
   assert.match(source, /const ownerDirectory = RESOURCE_ROOT \+ "\/" \+ owner/);
