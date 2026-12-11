@@ -302,6 +302,14 @@ export class PluginCatalogModal extends Modal {
         const releaseDetails = item.createDiv({ cls: "plugin-catalog-release" });
         const installProgress = item.createEl("progress", { attr: { max: "100", value: "0" } });
         const installProgressText = item.createEl("p", { text: "安装进度：等待检查发行文件。", cls: "setting-item-description" });
+        const cancelInstallButton = item.createEl("button", { text: "取消安装" });
+        cancelInstallButton.disabled = true;
+        let cancelInstallRequested = false;
+        cancelInstallButton.addEventListener("click", () => {
+          cancelInstallRequested = true;
+          cancelInstallButton.disabled = true;
+          cancelInstallButton.setText("已请求取消；等待当前安全步骤结束…");
+        });
         let latestReleaseReport: ReleaseInspection | null = null;
         let releaseHistory: ReleaseInspection[] = [];
         let latestVerifiedAssets: Awaited<ReturnType<typeof verifyReleaseAssets>> | null = null;
@@ -468,9 +476,16 @@ export class PluginCatalogModal extends Modal {
           );
           if (!confirmed) return;
           installButton.disabled = true;
+          cancelInstallRequested = false;
+          cancelInstallButton.disabled = false;
+          cancelInstallButton.setText("取消安装");
           installButton.setText("Staging verified files…");
           installProgressText.setText("用户已确认；正在暂存并逐文件校验安装文件。");
           try {
+            if (cancelInstallRequested) {
+              installProgressText.setText("用户已取消；尚未写入插件目录。");
+              return;
+            }
             const staged = await stageInstallPlan({
               adapter: createObsidianInstallStagingAdapter(this.app.vault.adapter),
               plan: result.plan,
@@ -481,6 +496,13 @@ export class PluginCatalogModal extends Modal {
               new Notice(staged.status === "blocked" ? "Installation blocked: " + staged.reason : "Staging failed: " + staged.reason + ". Leftovers: " + staged.leftoverPaths.join(", "), 10000);
               return;
             }
+            if (cancelInstallRequested) {
+              const cleanup = await cleanupStagedInstall(createObsidianInstallStagingAdapter(this.app.vault.adapter), staged.files, staged.stagingDirectory);
+              installProgressText.setText("用户已取消；暂存文件已清理" + (cleanup.leftoverPaths.length ? "，残留路径：" + cleanup.leftoverPaths.join(", ") : "。"));
+              return;
+            }
+            cancelInstallButton.disabled = true;
+            cancelInstallButton.setText("安装事务提交中，不可中断");
             installButton.setText("Installing with backup…");
             installProgressText.setText("暂存校验完成；正在备份现有插件文件并提交安装。");
             const committed = await commitStagedInstall(
@@ -512,6 +534,8 @@ export class PluginCatalogModal extends Modal {
             installProgressText.setText("安装失败：" + (error instanceof Error ? error.message : "未知错误"));
             new Notice("Installation failed: " + (error instanceof Error ? error.message : "unknown error"), 10000);
           } finally {
+            cancelInstallButton.disabled = true;
+            cancelInstallButton.setText("取消安装");
             installButton.disabled = false;
             installButton.setText("安装所选版本");
           }

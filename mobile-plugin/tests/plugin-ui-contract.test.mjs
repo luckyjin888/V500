@@ -90,3 +90,11 @@ test("batch plugin and knowledge-base import support safe cancellation checkpoin
   assert.match(knowledge, /当前文件请求已结束，尚未写入此文件/);
   assert.match(knowledge, /已尝试清理本次创建内容/);
 });
+
+test("single-plugin installation supports cancellation before the commit boundary", () => {
+  const view = read("../src/catalog-view.ts");
+  assert.match(view, /cancelInstallRequested/);
+  assert.match(view, /用户已取消；尚未写入插件目录/);
+  assert.match(view, /暂存文件已清理/);
+  assert.match(view, /安装事务提交中，不可中断/);
+});

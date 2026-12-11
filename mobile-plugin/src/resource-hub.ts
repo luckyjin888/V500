@@ -536,7 +536,8 @@ export class ResourceHubView extends ItemView {
       .filter((item) => this.selectedSubcategory === "all" || (item.subcategories || []).includes(this.selectedSubcategory))
       .filter((item) => !this.showFavorites || this.state.favorites.includes(item.id))
       .filter((item) => {
-        if (item.type !== "plugin" || this.installStatusFilter === "all") return true;
+        if (this.installStatusFilter === "all") return true;
+        if (item.type !== "plugin") return false;
         const pluginId = item.id.slice("plugin-".length);
         const inventory = this.pluginInventoryCache.get(pluginId);
         if (!inventory) {
@@ -666,6 +667,12 @@ export class ResourceHubView extends ItemView {
               }
             });
           }
+          const refreshButton = card.createEl("button", { text: "重新检查安装状态" });
+          refreshButton.addEventListener("click", () => {
+            this.pluginInventoryCache.delete(pluginId);
+            this.ensurePluginInventory(pluginId);
+            inventoryStatus.setText("本地安装状态：正在重新检查…");
+          });
         };
         const cachedInventory = this.pluginInventoryCache.get(pluginId);
         if (cachedInventory) renderInventory(cachedInventory);
