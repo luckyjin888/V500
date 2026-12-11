@@ -22,9 +22,9 @@ test("automated video open-source Top 100 uses bounded GitHub Stars searches", (
 
 test("video source import is disabled while ranking discovery remains available", () => {
   const source = read("../src/automated-video-open-source-leaderboard.ts");
-  assert.match(source, /const queries = \\[/);
+  assert.match(source, /const queries = \[/);
   assert.match(source, /Stars 降序/);
   assert.match(source, /源码导入暂时关闭/);
-  assert.match(source, /download\\.disabled = true/);
+  assert.match(source, /download\.disabled = true/);
   assert.match(source, /Obsidian 当前公开下载接口会在返回前缓冲完整响应/);
 });
