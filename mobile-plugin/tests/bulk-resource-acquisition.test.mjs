@@ -11,7 +11,7 @@ test("resource hub supports select-all and individual selection for plugins and 
   assert.match(hub, /selectedResourceIds/);
   assert.match(hub, /item\.type === "plugin" \|\| item\.type === "knowledge-base"/);
   assert.match(hub, /一次性安装所选插件/);
-  assert.match(hub, /检查并批量获取所选知识库/);
+  assert.match(hub, /知识库一键导入暂不可用（安全限制）/);\n  assert.match(hub, /acquire\\.disabled = true/);
   assert.match(hub, /批量打开来源网页/);
 });
 
