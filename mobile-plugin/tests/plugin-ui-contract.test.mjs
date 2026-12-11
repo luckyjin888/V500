@@ -103,3 +103,20 @@ test("single-plugin installation supports cancellation before the commit boundar
   assert.match(view, /暂存文件已清理/);
   assert.match(view, /安装事务提交中，不可中断/);
 });
+
+test("knowledge-base batch import is visibly disabled until bounded download is available", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /知识库一键导入暂不可用（安全限制）/);
+  assert.match(hub, /acquire\.disabled = true/);
+  assert.match(hub, /无法保证下载过程中的内存上限/);
+});
+
+test("plugin release metadata is rejected before binary download when any asset exceeds strict caps", () => {
+  const inspector = read("../src/release-inspector.ts");
+  const verifier = read("../src/release-verifier.ts");
+  assert.match(inspector, /"main\.js": 4 \* 1024 \* 1024/);
+  assert.match(inspector, /"styles\.css": 1 \* 1024 \* 1024/);
+  assert.match(inspector, /const MAX_TOTAL_SIZE = 5 \* 1024 \* 1024/);
+  assert.match(verifier, /asset exceeds the strict pre-download size policy/);
+  assert.match(verifier, /Release assets exceed the 5 MiB total pre-download limit/);
+});
