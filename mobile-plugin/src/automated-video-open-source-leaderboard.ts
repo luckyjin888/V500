@@ -258,11 +258,28 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       if (treeResponse.status !== 200) throw new Error("GitHub 文件目录读取失败（HTTP " + treeResponse.status + "）。");
       const tree = treeResponse.json as GitTree;
       if (tree.truncated) throw new Error("GitHub 文件树不完整；为避免漏文件，已停止获取。");
+      const reservedPath = "v500-source-info.md";
       const candidates = tree.tree.filter((file) =>
         file.type === "blob" && file.mode === "100644" && isSafeSourcePath(file.path)
-        && file.path.toLowerCase() !== "v500-source-info.md"
+        && file.path.toLowerCase() !== reservedPath
         && ALLOWED_SOURCE_EXTENSIONS.has(sourceExtension(file.path)),
       );
+      const foldedPaths = new Set<string>();
+      for (const file of candidates) {
+        const folded = file.path.toLowerCase();
+        if (foldedPaths.has(folded)) {
+          throw new Error("仓库包含在当前文件系统上大小写冲突的路径，已停止导入：" + file.path);
+        }
+        foldedPaths.add(folded);
+      }
+      const nonSourceAssetExtensions = new Set([
+        ".mp4", ".mov", ".webm", ".mkv", ".avi", ".mp3", ".wav", ".flac", ".png", ".jpg", ".jpeg",
+        ".webp", ".safetensors", ".ckpt", ".pt", ".pth", ".onnx", ".bin", ".zip", ".tar", ".gz",
+      ]);
+      const excludedAssets = tree.tree.filter((file) =>
+        file.type === "blob" && nonSourceAssetExtensions.has(sourceExtension(file.path)),
+      );
+      const excludedAssetBytes = excludedAssets.reduce((sum, file) => sum + (Number.isSafeInteger(file.size) ? (file.size || 0) : 0), 0);
       const smallFiles = candidates.filter((file) =>
         Number.isSafeInteger(file.size) && (file.size || 0) >= 0 && (file.size || 0) <= MAX_SOURCE_FILE_BYTES,
       );
@@ -297,7 +314,8 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
         + "预计下载总量：" + sizeLabel(totalBytes) + "\n"
         + "将跳过的超大文件：" + (tooLargeFiles.length + (includeLarge ? 0 : optionalLargeFiles.length))
         + " 个（至少 " + sizeLabel(tooLargeBytes + (includeLarge ? 0 : optionalLargeBytes)) + "）\n"
-        + "单次最多 500 个文件、总量最多 50 MB。模型权重、视频素材和依赖不在本次源码导入范围内。\n\n"
+        + "媒体/模型/压缩包等非源码资源：" + excludedAssets.length + " 个（" + sizeLabel(excludedAssetBytes) + "），本次不会下载。\n"
+        + "单次最多 500 个文件、总量最多 50 MB。依赖不会自动安装。\n\n"
         + "确认按此方案下载吗？",
       );
       if (!downloadPlanConfirmed) {
