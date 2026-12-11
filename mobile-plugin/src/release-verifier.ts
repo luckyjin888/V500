@@ -72,6 +72,23 @@ export async function verifyReleaseAssets(
     return { verified: false, manifest: null, verifiedAssets: [], reasons: ["Release metadata has not passed its safety checks."] };
   }
 
+  const maxAssetBytes: Record<string, number> = {
+    "manifest.json": 256 * 1024,
+    "main.js": 4 * 1024 * 1024,
+    "styles.css": 1 * 1024 * 1024,
+  };
+  let declaredTotalBytes = 0;
+  for (const asset of release.assets) {
+    const limit = maxAssetBytes[asset.name];
+    if (limit === undefined || !Number.isSafeInteger(asset.size) || asset.size < 0 || asset.size > limit) {
+      return { verified: false, manifest: null, verifiedAssets: [], reasons: [`${asset.name}: asset exceeds the strict pre-download size policy or has invalid size metadata.`] };
+    }
+    declaredTotalBytes += asset.size;
+  }
+  if (declaredTotalBytes > 5 * 1024 * 1024) {
+    return { verified: false, manifest: null, verifiedAssets: [], reasons: ["Release assets exceed the 5 MiB total pre-download limit."] };
+  }
+
   const manifestAsset = release.assets.find((asset) => asset.name === "manifest.json");
   if (!manifestAsset) {
     return { verified: false, manifest: null, verifiedAssets: [], reasons: ["manifest.json is missing."] };
