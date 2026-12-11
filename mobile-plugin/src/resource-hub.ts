@@ -539,8 +539,9 @@ export class ResourceHubView extends ItemView {
         (item.type === "knowledge-base" || item.type === "obsidian-knowledge-base") && this.selectedResourceIds.has(item.id),
       );
       if (selectedKnowledge.length > 0) {
-        const acquire = bulk.createEl("button", { text: `检查并批量获取所选知识库（${selectedKnowledge.length}）` });
-        acquire.addEventListener("click", () => this.openKnowledgeBaseBatchImporter(selectedKnowledge));
+        const acquire = bulk.createEl("button", { text: "知识库一键导入暂不可用（安全限制）" });
+        acquire.disabled = true;
+        acquire.setAttribute("aria-label", "知识库批量导入暂时关闭；可使用下方按钮打开原始来源网页");
         const openSources = bulk.createEl("button", { text: "批量打开来源网页" });
         openSources.addEventListener("click", () => {
           let opened = 0;
