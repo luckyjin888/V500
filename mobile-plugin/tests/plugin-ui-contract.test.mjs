@@ -9,7 +9,9 @@ test("V500 registers a named Obsidian settings tab alongside the ribbon entry", 
   const settings = read("../src/settings-tab.ts");
   assert.match(main, /this\.addRibbonIcon\(/);
   assert.match(main, /text: "V", cls: "v500-ribbon-letter"/);
+  assert.match(main, /getRightLeaf\(false\)/);
   assert.match(main, /getRightLeaf\(true\)/);
+  assert.match(main, /previousLeaf\.detach\(\)/);
   assert.doesNotMatch(main, /getLeaf\("tab"\)/);
   assert.match(main, /this\.addSettingTab\(new V500SettingTab\(/);
   assert.match(settings, /extends PluginSettingTab/);
@@ -86,9 +88,12 @@ test("batch plugin and knowledge-base import support safe cancellation checkpoin
   assert.match(plugins, /cancelRequested/);
   assert.match(plugins, /cleanupStagedInstall\(stagingAdapter, staged\.files, staged\.stagingDirectory\)/);
   assert.match(plugins, /安装事务提交中，不可中断/);
+  assert.match(plugins, /if \(index < selected\.length - 1 && !cancelRequested\)/);
+  assert.match(plugins, /cancel\.disabled = false;\s*cancel\.setText\("取消后续安装"\)/);
   assert.match(knowledge, /cancelRequested/);
   assert.match(knowledge, /当前文件请求已结束，尚未写入此文件/);
   assert.match(knowledge, /已尝试清理本次创建内容/);
+  assert.match(knowledge, /skipped \+= notStarted\.length/);
 });
 
 test("single-plugin installation supports cancellation before the commit boundary", () => {
