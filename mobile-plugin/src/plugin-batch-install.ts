@@ -41,11 +41,15 @@ export class PluginBatchInstallModal extends Modal {
       cls: "setting-item-description",
     });
     const results = contentEl.createDiv({ cls: "v500-batch-install-results" });
+    const overallProgress = contentEl.createEl("progress", { attr: { max: "100", value: "0" } });
+    const overallProgressText = contentEl.createEl("p", { text: `整体进度：0/${this.selectedIds.length} 个插件`, cls: "setting-item-description" });
     const selected = this.selectedIds.map((id) => plugins.find((item) => item.id === id)).filter((item): item is PluginEntry => Boolean(item));
     for (const plugin of selected) {
       const row = results.createDiv({ cls: "v500-batch-install-row" });
       row.createEl("strong", { text: plugin.name });
       row.createEl("p", { text: `风险等级：${plugin.risk_level}。高风险插件安装后仍不会自动启用。`, cls: "setting-item-description" });
+      row.createEl("progress", { attr: { max: "100", value: "0" } });
+      row.createEl("p", { text: "下载与校验尚未开始。", cls: "setting-item-description v500-install-progress-text" });
       row.createEl("p", { text: "等待安装", cls: "setting-item-description" });
     }
     const run = contentEl.createEl("button", { text: `确认并依次安装 ${selected.length} 个插件` });
@@ -66,6 +70,8 @@ export class PluginBatchInstallModal extends Modal {
       for (let index = 0; index < selected.length; index += 1) {
         const plugin = selected[index];
         const row = rows[index];
+        const progress = row.querySelector("progress") as HTMLProgressElement;
+        const progressText = row.querySelector(".v500-install-progress-text") as HTMLElement;
         const status = row.createEl("p", { text: "正在检查 GitHub Release…", cls: "setting-item-description" });
         try {
           if (!plugin.upstream_url) throw new Error("V500 尚未登记官方 GitHub 仓库。");
@@ -76,7 +82,18 @@ export class PluginBatchInstallModal extends Modal {
           if (!latest) throw new Error(lock
             ? `已锁定版本 ${lock} 不在可校验的稳定 Release 列表中。`
             : "没有可校验的稳定 Release。");
-          const planResult = await verifyReleaseAssets(latest, plugin.id, apiVersion);
+          const planResult = await verifyReleaseAssets(latest, plugin.id, apiVersion, (event) => {
+            if (event.totalBytes > 0) {
+              progress.max = event.totalBytes;
+              progress.value = Math.min(event.downloadedBytes, event.totalBytes);
+            } else {
+              progress.removeAttribute("value");
+            }
+            const sizeText = event.totalBytes > 0
+              ? `${(event.downloadedBytes / 1024 / 1024).toFixed(2)} / ${(event.totalBytes / 1024 / 1024).toFixed(2)} MB`
+              : `${(event.downloadedBytes / 1024 / 1024).toFixed(2)} MB · 总大小未知`;
+            progressText.setText(`${event.phase === "verified" ? "已下载并校验" : event.phase === "failed" ? "下载 / 校验失败" : "下载中"}：${event.assetName} · ${sizeText} · ${event.completedAssets}/${event.totalAssets} 个文件${event.detail ? ` · ${event.detail}` : ""}`);
+          });
           if (!planResult.verified || !planResult.verifiedAssets.length) throw new Error(`Release 校验失败：${planResult.reasons.join(" ")}`);
           const decision = await buildInstallPlan({
             pluginId: plugin.id,
@@ -113,11 +130,13 @@ export class PluginBatchInstallModal extends Modal {
           if (change === "unknown") throw new Error("无法安全比较当前版本，已跳过。");
           const lockDecision = canInstallLockedVersion(latest.version || "", lock ? { version: lock, lockedAt: "" } : null);
           if (!lockDecision.allowed) throw new Error(lockDecision.reason || "版本锁定阻止安装。");
-          status.setText("完整性检查通过，正在暂存并备份…");
+          status.setText("下载和 SHA-256 校验通过，正在暂存并备份…");
+          progressText.setText("Release 文件下载与 SHA-256 校验完成；接下来暂存、备份并写入插件目录。");
           const transactionId = globalThis.crypto.randomUUID().replace(/-/g, "");
           const stagingAdapter = createObsidianInstallStagingAdapter(this.app.vault.adapter);
           const staged = await stageInstallPlan({ adapter: stagingAdapter, plan: decision.plan, transactionId, confirmed: true });
           if (staged.status !== "staged") throw new Error(staged.status === "blocked" ? staged.reason : `${staged.reason} ${staged.leftoverPaths.join(", ")}`);
+          status.setText("暂存文件校验通过，正在提交安装事务…");
           const committed = await commitStagedInstall(
             createObsidianInstallCommitAdapter(this.app.vault.adapter),
             decision.plan, staged.files, staged.stagingDirectory, transactionId, true, new Date().toISOString(),
@@ -128,11 +147,15 @@ export class PluginBatchInstallModal extends Modal {
           }
           const cleanup = await cleanupStagedInstall(stagingAdapter, staged.files, staged.stagingDirectory);
           status.setText(`安装成功：v${latest.version}；备份：${committed.backupDirectory}${cleanup.leftoverPaths.length ? `；暂存清理待检查：${cleanup.leftoverPaths.join(", ")}` : ""}`);
+          progressText.setText("安装事务完成；插件仍保持原有启用状态。");
           success += 1;
         } catch (error) {
           status.setText(`跳过 / 失败：${error instanceof Error ? error.message : "未知错误"}`);
           skipped += 1;
+          progressText.setText("本插件未完成；请查看上方失败原因。");
         }
+        overallProgress.value = Math.round(((index + 1) / selected.length) * 100);
+        overallProgressText.setText(`整体进度：${index + 1}/${selected.length} 个插件已处理 · 成功 ${success} · 跳过 / 失败 ${skipped}`);
       }
       const summary = results.createEl("p", { text: `批量任务完成：成功 ${success} 个，跳过或失败 ${skipped} 个。插件安装后可能需要在 Obsidian 插件设置中手动启用或重新加载。` });
       summary.addClass("v500-batch-install-summary");

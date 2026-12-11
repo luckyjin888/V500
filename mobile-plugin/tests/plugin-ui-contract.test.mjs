@@ -48,3 +48,15 @@ test("resource hub exposes consent-gated local plugin state and version inventor
   assert.match(hub, /已安装 · 未启用/);
   assert.match(hub, /复制插件安装目录路径/);
 });
+
+test("plugin batch and knowledge-base acquisition expose byte-based progress", () => {
+  const verifier = read("../src/release-verifier.ts");
+  const plugins = read("../src/plugin-batch-install.ts");
+  const knowledge = read("../src/knowledge-base-batch-import.ts");
+  assert.match(verifier, /downloadedBytes/);
+  assert.match(verifier, /onProgress\?\./);
+  assert.match(plugins, /event\.downloadedBytes/);
+  assert.match(plugins, /overallProgress\.value/);
+  assert.match(knowledge, /plan\.progress\.value/);
+  assert.match(knowledge, /totalDownloadedBytes/);
+});

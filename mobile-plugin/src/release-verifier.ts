@@ -13,6 +13,16 @@ export interface VerifiedReleaseAssetBytes {
   sha256: string;
 }
 
+export interface ReleaseAssetProgress {
+  phase: "downloading" | "downloaded" | "verified" | "failed";
+  assetName: string;
+  completedAssets: number;
+  totalAssets: number;
+  downloadedBytes: number;
+  totalBytes: number;
+  detail?: string;
+}
+
 export interface AssetVerificationReport {
   verified: boolean;
   manifest: VerifiedReleaseManifest | null;
@@ -55,6 +65,7 @@ export async function verifyReleaseAssets(
   release: ReleaseInspection,
   expectedPluginId: string,
   obsidianVersion: string,
+  onProgress?: (progress: ReleaseAssetProgress) => void,
 ): Promise<AssetVerificationReport> {
   const reasons: string[] = [];
   if (!release.ok || !release.tag || !release.installable) {
@@ -68,11 +79,16 @@ export async function verifyReleaseAssets(
 
   let manifest: PluginManifest | null = null;
   const verifiedAssets: VerifiedReleaseAssetBytes[] = [];
+  const eligibleAssets = release.assets.filter((asset) => asset.digestVerified && asset.digest && /^sha256:[a-f0-9]{64}$/i.test(asset.digest));
+  const totalBytes = eligibleAssets.reduce((sum, asset) => sum + (Number.isSafeInteger(asset.size) && asset.size > 0 ? asset.size : 0), 0);
+  let downloadedBytes = 0;
+  let completedAssets = 0;
   for (const asset of release.assets) {
     if (!asset.digestVerified || !asset.digest || !/^sha256:[a-f0-9]{64}$/i.test(asset.digest)) {
       reasons.push(`${asset.name}: no valid SHA-256 digest metadata.`);
       continue;
     }
+    onProgress?.({ phase: "downloading", assetName: asset.name, completedAssets, totalAssets: eligibleAssets.length, downloadedBytes, totalBytes });
     const response = await requestUrl({
       url: asset.downloadUrl,
       headers: { Accept: "application/octet-stream" },
@@ -80,9 +96,13 @@ export async function verifyReleaseAssets(
     });
     if (response.status < 200 || response.status >= 300) {
       reasons.push(`${asset.name}: download failed with HTTP ${response.status}.`);
+      onProgress?.({ phase: "failed", assetName: asset.name, completedAssets, totalAssets: eligibleAssets.length, downloadedBytes, totalBytes, detail: `HTTP ${response.status}` });
       continue;
     }
     const bytes = response.arrayBuffer;
+    downloadedBytes += bytes.byteLength;
+    completedAssets += 1;
+    onProgress?.({ phase: "downloaded", assetName: asset.name, completedAssets, totalAssets: eligibleAssets.length, downloadedBytes, totalBytes });
     if (bytes.byteLength !== asset.size) {
       reasons.push(`${asset.name}: downloaded size does not match GitHub metadata.`);
       continue;
@@ -91,8 +111,10 @@ export async function verifyReleaseAssets(
     const actual = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
     if (actual.toLowerCase() !== asset.digest.slice("sha256:".length).toLowerCase()) {
       reasons.push(`${asset.name}: SHA-256 digest mismatch.`);
+      onProgress?.({ phase: "failed", assetName: asset.name, completedAssets, totalAssets: eligibleAssets.length, downloadedBytes, totalBytes, detail: "SHA-256 digest mismatch" });
       continue;
     }
+    onProgress?.({ phase: "verified", assetName: asset.name, completedAssets, totalAssets: eligibleAssets.length, downloadedBytes, totalBytes });
     verifiedAssets.push({
       name: asset.name as VerifiedReleaseAssetBytes["name"],
       bytes: new Uint8Array(bytes),
