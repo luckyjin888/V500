@@ -34,6 +34,7 @@ let lastSearchAt = 0;
 let inFlightSearch: Promise<VideoEntry[]> | null = null;
 const MAX_SOURCE_FILES = 500;
 const MAX_SOURCE_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_CONFIRMED_SOURCE_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_SOURCE_TOTAL_BYTES = 50 * 1024 * 1024;
 const activeDownloadDestinations = new Set<string>();
 const RESOURCE_ROOT = "V500/Resources/Automated-Video-Open-Source";
@@ -262,26 +263,42 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
         && file.path.toLowerCase() !== "v500-source-info.md"
         && ALLOWED_SOURCE_EXTENSIONS.has(sourceExtension(file.path)),
       );
-      const files = candidates.filter((file) =>
+      const smallFiles = candidates.filter((file) =>
         Number.isSafeInteger(file.size) && (file.size || 0) >= 0 && (file.size || 0) <= MAX_SOURCE_FILE_BYTES,
       );
-      const omittedLarge = candidates.length - files.length;
-      if (files.length === 0) throw new Error("仓库没有符合大小限制的受支持源码文件。");
-      if (files.length > MAX_SOURCE_FILES) throw new Error("受支持文件超过 " + MAX_SOURCE_FILES + " 个；请在 GitHub 页面查看完整仓库。");
-      const totalBytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
-      const oversizedFiles = candidates.filter((file) => Number.isSafeInteger(file.size) && (file.size || 0) > MAX_SOURCE_FILE_BYTES);
-      const oversizedBytes = oversizedFiles.reduce((sum, file) => sum + (file.size || 0), 0);
-      if (totalBytes > MAX_SOURCE_TOTAL_BYTES) throw new Error("源码文件合计超过 50 MB 安全上限；未开始下载。");
+      const optionalLargeFiles = candidates.filter((file) =>
+        Number.isSafeInteger(file.size) && (file.size || 0) > MAX_SOURCE_FILE_BYTES
+          && (file.size || 0) <= MAX_CONFIRMED_SOURCE_FILE_BYTES,
+      );
+      const tooLargeFiles = candidates.filter((file) =>
+        !Number.isSafeInteger(file.size) || (file.size || 0) > MAX_CONFIRMED_SOURCE_FILE_BYTES,
+      );
       const sizeLabel = (bytes: number): string => bytes >= 1024 * 1024
         ? (bytes / 1024 / 1024).toFixed(2) + " MB"
         : (bytes / 1024).toFixed(1) + " KB";
+      const optionalLargeBytes = optionalLargeFiles.reduce((sum, file) => sum + (file.size || 0), 0);
+      const includeLarge = optionalLargeFiles.length > 0 && window.confirm(
+        "发现较大的源码/文档文件：" + optionalLargeFiles.length + " 个，合计 " + sizeLabel(optionalLargeBytes) + "。"
+        + "\n默认单文件限制为 2 MB。若选择“确定”，本次允许这些文件最高 20 MB/个，但总下载量仍不得超过 50 MB。"
+        + "\n模型权重、视频素材、数据集和依赖不会纳入本次导入。"
+        + "\n\n是否同时下载这些较大的源码/文档文件？",
+      );
+      const files = includeLarge ? [...smallFiles, ...optionalLargeFiles] : smallFiles;
+      const selectedPerFileLimit = includeLarge ? MAX_CONFIRMED_SOURCE_FILE_BYTES : MAX_SOURCE_FILE_BYTES;
+      const omittedLarge = candidates.length - files.length;
+      if (files.length === 0) throw new Error("没有选择任何符合大小限制的受支持源码文件。");
+      if (files.length > MAX_SOURCE_FILES) throw new Error("受支持文件超过 " + MAX_SOURCE_FILES + " 个；请在 GitHub 页面查看完整仓库。");
+      const totalBytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
+      if (totalBytes > MAX_SOURCE_TOTAL_BYTES) throw new Error("所选源码文件合计超过 50 MB 安全上限；请取消大型文件或改用上游下载方式。");
+      const tooLargeBytes = tooLargeFiles.reduce((sum, file) => sum + (file.size || 0), 0);
       const downloadPlanConfirmed = window.confirm(
         "V500 下载内容预览：\n"
-        + "符合条件的文件：" + files.length + " 个\n"
+        + "预计下载文件：" + files.length + " 个\n"
         + "预计下载总量：" + sizeLabel(totalBytes) + "\n"
-        + "超过单文件 2 MB 限制、将跳过的文件：" + oversizedFiles.length + " 个（" + sizeLabel(oversizedBytes) + "）\n"
+        + "将跳过的超大文件：" + (tooLargeFiles.length + (includeLarge ? 0 : optionalLargeFiles.length))
+        + " 个（至少 " + sizeLabel(tooLargeBytes + (includeLarge ? 0 : optionalLargeBytes)) + "）\n"
         + "单次最多 500 个文件、总量最多 50 MB。模型权重、视频素材和依赖不在本次源码导入范围内。\n\n"
-        + "是否只下载上述符合条件的文件？",
+        + "确认按此方案下载吗？",
       );
       if (!downloadPlanConfirmed) {
         button.disabled = false;
@@ -313,7 +330,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
         });
         if (raw.status !== 200) throw new Error("源码文件下载失败：" + file.path + "（HTTP " + raw.status + "）。");
         const bytes = new Uint8Array(raw.arrayBuffer);
-        if (bytes.byteLength > MAX_SOURCE_FILE_BYTES || bytes.byteLength !== file.size) {
+        if (bytes.byteLength > selectedPerFileLimit || bytes.byteLength !== file.size) {
           throw new Error("源码文件大小与不可变提交中的文件树不一致或超过单文件限制：" + file.path);
         }
         if (await gitBlobSha(bytes) !== file.sha) throw new Error("Git SHA-1 校验失败：" + file.path);
