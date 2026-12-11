@@ -20,42 +20,11 @@ test("automated video open-source Top 100 uses bounded GitHub Stars searches", (
   assert.match(source, /不代表生成效果/);
 });
 
-test("video source acquisition pins CORS-free per-file downloads to immutable commits and verifies Git objects", () => {
+test("video source import is disabled while ranking discovery remains available", () => {
   const source = read("../src/automated-video-open-source-leaderboard.ts");
-  assert.match(source, /window\.confirm/);
-  assert.match(source, /V500\/Resources\/Automated-Video-Open-Source/);
-  assert.match(source, /MAX_SOURCE_FILE_BYTES = 2 \* 1024 \* 1024/);
-  assert.match(source, /MAX_SOURCE_FILES = 500/);
-  assert.match(source, /MAX_SOURCE_TOTAL_BYTES = 50 \* 1024 \* 1024/);
-  assert.ok(source.includes('url: "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + immutableCommitSha + "/"'));
-  assert.ok(source.includes('url: base + "/commits/" + encodeURIComponent(repository.default_branch)'));
-  assert.ok(source.includes("bytes.byteLength > selectedPerFileLimit"));
-  assert.ok(source.includes("MAX_CONFIRMED_SOURCE_FILE_BYTES = 20 * 1024 * 1024"));
-  assert.ok(source.includes("V500 下载内容预览"));
-  assert.ok(source.includes("预计下载总量"));
-  assert.ok(source.includes("媒体/模型/压缩包等非源码资源"));
-  assert.ok(source.includes('file.path.toLowerCase() !== reservedPath'));
-  assert.ok(source.includes("大小写冲突的路径"));
-  assert.ok(source.includes("activeDownloadDestinations.has(downloadLockKey)"));
-  assert.ok(source.includes("activeDownloadDestinations.add(downloadLockKey)"));
-  assert.ok(source.includes("activeDownloadDestinations.delete(downloadLockKey)"));
-  assert.match(source, /gitBlobSha\(bytes\)/);
-  assert.ok(source.includes('url.pathname.replace(/\\/$/, "")'));
-  assert.match(source, /const ownerDirectory = RESOURCE_ROOT \+ "\/" \+ owner/);
-  assert.match(source, /path\.length <= 1024/);
-  assert.match(source, /bytes\.byteLength !== file\.size/);
-  assert.match(source, /adapter\.writeBinary\(outputPath/);
-  assert.match(source, /V500-SOURCE-INFO\.md/);
-  assert.doesNotMatch(source, /fetch\(archiveUrl/);
-  assert.doesNotMatch(source, /response\.body\?\.getReader/);
-  assert.match(source, /不会执行代码、安装插件/);
-  assert.match(source, /entry\.fullName/);
-});
-
-test("video leaderboard keeps discovery available but disables buffered source import", () => {
-  const source = read("../src/automated-video-open-source-leaderboard.ts");
+  assert.match(source, /const queries = \\[/);
+  assert.match(source, /Stars 降序/);
   assert.match(source, /源码导入暂时关闭/);
-  assert.match(source, /const download = actions\.createEl\("button", \{ text: "源码导入暂不可用（安全限制）" \}\)/);
-  assert.match(source, /download\.disabled = true/);
-  assert.doesNotMatch(source, /为兼容桌面和移动端并限制内存占用/);
+  assert.match(source, /download\\.disabled = true/);
+  assert.match(source, /Obsidian 当前公开下载接口会在返回前缓冲完整响应/);
 });
