@@ -9,6 +9,9 @@ test("automated video open-source Top 100 uses bounded GitHub Stars searches", (
   assert.match(source, /const queries = \[/);
   assert.match(source, /Promise\.all\(queries\.map/);
   assert.match(source, /incomplete_results === true/);
+  assert.match(source, /MIN_SEARCH_INTERVAL_MS = 60 \* 1000/);
+  assert.match(source, /inFlightSearch/);
+  assert.match(source, /刷新过于频繁/);
   assert.match(source, /query\.match\(\/\\b\(\?:AND\|OR\|NOT\)\\b\/g\)/);
   assert.match(source, /sort=stars&order=desc&per_page=100/);
   assert.match(source, /slice\(0, 100\)/);
