@@ -36,4 +36,7 @@ test("knowledge-base batch import is disabled while source discovery links remai
   assert.match(hub, /acquire\.disabled = true/);
   assert.match(hub, /批量打开来源网页/);
   assert.doesNotMatch(hub, /acquire\.addEventListener\("click", \(\) => this\.openKnowledgeBaseBatchImporter/);
+  const main = read("../src/main.ts");
+  assert.match(main, /知识库批量导入已关闭/);
+  assert.doesNotMatch(main, /new KnowledgeBaseBatchImportModal/);
 });
