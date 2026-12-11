@@ -300,6 +300,16 @@ export class PluginCatalogModal extends Modal {
 
         const releaseButton = item.createEl("button", { text: "检查更新 / 查看历史版本" });
         const releaseDetails = item.createDiv({ cls: "plugin-catalog-release" });
+        const installProgress = item.createEl("progress", { attr: { max: "100", value: "0" } });
+        const installProgressText = item.createEl("p", { text: "安装进度：等待检查发行文件。", cls: "setting-item-description" });
+        const cancelInstallButton = item.createEl("button", { text: "取消安装" });
+        cancelInstallButton.disabled = true;
+        let cancelInstallRequested = false;
+        cancelInstallButton.addEventListener("click", () => {
+          cancelInstallRequested = true;
+          cancelInstallButton.disabled = true;
+          cancelInstallButton.setText("已请求取消；等待当前安全步骤结束…");
+        });
         let latestReleaseReport: ReleaseInspection | null = null;
         let releaseHistory: ReleaseInspection[] = [];
         let latestVerifiedAssets: Awaited<ReturnType<typeof verifyReleaseAssets>> | null = null;
@@ -378,8 +388,21 @@ export class PluginCatalogModal extends Modal {
               latestReleaseReport,
               plugin.id,
               apiVersion,
+              (event) => {
+                if (event.totalBytes > 0) {
+                  installProgress.max = event.totalBytes;
+                  installProgress.value = Math.min(event.downloadedBytes, event.totalBytes);
+                } else {
+                  installProgress.removeAttribute("value");
+                }
+                const sizeText = event.totalBytes > 0
+                  ? `${event.downloadedBytes.toLocaleString()} / ${event.totalBytes.toLocaleString()} 字节`
+                  : `${event.downloadedBytes.toLocaleString()} 字节 · 总大小未知`;
+                installProgressText.setText(`发行文件${event.phase === "verified" ? "已校验" : event.phase === "failed" ? "校验失败" : "下载中"}：${event.assetName} · ${sizeText} · ${event.completedAssets}/${event.totalAssets}${event.detail ? ` · ${event.detail}` : ""}`);
+              },
             );
             latestVerifiedAssets = report.verified ? report : null;
+            if (report.verified) installProgressText.setText("发行文件下载和 SHA-256 校验完成；等待用户确认安装。");
             installButton.disabled = !report.verified;
             releaseDetails.createEl("p", {
               text: report.verified
@@ -453,8 +476,16 @@ export class PluginCatalogModal extends Modal {
           );
           if (!confirmed) return;
           installButton.disabled = true;
+          cancelInstallRequested = false;
+          cancelInstallButton.disabled = false;
+          cancelInstallButton.setText("取消安装");
           installButton.setText("Staging verified files…");
+          installProgressText.setText("用户已确认；正在暂存并逐文件校验安装文件。");
           try {
+            if (cancelInstallRequested) {
+              installProgressText.setText("用户已取消；尚未写入插件目录。");
+              return;
+            }
             const staged = await stageInstallPlan({
               adapter: createObsidianInstallStagingAdapter(this.app.vault.adapter),
               plan: result.plan,
@@ -465,7 +496,15 @@ export class PluginCatalogModal extends Modal {
               new Notice(staged.status === "blocked" ? "Installation blocked: " + staged.reason : "Staging failed: " + staged.reason + ". Leftovers: " + staged.leftoverPaths.join(", "), 10000);
               return;
             }
+            if (cancelInstallRequested) {
+              const cleanup = await cleanupStagedInstall(createObsidianInstallStagingAdapter(this.app.vault.adapter), staged.files, staged.stagingDirectory);
+              installProgressText.setText("用户已取消；暂存文件已清理" + (cleanup.leftoverPaths.length ? "，残留路径：" + cleanup.leftoverPaths.join(", ") : "。"));
+              return;
+            }
+            cancelInstallButton.disabled = true;
+            cancelInstallButton.setText("安装事务提交中，不可中断");
             installButton.setText("Installing with backup…");
+            installProgressText.setText("暂存校验完成；正在备份现有插件文件并提交安装。");
             const committed = await commitStagedInstall(
               createObsidianInstallCommitAdapter(this.app.vault.adapter),
               result.plan, staged.files, staged.stagingDirectory, transactionId, true, new Date().toISOString(),
@@ -480,17 +519,23 @@ export class PluginCatalogModal extends Modal {
                 ? " Temporary staging cleanup needs attention: " + cleanup.leftoverPaths.join(", ")
                 : " Temporary staging files cleaned up.";
               installedVersion = result.plan.releaseVersion;
+              installProgressText.setText("安装完成；备份已保留，插件启用状态未改变。");
               currentVersionEl.setText(`当前安装版本：${installedVersion}`);
               new Notice((changeKind === "downgrade" ? "已回退 " : "已安装 ") + plugin.name + " v" + result.plan.releaseVersion + ". Backup retained at " + committed.backupDirectory + ". Plugin enablement was not changed." + cleanupNote, 12000);
               releaseDetails.createEl("p", { text: "Installed " + result.plan.releaseVersion + "; backup retained at " + committed.backupDirectory + ". Enable/reload manually if needed." + cleanupNote });
             } else if (committed.status === "blocked") {
+              installProgressText.setText("安装被阻止：" + committed.reason);
               new Notice("Installation blocked: " + committed.reason, 10000);
             } else {
+              installProgressText.setText("安装失败：" + committed.reason + "；回滚：" + committed.rollback);
               new Notice("Installation failed: " + committed.reason + ". Rollback: " + committed.rollback + ". Backup: " + committed.backupDirectory + ". " + committed.rollbackFailures.join(", "), 12000);
             }
           } catch (error) {
+            installProgressText.setText("安装失败：" + (error instanceof Error ? error.message : "未知错误"));
             new Notice("Installation failed: " + (error instanceof Error ? error.message : "unknown error"), 10000);
           } finally {
+            cancelInstallButton.disabled = true;
+            cancelInstallButton.setText("取消安装");
             installButton.disabled = false;
             installButton.setText("安装所选版本");
           }

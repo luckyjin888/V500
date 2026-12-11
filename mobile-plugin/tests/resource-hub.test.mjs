@@ -74,7 +74,8 @@ test("resource hub is the sole user-facing entry and plugin cards launch focused
   const installer = read("../src/catalog-view.ts");
   assert.match(main, /Open V500 resource hub/);
   assert.match(main, /registerView\(V500_RESOURCE_HUB_VIEW/);
-  assert.match(main, /getLeaf\("tab"\)/);
+  assert.match(main, /getRightLeaf\(true\)/);
+  assert.doesNotMatch(main, /getLeaf\("tab"\)/);
   assert.match(hub, /extends ItemView/);
   assert.match(hub, /SP500/);
   assert.match(hub, /v500-referral-banner/);
