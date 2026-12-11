@@ -28,3 +28,12 @@ test("video source import is disabled while ranking discovery remains available"
   assert.match(source, /download\.disabled = true/);
   assert.match(source, /Obsidian 当前公开下载接口会在返回前缓冲完整响应/);
 });
+
+
+test("knowledge-base batch import is disabled while source discovery links remain available", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /知识库一键导入暂不可用（安全限制）/);
+  assert.match(hub, /acquire\.disabled = true/);
+  assert.match(hub, /批量打开来源网页/);
+  assert.doesNotMatch(hub, /acquire\.addEventListener\("click", \(\) => this\.openKnowledgeBaseBatchImporter/);
+});
