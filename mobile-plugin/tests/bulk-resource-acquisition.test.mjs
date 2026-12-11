@@ -61,3 +61,11 @@ test("knowledge-base batch importer is connected to the unified resource hub", (
   assert.match(hub, /KnowledgeBaseBatchImportModal/);
   assert.match(main, /openKnowledgeBaseBatchImporter/);
 });
+
+
+test("release inspector reports the configured 5 MiB total asset limit", () => {
+  const inspector = read("../src/release-inspector.ts");
+  assert.match(inspector, /const MAX_TOTAL_SIZE = 5 \* 1024 \* 1024/);
+  assert.match(inspector, /Release assets exceed the 5 MiB total size limit/);
+  assert.doesNotMatch(inspector, /Release assets exceed the 25 MiB total size limit/);
+});
