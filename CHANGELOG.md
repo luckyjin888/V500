@@ -6,6 +6,10 @@
 - Keep the Top 100 discovery list and direct GitHub project links available. In-Vault source import is temporarily disabled until a receive-time bounded download transport is supported and validated on Obsidian desktop and mobile.
 - Cache successful ranking results in memory for up to ten minutes and support manual refresh.
 
+### Safety hardening
+- Disable in-Vault video source import and knowledge-base batch import until a receive-time bounded transport is supported and verified across Obsidian desktop and mobile. Discovery lists and original source links remain available.
+- Enforce strict GitHub plugin release metadata preflight limits before binary requests: manifest 256 KiB, main.js 4 MiB, styles.css 1 MiB, and 5 MiB total. The verifier independently applies the same limits. These checks reduce exposure to oversized assets but do not claim a hard receive-time memory cap.
+
 ### Safety and ranking notes
 - The ranking is a keyword-based GitHub repository search, ordered by Stars; category labels are inferred from repository names and descriptions. It is not a ranking of video quality, generation results, commercial usability, code quality, or security.
 - Obsidian's documented `requestUrl` response is fully buffered before the plugin can inspect its bytes. Immutable commit pinning and metadata size checks do not impose a hard receive-time memory cap, so this version does not offer in-app source import.
