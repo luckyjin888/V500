@@ -27,6 +27,9 @@ test("video source import is disabled while ranking discovery remains available"
   assert.match(source, /源码导入暂时关闭/);
   assert.match(source, /download\.disabled = true/);
   assert.match(source, /Obsidian 当前公开下载接口会在返回前缓冲完整响应/);
+  assert.doesNotMatch(source, /downloadRepository/);
+  assert.doesNotMatch(source, /writeBinary|adapter\\.write/);
+  assert.doesNotMatch(source, /RESOURCE_ROOT|MAX_SOURCE_FILE/);
 });
 
 
