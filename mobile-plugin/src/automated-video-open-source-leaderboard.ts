@@ -175,7 +175,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       cls: "setting-item-description",
     });
     this.contentEl.createEl("p", {
-      text: "获取源码会将可识别的代码、文档和配置文件保存到当前 Vault 的 V500/Resources/Automated-Video-Open-Source/。为兼容桌面和移动端并限制内存占用，V500 逐文件下载并校验 Git SHA-1；单文件最多 2 MB、最多 500 个文件、合计最多 50 MB。不会执行代码或安装插件；模型权重、视频素材和依赖不会自动下载。",
+      text: "源码导入暂时关闭：Obsidian 当前公开下载接口会在返回前缓冲完整响应，无法保证接收过程中的内存上限。你仍可查看排行榜并打开 GitHub 原项目；待获得经过桌面端和移动端验证的安全流式下载方案后再恢复导入。",
       cls: "setting-item-description",
     });
     const refresh = this.contentEl.createEl("button", { text: "刷新视频自动化排行榜" });
@@ -204,8 +204,10 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
           const link = actions.createEl("a", { text: "打开项目", href: entry.url });
           link.setAttribute("target", "_blank");
           link.setAttribute("rel", "noopener noreferrer");
-          const download = actions.createEl("button", { text: "获取源码到 V500" });
-          download.addEventListener("click", () => { void this.downloadRepository(entry, download); });
+          const download = actions.createEl("button", { text: "源码导入暂不可用（安全限制）" });
+          download.disabled = true;
+          download.setAttribute("aria-label", "源码导入暂时关闭；请打开 GitHub 原项目查看或下载");
+
         });
       } catch (error) {
         const message = error instanceof Error ? error.message : "未知错误";
