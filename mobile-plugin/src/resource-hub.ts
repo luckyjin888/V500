@@ -554,7 +554,7 @@ export class ResourceHubView extends ItemView {
           new Notice(`已尝试打开 ${opened} 个知识库来源网页。`, 10000);
         });
         bulk.createEl("p", {
-          text: "GitHub 知识库会先核验仓库许可证、文件清单、文件类型与大小，再预览并逐个确认导入；网站目录、未知许可证或超出限制的资源会跳过，不会覆盖已有文件。",
+          text: "知识库来源目前仅提供资源介绍与原始网页链接。Vault 内批量导入暂时关闭，因为 Obsidian 当前公开下载接口会先缓冲完整响应，无法保证下载过程中的内存上限。",
           cls: "setting-item-description",
         });
       }
