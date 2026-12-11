@@ -271,11 +271,11 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
         ? (bytes / 1024 / 1024).toFixed(2) + " MB"
         : (bytes / 1024).toFixed(1) + " KB";
       const downloadPlanConfirmed = window.confirm(
-        "V500 下载内容预览：\\n"
-        + "符合条件的文件：" + files.length + " 个\\n"
-        + "预计下载总量：" + sizeLabel(totalBytes) + "\\n"
-        + "超过单文件 2 MB 限制、将跳过的文件：" + oversizedFiles.length + " 个（" + sizeLabel(oversizedBytes) + "）\\n"
-        + "单次最多 500 个文件、总量最多 50 MB。模型权重、视频素材和依赖不在本次源码导入范围内。\\n\\n"
+        "V500 下载内容预览：\n"
+        + "符合条件的文件：" + files.length + " 个\n"
+        + "预计下载总量：" + sizeLabel(totalBytes) + "\n"
+        + "超过单文件 2 MB 限制、将跳过的文件：" + oversizedFiles.length + " 个（" + sizeLabel(oversizedBytes) + "）\n"
+        + "单次最多 500 个文件、总量最多 50 MB。模型权重、视频素材和依赖不在本次源码导入范围内。\n\n"
         + "是否只下载上述符合条件的文件？",
       );
       if (!downloadPlanConfirmed) {
@@ -311,7 +311,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
         if (blob.size !== file.size || blob.encoding !== "base64" || typeof blob.content !== "string") {
           throw new Error("Git Blob 元数据与已检查文件不一致：" + file.path);
         }
-        const encoded = blob.content.replace(/\\s/g, "");
+        const encoded = blob.content.replace(/\s/g, "");
         const maxBase64Length = Math.ceil(MAX_SOURCE_FILE_BYTES / 3) * 4;
         if (encoded.length > maxBase64Length) throw new Error("源码文件编码内容超过单文件安全上限：" + file.path);
         const binary = atob(encoded);
