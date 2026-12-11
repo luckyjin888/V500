@@ -85,6 +85,14 @@ export class KnowledgeBaseBatchImportModal extends Modal {
       row.createEl("p", { text: source.source_url || source.official_url, cls: "setting-item-description" });
     }
     const run = contentEl.createEl("button", { text: `预检并一次性导入所选知识库（${this.sources.length}）` });
+    const cancel = contentEl.createEl("button", { text: "取消导入" });
+    cancel.disabled = true;
+    let cancelRequested = false;
+    cancel.addEventListener("click", () => {
+      cancelRequested = true;
+      cancel.disabled = true;
+      cancel.setText("已请求取消；等待当前文件请求结束…");
+    });
     run.disabled = this.sources.length === 0;
     run.addEventListener("click", async () => {
       run.disabled = true;
@@ -151,9 +159,18 @@ export class KnowledgeBaseBatchImportModal extends Modal {
         run.setText("已取消");
         return;
       }
+      cancel.disabled = false;
       let imported = 0;
       let totalDownloadedBytes = 0;
-      for (const plan of plans) {
+      for (let planIndex = 0; planIndex < plans.length; planIndex += 1) {
+        const plan = plans[planIndex];
+        if (cancelRequested) {
+          for (const remaining of plans.slice(planIndex)) {
+            remaining.status.setText("用户取消；此知识库未开始导入。");
+            remaining.progressText.setText("未开始。");
+          }
+          break;
+        }
         const { source, owner, repo, branch, license, files, destination, status } = plan;
         const adapter = this.app.vault.adapter;
         const createdDirectories: string[] = [];
@@ -169,11 +186,13 @@ export class KnowledgeBaseBatchImportModal extends Modal {
             }
           }
           for (const file of files) {
+            if (cancelRequested) throw new Error("用户取消导入。");
             const raw = await requestUrl({
               url: `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${file.path.split("/").map(encodeURIComponent).join("/")}`,
               headers: { Accept: "application/octet-stream" },
             });
             if (raw.status !== 200) throw new Error(`下载失败：${file.path}（HTTP ${raw.status}）。`);
+            if (cancelRequested) throw new Error("用户取消导入；当前文件请求已结束，尚未写入此文件。");
             const bytes = new Uint8Array(raw.arrayBuffer);
             if (bytes.byteLength !== file.size) throw new Error(`文件大小校验失败：${file.path}。`);
             if (await gitBlobSha(bytes) !== file.sha) throw new Error(`Git 对象 SHA-1 校验失败：${file.path}。`);
@@ -198,6 +217,7 @@ export class KnowledgeBaseBatchImportModal extends Modal {
             overallProgressText.setText(`下载 / 校验进度：${totalDownloadedBytes.toLocaleString()} / ${totalBytes.toLocaleString()} 字节 · ${written} 个文件已处理`);
             status.setText(`正在导入：${written}/${files.length}`);
           }
+          if (cancelRequested) throw new Error("用户取消导入；正在清理本知识库已创建的文件。");
           const infoPath = `${destination}/V500-IMPORT-INFO.md`;
           createdFiles.push(infoPath);
           await adapter.write(infoPath,
@@ -213,14 +233,17 @@ export class KnowledgeBaseBatchImportModal extends Modal {
           for (const directory of createdDirectories.reverse()) {
             try { await adapter.rmdir(directory, false); } catch { /* retain non-empty folders for manual recovery */ }
           }
-          status.setText(`导入失败（已尝试清理本次创建内容）：${error instanceof Error ? error.message : "未知错误"}`);
+          status.setText(cancelRequested
+            ? "用户取消导入（已尝试清理本次创建内容）。"
+            : `导入失败（已尝试清理本次创建内容）：${error instanceof Error ? error.message : "未知错误"}`);
           plan.progressText.setText(`已接收并校验 ${downloadedBytes.toLocaleString()} 字节；本知识库导入失败。`);
           skipped += 1;
         }
       }
       list.createEl("p", { text: `批量获取完成：成功 ${imported} 个，跳过或失败 ${skipped} 个。文件位于当前 Vault 的 V500/Knowledge-Bases/。` });
-      run.setText("批量获取已完成");
-      overallProgressText.setText(`批量任务结束：${totalDownloadedBytes.toLocaleString()} / ${totalBytes.toLocaleString()} 字节已下载并校验；成功 ${imported} 个。`);
+      run.setText(cancelRequested ? "批量获取已取消" : "批量获取已完成");
+      cancel.disabled = true;
+      overallProgressText.setText(`${cancelRequested ? "已取消" : "批量任务结束"}：${totalDownloadedBytes.toLocaleString()} / ${totalBytes.toLocaleString()} 字节已下载并校验；成功 ${imported} 个。`);
       new Notice(`V500 知识库批量获取完成：成功 ${imported}，跳过 / 失败 ${skipped}。`, 12000);
     });
   }

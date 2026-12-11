@@ -79,3 +79,14 @@ test("resource hub filters plugin cards by consent-gated local installation stat
   assert.match(hub, /pluginInventoryCache/);
   assert.match(hub, /ensurePluginInventory/);
 });
+
+test("batch plugin and knowledge-base import support safe cancellation checkpoints", () => {
+  const plugins = read("../src/plugin-batch-install.ts");
+  const knowledge = read("../src/knowledge-base-batch-import.ts");
+  assert.match(plugins, /cancelRequested/);
+  assert.match(plugins, /cleanupStagedInstall\(stagingAdapter, staged\.files, staged\.stagingDirectory\)/);
+  assert.match(plugins, /安装事务提交中，不可中断/);
+  assert.match(knowledge, /cancelRequested/);
+  assert.match(knowledge, /当前文件请求已结束，尚未写入此文件/);
+  assert.match(knowledge, /已尝试清理本次创建内容/);
+});

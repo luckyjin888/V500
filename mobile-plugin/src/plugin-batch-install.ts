@@ -53,6 +53,14 @@ export class PluginBatchInstallModal extends Modal {
       row.createEl("p", { text: "等待安装", cls: "setting-item-description" });
     }
     const run = contentEl.createEl("button", { text: `确认并依次安装 ${selected.length} 个插件` });
+    const cancel = contentEl.createEl("button", { text: "取消后续安装" });
+    cancel.disabled = true;
+    let cancelRequested = false;
+    cancel.addEventListener("click", () => {
+      cancelRequested = true;
+      cancel.disabled = true;
+      cancel.setText("已请求取消；等待当前安全步骤结束…");
+    });
     run.disabled = selected.length === 0;
     run.addEventListener("click", async () => {
       const runtime = detectRuntimePlatform();
@@ -64,10 +72,18 @@ export class PluginBatchInstallModal extends Modal {
       const names = selected.map((plugin) => plugin.name).join("、");
       if (!window.confirm(`即将按顺序安装以下 ${selected.length} 个插件到当前 Vault：${names}。每个插件会先完成兼容性和完整性检查，并单独备份。平台证据不足、版本锁定冲突或校验失败的项目会跳过；不会修改插件私有设置或启用状态。${highRisk.length ? `其中有 ${highRisk.length} 个高风险插件：${highRisk.map((plugin) => plugin.name).join("、")}。安装不会自动启用它们。` : ""}继续吗？`)) return;
       run.disabled = true;
+      cancel.disabled = false;
       let success = 0;
       let skipped = 0;
       const rows = Array.from(results.children) as HTMLElement[];
       for (let index = 0; index < selected.length; index += 1) {
+        if (cancelRequested) {
+          const remaining = selected.length - index;
+          skipped += remaining;
+          overallProgress.value = Math.round((index / selected.length) * 100);
+          overallProgressText.setText(`已安全取消：${index}/${selected.length} 个插件已处理，${remaining} 个未开始。`);
+          break;
+        }
         const plugin = selected[index];
         const row = rows[index];
         const progress = row.querySelector("progress") as HTMLProgressElement;
@@ -94,6 +110,7 @@ export class PluginBatchInstallModal extends Modal {
               : `${(event.downloadedBytes / 1024 / 1024).toFixed(2)} MB · 总大小未知`;
             progressText.setText(`${event.phase === "verified" ? "已下载并校验" : event.phase === "failed" ? "下载 / 校验失败" : "下载中"}：${event.assetName} · ${sizeText} · ${event.completedAssets}/${event.totalAssets} 个文件${event.detail ? ` · ${event.detail}` : ""}`);
           });
+          if (cancelRequested) throw new Error("用户请求取消；当前 Release 检查结束，尚未写入插件目录。");
           if (!planResult.verified || !planResult.verifiedAssets.length) throw new Error(`Release 校验失败：${planResult.reasons.join(" ")}`);
           const decision = await buildInstallPlan({
             pluginId: plugin.id,
@@ -136,7 +153,13 @@ export class PluginBatchInstallModal extends Modal {
           const stagingAdapter = createObsidianInstallStagingAdapter(this.app.vault.adapter);
           const staged = await stageInstallPlan({ adapter: stagingAdapter, plan: decision.plan, transactionId, confirmed: true });
           if (staged.status !== "staged") throw new Error(staged.status === "blocked" ? staged.reason : `${staged.reason} ${staged.leftoverPaths.join(", ")}`);
+          if (cancelRequested) {
+            await cleanupStagedInstall(stagingAdapter, staged.files, staged.stagingDirectory);
+            throw new Error("用户请求取消；已清理暂存文件，未提交安装。");
+          }
           status.setText("暂存文件校验通过，正在提交安装事务…");
+          cancel.disabled = true;
+          cancel.setText("安装事务提交中，不可中断");
           const committed = await commitStagedInstall(
             createObsidianInstallCommitAdapter(this.app.vault.adapter),
             decision.plan, staged.files, staged.stagingDirectory, transactionId, true, new Date().toISOString(),
@@ -159,7 +182,8 @@ export class PluginBatchInstallModal extends Modal {
       }
       const summary = results.createEl("p", { text: `批量任务完成：成功 ${success} 个，跳过或失败 ${skipped} 个。插件安装后可能需要在 Obsidian 插件设置中手动启用或重新加载。` });
       summary.addClass("v500-batch-install-summary");
-      run.setText("批量安装已完成");
+      run.setText(cancelRequested ? "批量安装已取消" : "批量安装已完成");
+      cancel.disabled = true;
       new Notice(`V500 批量安装完成：成功 ${success}，跳过 / 失败 ${skipped}。`, 12000);
     });
   }
