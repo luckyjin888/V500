@@ -2,6 +2,7 @@ import { ItemView, Notice, requestUrl, WorkspaceLeaf } from "obsidian";
 import resourceData from "../../shared/resource-catalog.json";
 import pluginData from "../../shared/plugin-catalog.json";
 import { GithubStarsLeaderboardModal } from "./github-stars-leaderboard";
+import { AutomatedVideoOpenSourceLeaderboardModal } from "./automated-video-open-source-leaderboard";
 import { QuantitativeOpenSourceLeaderboardModal } from "./quantitative-open-source-leaderboard";
 import { KnowledgeBaseBatchImportModal } from "./knowledge-base-batch-import";
 
@@ -299,6 +300,9 @@ export class ResourceHubView extends ItemView {
 
     const quantitativeLeaderboardButton = contentEl.createEl("button", { text: "全球量化开源项目 Stars Top 100" });
     quantitativeLeaderboardButton.addEventListener("click", () => new QuantitativeOpenSourceLeaderboardModal(this.app).open());
+
+    const videoLeaderboardButton = contentEl.createEl("button", { text: "全球自动化视频开源项目 Stars Top 100" });
+    videoLeaderboardButton.addEventListener("click", () => new AutomatedVideoOpenSourceLeaderboardModal(this.app).open());
 
     const notice = contentEl.createDiv({ cls: "v500-resource-hub-notice" });
     notice.createEl("strong", { text: "排行榜说明" });
