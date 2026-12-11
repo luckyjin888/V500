@@ -44,7 +44,15 @@ export default class CrossPlatformPluginManager extends Plugin {
       void this.openResourceHub();
     };
 
-    this.addRibbonIcon("blocks", "Open V500 resource hub", openResourceHub);
+    const ribbon = this.addRibbonIcon("blocks", "Open V500 resource hub", openResourceHub);
+    ribbon.empty();
+    const ribbonLetter = ribbon.createSpan({ text: "V", cls: "v500-ribbon-letter" });
+    ribbonLetter.style.fontWeight = "800";
+    ribbonLetter.style.fontSize = "18px";
+    ribbonLetter.style.lineHeight = "1";
+    ribbonLetter.style.display = "inline-flex";
+    ribbonLetter.style.alignItems = "center";
+    ribbonLetter.style.justifyContent = "center";
     this.addSettingTab(new V500SettingTab(this.app, this, openResourceHub));
 
     this.addCommand({
@@ -153,7 +161,8 @@ export default class CrossPlatformPluginManager extends Plugin {
         ? (stored as Record<string, unknown>).resourceHub as Partial<ResourceHubState> | undefined
         : undefined;
       const existing = this.app.workspace.getLeavesOfType(V500_RESOURCE_HUB_VIEW);
-      const leaf = existing[0] ?? this.app.workspace.getLeaf("tab");
+      const leaf = existing[0] ?? this.app.workspace.getRightLeaf(true);
+      if (!leaf) throw new Error("Obsidian could not create the V500 right sidebar leaf.");
       await leaf.setViewState({ type: V500_RESOURCE_HUB_VIEW, active: true });
       this.app.workspace.revealLeaf(leaf);
     } catch (error) {

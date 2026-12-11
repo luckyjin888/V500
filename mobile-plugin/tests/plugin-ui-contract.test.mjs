@@ -8,6 +8,9 @@ test("V500 registers a named Obsidian settings tab alongside the ribbon entry", 
   const main = read("../src/main.ts");
   const settings = read("../src/settings-tab.ts");
   assert.match(main, /this\.addRibbonIcon\(/);
+  assert.match(main, /text: "V", cls: "v500-ribbon-letter"/);
+  assert.match(main, /getRightLeaf\(true\)/);
+  assert.doesNotMatch(main, /getLeaf\("tab"\)/);
   assert.match(main, /this\.addSettingTab\(new V500SettingTab\(/);
   assert.match(settings, /extends PluginSettingTab/);
   assert.match(settings, /super\(app, plugin\)/);
