@@ -297,8 +297,6 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       let downloadedBytes = 0;
       let completedFiles = 0;
       for (const file of files) {
-        const branchPath = repository.default_branch.split("/").map(encodeURIComponent).join("/");
-        const filePath = file.path.split("/").map(encodeURIComponent).join("/");
         if (!/^[a-f0-9]{40}$/i.test(file.sha)) throw new Error("GitHub 返回了无效的不可变 Blob SHA：" + file.path);
         // Fetch the immutable Git object, not a mutable branch/raw URL. The
         // tree's validated size is checked against the blob metadata before
