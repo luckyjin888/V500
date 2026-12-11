@@ -62,4 +62,6 @@ test("knowledge-base batch importer is connected to the unified resource hub", (
   const main = read("../src/main.ts");
   assert.match(hub, /KnowledgeBaseBatchImportModal/);
   assert.match(main, /openKnowledgeBaseBatchImporter/);
+  assert.match(main, /V500 知识库批量导入已关闭/);
+  assert.doesNotMatch(main, /new KnowledgeBaseBatchImportModal/);
 });
