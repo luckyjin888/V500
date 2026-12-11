@@ -34,6 +34,7 @@ let inFlightSearch: Promise<VideoEntry[]> | null = null;
 const MAX_SOURCE_FILES = 500;
 const MAX_SOURCE_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_SOURCE_TOTAL_BYTES = 50 * 1024 * 1024;
+const activeDownloadDestinations = new Set<string>();
 const RESOURCE_ROOT = "V500/Resources/Automated-Video-Open-Source";
 const ALLOWED_SOURCE_EXTENSIONS = new Set([
   ".md", ".mdx", ".txt", ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".xml",
@@ -229,6 +230,11 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       + "不会执行代码、安装插件或修改其他 Vault。继续？",
     );
     if (!confirmed) return;
+    if (activeDownloadDestinations.has(destination)) {
+      new Notice("该项目已经在下载中，请等待当前任务完成。");
+      return;
+    }
+    activeDownloadDestinations.add(destination);
     button.disabled = true;
     button.setText("正在检查仓库…");
     const createdDirectories: string[] = [];
@@ -248,7 +254,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       if (tree.truncated) throw new Error("GitHub 文件树不完整；为避免漏文件，已停止获取。");
       const candidates = tree.tree.filter((file) =>
         file.type === "blob" && file.mode === "100644" && isSafeSourcePath(file.path)
-        && file.path !== "V500-SOURCE-INFO.md"
+        && file.path.toLowerCase() !== "v500-source-info.md"
         && ALLOWED_SOURCE_EXTENSIONS.has(sourceExtension(file.path)),
       );
       const files = candidates.filter((file) =>
@@ -258,7 +264,21 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       if (files.length === 0) throw new Error("仓库没有符合大小限制的受支持源码文件。");
       if (files.length > MAX_SOURCE_FILES) throw new Error("受支持文件超过 " + MAX_SOURCE_FILES + " 个；请在 GitHub 页面查看完整仓库。");
       const totalBytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
+      const oversizedFiles = candidates.filter((file) => Number.isSafeInteger(file.size) && (file.size || 0) > MAX_SOURCE_FILE_BYTES);
+      const oversizedBytes = oversizedFiles.reduce((sum, file) => sum + (file.size || 0), 0);
       if (totalBytes > MAX_SOURCE_TOTAL_BYTES) throw new Error("源码文件合计超过 50 MB 安全上限；未开始下载。");
+      const sizeLabel = (bytes: number): string => bytes >= 1024 * 1024
+        ? (bytes / 1024 / 1024).toFixed(2) + " MB"
+        : (bytes / 1024).toFixed(1) + " KB";
+      const downloadPlanConfirmed = window.confirm(
+        "V500 下载内容预览：\\n"
+        + "符合条件的文件：" + files.length + " 个\\n"
+        + "预计下载总量：" + sizeLabel(totalBytes) + "\\n"
+        + "超过单文件 2 MB 限制、将跳过的文件：" + oversizedFiles.length + " 个（" + sizeLabel(oversizedBytes) + "）\\n"
+        + "单次最多 500 个文件、总量最多 50 MB。模型权重、视频素材和依赖不在本次源码导入范围内。\\n\\n"
+        + "是否只下载上述符合条件的文件？",
+      );
+      if (!downloadPlanConfirmed) return;
       const adapter = this.app.vault.adapter;
       if (await adapter.exists(destination)) throw new Error("目标目录已存在，为避免覆盖已取消获取：" + destination);
       const progress = button.parentElement?.createEl("progress", { attr: { max: String(Math.max(totalBytes, 1)), value: "0" } });
@@ -275,14 +295,27 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       for (const file of files) {
         const branchPath = repository.default_branch.split("/").map(encodeURIComponent).join("/");
         const filePath = file.path.split("/").map(encodeURIComponent).join("/");
+        if (!/^[a-f0-9]{40}$/i.test(file.sha)) throw new Error("GitHub 返回了无效的不可变 Blob SHA：" + file.path);
+        // Fetch the immutable Git object, not a mutable branch/raw URL. The
+        // tree's validated size is checked against the blob metadata before
+        // decoding its base64 payload, so a branch update cannot swap in an
+        // unexpectedly large file between inspection and download.
         const raw = await requestUrl({
-          url: "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branchPath + "/" + filePath,
-          headers: { Accept: "application/octet-stream" },
+          url: base + "/git/blobs/" + file.sha,
+          headers: API_HEADERS,
         });
         if (raw.status !== 200) throw new Error("源码文件下载失败：" + file.path + "（HTTP " + raw.status + "）。");
-        const bytes = new Uint8Array(raw.arrayBuffer);
+        const blob = raw.json as { size?: unknown; encoding?: unknown; content?: unknown };
+        if (blob.size !== file.size || blob.encoding !== "base64" || typeof blob.content !== "string") {
+          throw new Error("Git Blob 元数据与已检查文件不一致：" + file.path);
+        }
+        const encoded = blob.content.replace(/\\s/g, "");
+        const maxBase64Length = Math.ceil(MAX_SOURCE_FILE_BYTES / 3) * 4;
+        if (encoded.length > maxBase64Length) throw new Error("源码文件编码内容超过单文件安全上限：" + file.path);
+        const binary = atob(encoded);
+        const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
         if (bytes.byteLength > MAX_SOURCE_FILE_BYTES || bytes.byteLength !== file.size) {
-          throw new Error("源码文件大小与 GitHub 文件树不一致或超过单文件限制：" + file.path);
+          throw new Error("源码文件大小与不可变 Git Blob 不一致或超过单文件限制：" + file.path);
         }
         if (await gitBlobSha(bytes) !== file.sha) throw new Error("Git SHA-1 校验失败：" + file.path);
         let parent = destination;
@@ -327,6 +360,8 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       new Notice("源码获取失败：" + message, 10000);
       button.disabled = false;
       button.setText("获取源码到 V500");
+    } finally {
+      activeDownloadDestinations.delete(destination);
     }
   }
 
