@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("automated video open-source Top 100 is a separate GitHub Stars ranking", () => {
   const source = read("../src/automated-video-open-source-leaderboard.ts");
-  assert.match(source, /"AI video" OR "video generation"/);
+  assert.match(source, /const queries = \[/);\n  assert.match(source, /Promise\.all\(queries\.map/);\n  assert.match(source, /incomplete_results === true/);\n  assert.match(source, /query\.match\(\/\\\\b\(\?:AND\|OR\|NOT\)\\\\b\/g\)/);
   assert.match(source, /sort=stars&order=desc&per_page=100/);
   assert.match(source, /slice\(0, 100\)/);
   assert.match(source, /Stars 降序/);

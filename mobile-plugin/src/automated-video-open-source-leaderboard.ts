@@ -11,7 +11,7 @@ interface GithubVideoItem {
   archived?: unknown;
   license?: { spdx_id?: unknown; name?: unknown } | null;
 }
-interface GithubVideoPayload { items?: unknown; total_count?: unknown; }
+interface GithubVideoPayload { items?: unknown; total_count?: unknown; incomplete_results?: unknown; }
 interface VideoEntry {
   fullName: string;
   url: string;
@@ -71,15 +71,36 @@ function normalize(value: unknown): VideoEntry | null {
 
 export async function fetchAutomatedVideoTop100(forceRefresh = false): Promise<VideoEntry[]> {
   if (!forceRefresh && cache.length === 100 && Date.now() - cacheAt < CACHE_MS) return cache;
-  const query = '"AI video" OR "video generation" OR "video generator" OR "video maker" OR "video creation" OR "video production" OR "video synthesis" OR "text-to-video" OR "image-to-video" OR "video editing" OR "video automation" OR "video agent" OR "video workflow" OR "automated video" OR "video summarization" OR "video translation" OR "subtitle generation" OR "talking avatar" OR "digital human" OR "lip sync" OR "voice cloning" OR "screen recording" OR "FFmpeg automation" OR FFmpeg';
-  const response = await requestUrl({
-    url: "https://api.github.com/search/repositories?q=" + encodeURIComponent(query) + "&sort=stars&order=desc&per_page=100&page=1",
-    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-  });
-  if (response.status < 200 || response.status >= 300) throw new Error("GitHub 搜索 API 返回 HTTP " + response.status);
-  const payload = response.json as GithubVideoPayload;
-  if (!Array.isArray(payload.items)) throw new Error("GitHub 返回的数据格式不正确。");
-  const entries = payload.items.map(normalize).filter((entry): entry is VideoEntry => entry !== null)
+  // GitHub Search allows at most five boolean operators per query. Split the
+  // broad discovery vocabulary into four bounded requests, then merge by repo.
+  const queries = [
+    '"AI video" OR "video generation" OR "video generator" OR "video maker" OR "video creation" OR "video production"',
+    '"video synthesis" OR "text-to-video" OR "image-to-video" OR "video editing" OR "video automation" OR "video agent"',
+    '"video workflow" OR "automated video" OR "video summarization" OR "video translation" OR "subtitle generation" OR "talking avatar"',
+    '"digital human" OR "lip sync" OR "voice cloning" OR "screen recording" OR "FFmpeg automation" OR FFmpeg',
+  ];
+  const groups = await Promise.all(queries.map(async (query) => {
+    if (query.length > 256 || (query.match(/\\b(?:AND|OR|NOT)\\b/g) || []).length > 5) {
+      throw new Error("视频榜单搜索条件超过 GitHub API 限制。");
+    }
+    const response = await requestUrl({
+      url: "https://api.github.com/search/repositories?q=" + encodeURIComponent(query) + "&sort=stars&order=desc&per_page=100&page=1",
+      headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    });
+    if (response.status < 200 || response.status >= 300) throw new Error("GitHub 搜索 API 返回 HTTP " + response.status);
+    const payload = response.json as GithubVideoPayload;
+    if (payload.incomplete_results === true) throw new Error("GitHub 搜索结果不完整；为避免错误排名，请稍后刷新。");
+    if (!Array.isArray(payload.items)) throw new Error("GitHub 返回的数据格式不正确。");
+    return payload.items.map(normalize).filter((entry): entry is VideoEntry => entry !== null);
+  }));
+  const unique = new Map<string, VideoEntry>();
+  for (const group of groups) {
+    for (const entry of group) {
+      const previous = unique.get(entry.fullName);
+      if (!previous || entry.stars > previous.stars) unique.set(entry.fullName, entry);
+    }
+  }
+  const entries = Array.from(unique.values())
     .sort((a, b) => b.stars - a.stars || a.fullName.localeCompare(b.fullName)).slice(0, 100);
   if (entries.length !== 100) throw new Error("GitHub 当前只返回 " + entries.length + " 个有效视频自动化候选仓库，未达到 100 个；请稍后刷新。");
   cache = entries;
@@ -154,13 +175,56 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
     button.setText("下载中…");
     try {
       const archiveUrl = "https://api.github.com/repos/" + entry.fullName + "/zipball";
-      const response = await requestUrl({
-        url: archiveUrl,
+      // requestUrl buffers the entire response. Use the Web Streams API so the
+      // byte ceiling is enforced while receiving data, before the full archive
+      // can occupy memory or be written into the Vault.
+      const response = await fetch(archiveUrl, {
         headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
       });
-      if (response.status < 200 || response.status >= 300) throw new Error("GitHub 下载返回 HTTP " + response.status);
-      const archiveBuffer = response.arrayBuffer;
-      const bytes = new Uint8Array(archiveBuffer);
+      if (!response.ok) throw new Error("GitHub 下载返回 HTTP " + response.status);
+      const lengthHeader = response.headers.get("content-length");
+      const expectedBytes = lengthHeader ? Number(lengthHeader) : 0;
+      if (Number.isFinite(expectedBytes) && expectedBytes > MAX_ARCHIVE_BYTES) {
+        throw new Error("源码包超过 50 MB 安全上限；下载已在接收前阻止。");
+      }
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error("当前 Obsidian WebView 不支持安全的流式下载；未使用无上限缓冲方式回退。");
+      const chunks: Uint8Array[] = [];
+      let downloadedBytes = 0;
+      const progress = button.parentElement?.createEl("progress", { attr: { max: "100" } });
+      const progressText = button.parentElement?.createEl("span", { text: "正在安全接收 ZIP…" });
+      if (!expectedBytes && progress) progress.removeAttribute("value");
+      try {
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          if (!part.value) continue;
+          downloadedBytes += part.value.byteLength;
+          if (downloadedBytes > MAX_ARCHIVE_BYTES) {
+            await reader.cancel();
+            throw new Error("源码包超过 50 MB 安全上限；已在下载过程中停止。");
+          }
+          chunks.push(part.value);
+          if (expectedBytes > 0) {
+            if (progress) progress.value = Math.min(99, Math.floor(downloadedBytes / expectedBytes * 100));
+            progressText?.setText("下载中：" + (downloadedBytes / 1024 / 1024).toFixed(2) + " / " + (expectedBytes / 1024 / 1024).toFixed(2) + " MB");
+          } else {
+            progressText?.setText("已下载：" + (downloadedBytes / 1024 / 1024).toFixed(2) + " MB · 总大小未知");
+          }
+        }
+      } catch (error) {
+        try { await reader.cancel(); } catch { /* stream already closed */ }
+        throw error;
+      }
+      const archiveBuffer = new Uint8Array(downloadedBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        archiveBuffer.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      if (progress) progress.value = 100;
+      progressText?.setText("下载完成：" + (downloadedBytes / 1024 / 1024).toFixed(2) + " MB · 正在校验 ZIP…");
+      const bytes = archiveBuffer;
       if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error("下载内容不是有效 ZIP 文件。");
       if (bytes.length > MAX_ARCHIVE_BYTES) throw new Error("源码包超过 50 MB 安全上限；请在 GitHub 页面手动查看。");
       const adapter = this.app.vault.adapter;
@@ -168,7 +232,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
         if (!(await adapter.exists(directory))) await adapter.mkdir(directory);
       }
       if (await adapter.exists(filePath)) throw new Error("目标文件已存在，为避免覆盖已取消下载。");
-      await adapter.writeBinary(filePath, archiveBuffer);
+      await adapter.writeBinary(filePath, archiveBuffer.buffer.slice(archiveBuffer.byteOffset, archiveBuffer.byteOffset + archiveBuffer.byteLength) as ArrayBuffer);
       new Notice("已保存视频自动化源码包：" + filePath, 8000);
       button.setText("已下载到 V500");
     } catch (error) {
