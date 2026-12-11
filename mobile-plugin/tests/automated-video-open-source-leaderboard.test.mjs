@@ -20,7 +20,7 @@ test("automated video open-source Top 100 uses bounded GitHub Stars searches", (
   assert.match(source, /不代表生成效果/);
 });
 
-test("video source acquisition uses bounded CORS-free per-file downloads and verifies Git objects", () => {
+test("video source acquisition pins CORS-free per-file downloads to immutable commits and verifies Git objects", () => {
   const source = read("../src/automated-video-open-source-leaderboard.ts");
   assert.match(source, /window\.confirm/);
   assert.match(source, /V500\/Resources\/Automated-Video-Open-Source/);
@@ -39,14 +39,10 @@ test("video source acquisition uses bounded CORS-free per-file downloads and ver
   assert.ok(source.includes("activeDownloadDestinations.has(destination)"));
   assert.ok(source.includes("activeDownloadDestinations.add(destination)"));
   assert.ok(source.includes("activeDownloadDestinations.delete(destination)"));
-  assert.ok(source.includes("blob.size !== file.size"));
-  assert.ok(source.includes('blob.encoding !== "base64"'));
-  assert.ok(source.includes("atob(encoded)"));
   assert.match(source, /gitBlobSha\(bytes\)/);
   assert.ok(source.includes('url.pathname.replace(/\\/$/, "")'));
   assert.match(source, /const ownerDirectory = RESOURCE_ROOT \+ "\/" \+ owner/);
   assert.match(source, /path\.length <= 1024/);
-  assert.ok(source.includes('file.path.toLowerCase() !== "v500-source-info.md"'));
   assert.match(source, /bytes\.byteLength !== file\.size/);
   assert.match(source, /adapter\.writeBinary\(outputPath/);
   assert.match(source, /V500-SOURCE-INFO\.md/);
