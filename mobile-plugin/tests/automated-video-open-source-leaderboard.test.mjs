@@ -29,6 +29,10 @@ test("video source acquisition uses bounded CORS-free per-file downloads and ver
   assert.match(source, /MAX_SOURCE_TOTAL_BYTES = 50 \* 1024 \* 1024/);
   assert.match(source, /requestUrl\(\{\s*url: "https:\/\/raw\.githubusercontent\.com\/"/);
   assert.match(source, /gitBlobSha\(bytes\)/);
+  assert.match(source, /url\.pathname\.replace\(\/\\\/$/, ""\)/);
+  assert.match(source, /const ownerDirectory = RESOURCE_ROOT \+ "\/" \+ owner/);
+  assert.match(source, /path\.length <= 1024/);
+  assert.match(source, /file\.path !== "V500-SOURCE-INFO\.md"/);
   assert.match(source, /bytes\.byteLength !== file\.size/);
   assert.match(source, /adapter\.writeBinary\(outputPath/);
   assert.match(source, /V500-SOURCE-INFO\.md/);
