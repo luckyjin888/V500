@@ -12,9 +12,6 @@
 - Source downloads pin every raw-file request to one immutable Git commit and verify each Git blob SHA-1; files up to 2 MB are included by default, and the user may opt in to supported source/document files up to 20 MB each. The 50 MB total and 500-file limits remain enforced.
 - Model weights, source media, video assets, and runtime dependencies are not downloaded by this source-file importer.
 - Repository license metadata may be missing or unrecognized; users must inspect each repository's license and dependencies before reuse.
-- Imports are serialized per destination, avoid case-insensitive collisions with V500 metadata, and clean up only files/directories created by the failed operation. No code is executed, no plugin is installed, and no other Vault or computer directory is accessed.
+- Vault source imports are serialized globally, avoid case-insensitive collisions with V500 metadata, and clean up only files/directories created by the failed operation. No code is executed, no plugin is installed, and no other Vault or computer directory is accessed.
 
 ## [0.3.2] - 2026-12-08
-
-### Added
-- Add a dedicated live GitHub Stars Top 100 leaderboard for quantitative open-source repositories, using quantitative-finance, algorithmic-trading, trading-bot, backtesting, and portfolio-optimization search terms.
