@@ -17,16 +17,20 @@ test("automated video open-source Top 100 uses bounded GitHub Stars searches", (
   assert.match(source, /不代表生成效果/);
 });
 
-test("video source downloads stream with a hard cap before Vault write", () => {
+test("video source acquisition uses bounded CORS-free per-file downloads and verifies Git objects", () => {
   const source = read("../src/automated-video-open-source-leaderboard.ts");
-  assert.match(source, /window\.confirm/);
-  assert.match(source, /V500\/Resources\/Automated-Video-Open-Source/);
-  assert.match(source, /MAX_ARCHIVE_BYTES = 50 \* 1024 \* 1024/);
-  assert.match(source, /response\.body\?\.getReader\(\)/);
-  assert.match(source, /downloadedBytes > MAX_ARCHIVE_BYTES/);
-  assert.match(source, /await reader\.cancel\(\)/);
-  assert.match(source, /bytes\[0\] !== 0x50/);
-  assert.match(source, /adapter\.writeBinary\(filePath, archiveBuffer\.buffer/);
-  assert.match(source, /不会执行或安装/);
-  assert.match(source, /entry\.fullName/);
+  assert.match(source, /window\\.confirm/);
+  assert.match(source, /V500\\/Resources\\/Automated-Video-Open-Source/);
+  assert.match(source, /MAX_SOURCE_FILE_BYTES = 2 \\* 1024 \\* 1024/);
+  assert.match(source, /MAX_SOURCE_FILES = 500/);
+  assert.match(source, /MAX_SOURCE_TOTAL_BYTES = 50 \\* 1024 \\* 1024/);
+  assert.match(source, /requestUrl\\(\\{\\s*url: "https:\\/\\/raw\\.githubusercontent\\.com\\/"/);
+  assert.match(source, /gitBlobSha\\(bytes\\)/);
+  assert.match(source, /bytes\\.byteLength !== file\\.size/);
+  assert.match(source, /adapter\\.writeBinary\\(outputPath/);
+  assert.match(source, /V500-SOURCE-INFO\\.md/);
+  assert.doesNotMatch(source, /fetch\\(archiveUrl/);
+  assert.doesNotMatch(source, /response\\.body\\?\\.getReader/);
+  assert.match(source, /不会执行代码、安装插件/);
+  assert.match(source, /entry\\.fullName/);
 });
