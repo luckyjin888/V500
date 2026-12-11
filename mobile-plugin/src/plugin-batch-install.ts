@@ -177,6 +177,12 @@ export class PluginBatchInstallModal extends Modal {
           skipped += 1;
           progressText.setText("本插件未完成；请查看上方失败原因。");
         }
+        if (index < selected.length - 1 && !cancelRequested) {
+          cancel.disabled = false;
+          cancel.setText("取消后续安装");
+        } else {
+          cancel.disabled = true;
+        }
         overallProgress.value = Math.round(((index + 1) / selected.length) * 100);
         overallProgressText.setText(`整体进度：${index + 1}/${selected.length} 个插件已处理 · 成功 ${success} · 跳过 / 失败 ${skipped}`);
       }
