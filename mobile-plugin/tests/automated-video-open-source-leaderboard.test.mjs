@@ -32,7 +32,13 @@ test("video source acquisition uses bounded CORS-free per-file downloads and ver
   assert.ok(source.includes('url.pathname.replace(/\\/$/, "")'));
   assert.match(source, /const ownerDirectory = RESOURCE_ROOT \+ "\/" \+ owner/);
   assert.match(source, /path\.length <= 1024/);
-  assert.match(source, /file\.path !== "V500-SOURCE-INFO\.md"/);
+  assert.match(source, /file\.path\.toLowerCase\(\) !== "v500-source-info\.md"/);
+  assert.match(source, /activeDownloadDestinations\.has\(destination\)/);
+  assert.match(source, /activeDownloadDestinations\.add\(destination\)/);
+  assert.match(source, /activeDownloadDestinations\.delete\(destination\)/);
+  assert.match(source, /V500 下载内容预览/);
+  assert.match(source, /预计下载总量/);
+  assert.match(source, /超过单文件 2 MB 限制/);
   assert.match(source, /bytes\.byteLength !== file\.size/);
   assert.match(source, /adapter\.writeBinary\(outputPath/);
   assert.match(source, /V500-SOURCE-INFO\.md/);
