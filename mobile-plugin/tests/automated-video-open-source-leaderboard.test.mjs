@@ -27,7 +27,11 @@ test("video source acquisition uses bounded CORS-free per-file downloads and ver
   assert.match(source, /MAX_SOURCE_FILE_BYTES = 2 \* 1024 \* 1024/);
   assert.match(source, /MAX_SOURCE_FILES = 500/);
   assert.match(source, /MAX_SOURCE_TOTAL_BYTES = 50 \* 1024 \* 1024/);
-  assert.match(source, /requestUrl\(\{\s*url: "https:\/\/raw\.githubusercontent\.com\/"/);
+  assert.match(source, /url: base \\+ "\\/git\\/blobs\\/" \\+ file\\.sha/);
+  assert.match(source, /blob\\.size !== file\\.size/);
+  assert.match(source, /blob\\.encoding !== "base64"/);
+  assert.match(source, /maxBase64Length/);
+  assert.match(source, /atob\\(encoded\\)/);
   assert.match(source, /gitBlobSha\(bytes\)/);
   assert.ok(source.includes('url.pathname.replace(/\\/$/, "")'));
   assert.match(source, /const ownerDirectory = RESOURCE_ROOT \+ "\/" \+ owner/);
