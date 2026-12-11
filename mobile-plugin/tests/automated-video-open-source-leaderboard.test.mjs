@@ -27,7 +27,7 @@ test("video source acquisition streams raw files with a receive-time byte cap an
   assert.match(source, /MAX_SOURCE_FILE_BYTES = 2 \* 1024 \* 1024/);
   assert.match(source, /MAX_SOURCE_FILES = 500/);
   assert.match(source, /MAX_SOURCE_TOTAL_BYTES = 50 \* 1024 \* 1024/);
-  assert.ok(source.includes('url: "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + immutableCommitSha + "/"'));
+  assert.ok(source.includes('const rawUrl = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + immutableCommitSha + "/"'));
   assert.ok(source.includes('url: base + "/commits/" + encodeURIComponent(repository.default_branch)'));
   assert.match(source, /async function readBoundedRawFile\(url: string, maxBytes: number\)/);
   assert.match(source, /const response = await fetch\(url/);
