@@ -138,17 +138,18 @@ export default class CrossPlatformPluginManager extends Plugin {
   }
 
   private async readPluginInventory(pluginId: string): Promise<PluginInventoryRecord> {
-    const path = `${this.app.vault.configDir}/plugins/${pluginId}`;
+    const configDir = this.app.vault.configDir;
+    const path = `${configDir}/plugins/${pluginId}`;
     if (!(await this.hasPluginInventoryConsent())) {
       return { status: "permission-required", version: null, path };
     }
     try {
+      const adapter = this.app.vault.adapter;
       const manifestPath = `${path}/manifest.json`;
-      const exists = await this.app.vault.adapter.exists(manifestPath);
-      const registered = this.app.plugins.manifests[pluginId];
-      if (!exists && !registered) return { status: "not-installed", version: null, path };
-      if (!exists) return { status: "invalid", version: null, path, detail: "Obsidian 已登记此插件，但本地 manifest.json 不存在。" };
-      const parsed: unknown = JSON.parse(await this.app.vault.adapter.read(manifestPath));
+      if (!(await adapter.exists(manifestPath))) {
+        return { status: "not-installed", version: null, path };
+      }
+      const parsed: unknown = JSON.parse(await adapter.read(manifestPath));
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         return { status: "invalid", version: null, path, detail: "manifest.json 不是有效对象。" };
       }
@@ -156,10 +157,19 @@ export default class CrossPlatformPluginManager extends Plugin {
       if (manifest.id !== pluginId || typeof manifest.version !== "string" || !manifest.version.trim()) {
         return { status: "invalid", version: null, path, detail: "manifest.json 的插件 ID 或版本字段无效。" };
       }
-      const enabled = this.app.plugins.enabledPlugins.has(pluginId);
+      // Obsidian does not expose its runtime plugin manager inventory in the
+      // public Plugin API. Read only the current Vault's standard enabled-ID
+      // list rather than depending on undocumented app.plugins internals.
+      const enabledPath = `${configDir}/community-plugins.json`;
+      const enabledText = await adapter.exists(enabledPath) ? await adapter.read(enabledPath) : "[]";
+      const enabledValue: unknown = JSON.parse(enabledText);
+      if (!Array.isArray(enabledValue) || enabledValue.some((entry) => typeof entry !== "string")) {
+        return { status: "error", version: manifest.version, path, detail: "community-plugins.json 格式无效，无法确认启用状态。" };
+      }
+      const enabled = enabledValue.includes(pluginId);
       return { status: enabled ? "installed-enabled" : "installed-disabled", version: manifest.version, path };
     } catch (error) {
-      return { status: "error", version: null, path, detail: error instanceof Error ? error.message : "读取 manifest.json 失败。" };
+      return { status: "error", version: null, path, detail: error instanceof Error ? error.message : "读取插件清单失败。" };
     }
   }
 
