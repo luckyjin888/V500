@@ -5,7 +5,7 @@ import { PluginCatalogModal } from "./catalog-view";
 import { PluginVersionManagerModal } from "./plugin-version-manager";
 import { PluginBatchInstallModal } from "./plugin-batch-install";
 import { KnowledgeBaseBatchImportModal, type KnowledgeBaseSource } from "./knowledge-base-batch-import";
-import { ResourceHubView, V500_RESOURCE_HUB_VIEW, type ResourceHubState } from "./resource-hub";
+import { ResourceHubView, V500_RESOURCE_HUB_VIEW, type ResourceHubState, type PluginInventoryRecord } from "./resource-hub";
 import { SharedPolicyBackupPreviewModal, SharedPolicyPreviewModal } from "./shared-policy-view";
 import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
 
@@ -39,6 +39,7 @@ export default class CrossPlatformPluginManager extends Plugin {
       ).open(),
       (pluginIds) => { void this.openPluginBatchInstaller(pluginIds); },
       (resources) => { this.openKnowledgeBaseBatchImporter(resources); },
+      (pluginId) => this.readPluginInventory(pluginId),
     ));
     const openResourceHub = (): void => {
       void this.openResourceHub();
@@ -133,6 +134,32 @@ export default class CrossPlatformPluginManager extends Plugin {
       }).open();
     } catch (error) {
       new Notice(`V500 版本管理无法打开：${error instanceof Error ? error.message : "未知错误"}`);
+    }
+  }
+
+  private async readPluginInventory(pluginId: string): Promise<PluginInventoryRecord> {
+    const path = `${this.app.vault.configDir}/plugins/${pluginId}`;
+    if (!(await this.hasPluginInventoryConsent())) {
+      return { status: "permission-required", version: null, path };
+    }
+    try {
+      const manifestPath = `${path}/manifest.json`;
+      const exists = await this.app.vault.adapter.exists(manifestPath);
+      const registered = this.app.plugins.manifests[pluginId];
+      if (!exists && !registered) return { status: "not-installed", version: null, path };
+      if (!exists) return { status: "invalid", version: null, path, detail: "Obsidian 已登记此插件，但本地 manifest.json 不存在。" };
+      const parsed: unknown = JSON.parse(await this.app.vault.adapter.read(manifestPath));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { status: "invalid", version: null, path, detail: "manifest.json 不是有效对象。" };
+      }
+      const manifest = parsed as { id?: unknown; version?: unknown };
+      if (manifest.id !== pluginId || typeof manifest.version !== "string" || !manifest.version.trim()) {
+        return { status: "invalid", version: null, path, detail: "manifest.json 的插件 ID 或版本字段无效。" };
+      }
+      const enabled = this.app.plugins.enabledPlugins.has(pluginId);
+      return { status: enabled ? "installed-enabled" : "installed-disabled", version: manifest.version, path };
+    } catch (error) {
+      return { status: "error", version: null, path, detail: error instanceof Error ? error.message : "读取 manifest.json 失败。" };
     }
   }
 

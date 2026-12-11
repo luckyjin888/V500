@@ -169,6 +169,13 @@ function normalizeState(value: Partial<ResourceHubState> | null | undefined): Re
   };
 }
 
+export interface PluginInventoryRecord {
+  status: "permission-required" | "not-installed" | "installed-enabled" | "installed-disabled" | "invalid" | "error";
+  version: string | null;
+  path: string;
+  detail?: string;
+}
+
 export const V500_RESOURCE_HUB_VIEW = "v500-resource-hub-view";
 
 export class ResourceHubView extends ItemView {
@@ -193,6 +200,7 @@ export class ResourceHubView extends ItemView {
     private readonly openPluginUpdates: () => void,
     private readonly openPluginBatchInstaller: (pluginIds: string[]) => void,
     private readonly openKnowledgeBaseBatchImporter: (resources: ResourceRecord[]) => void,
+    private readonly readPluginInventory: (pluginId: string) => Promise<PluginInventoryRecord>,
   ) {
     super(leaf);
     this.state = normalizeState(state);
@@ -568,6 +576,50 @@ export class ResourceHubView extends ItemView {
         });
         selection.createSpan({ text: " 选择" });
       }
+      if (item.type === "plugin") {
+        const pluginId = item.id.slice("plugin-".length);
+        const inventoryStatus = card.createEl("p", {
+          text: "本地安装状态：正在检查…",
+          cls: "setting-item-description",
+        });
+        void this.readPluginInventory(pluginId).then((inventory) => {
+          const labels: Record<PluginInventoryRecord["status"], string> = {
+            "permission-required": "尚未授权检查当前 Vault",
+            "not-installed": "未安装",
+            "installed-enabled": "已安装 · 已启用",
+            "installed-disabled": "已安装 · 未启用",
+            invalid: "安装异常 · manifest 无效或缺失",
+            error: "安装状态读取失败",
+          };
+          inventoryStatus.setText(
+            "本地安装状态：" + labels[inventory.status]
+            + (inventory.version ? " · 本地版本 v" + inventory.version : "")
+            + (inventory.detail ? " · " + inventory.detail : ""),
+          );
+          if (inventory.status === "permission-required") {
+            const consentButton = card.createEl("button", { text: "授权检查本地插件状态" });
+            consentButton.addEventListener("click", () => this.openPluginUpdates());
+          } else if (inventory.status === "installed-enabled" || inventory.status === "installed-disabled") {
+            const pathButton = card.createEl("button", { text: "复制插件安装目录路径" });
+            pathButton.addEventListener("click", async () => {
+              const clipboard = this.containerEl.ownerDocument.defaultView?.navigator.clipboard;
+              if (!clipboard?.writeText) {
+                new Notice("当前设备不支持剪贴板 API；插件目录：" + inventory.path, 10000);
+                return;
+              }
+              try {
+                await clipboard.writeText(inventory.path);
+                new Notice("已复制插件目录：" + inventory.path, 8000);
+              } catch {
+                new Notice("复制失败；插件目录：" + inventory.path, 10000);
+              }
+            });
+          }
+        }).catch((error) => {
+          inventoryStatus.setText("本地安装状态：检查失败 · " + (error instanceof Error ? error.message : "未知错误"));
+        });
+      }
+
       const heading = card.createDiv({ cls: "v500-resource-card-heading" });
       heading.createEl("h4", { text: item.name });
       heading.createEl("span", {
