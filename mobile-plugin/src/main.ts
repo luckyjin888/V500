@@ -4,7 +4,7 @@ import { detectRuntimePlatform, isMobileRuntime } from "./platform";
 import { PluginCatalogModal } from "./catalog-view";
 import { PluginVersionManagerModal } from "./plugin-version-manager";
 import { PluginBatchInstallModal } from "./plugin-batch-install";
-import { KnowledgeBaseBatchImportModal, type KnowledgeBaseSource } from "./knowledge-base-batch-import";
+import type { KnowledgeBaseSource } from "./knowledge-base-batch-import";
 import { ResourceHubView, V500_RESOURCE_HUB_VIEW, type ResourceHubState } from "./resource-hub";
 import { SharedPolicyBackupPreviewModal, SharedPolicyPreviewModal } from "./shared-policy-view";
 import { SharedPolicyManagerModal } from "./shared-policy-manager-view";
@@ -128,8 +128,8 @@ export default class CrossPlatformPluginManager extends Plugin {
     }
   }
 
-  private openKnowledgeBaseBatchImporter(resources: KnowledgeBaseSource[]): void {
-    new KnowledgeBaseBatchImportModal(this.app, resources).open();
+  private openKnowledgeBaseBatchImporter(_resources: KnowledgeBaseSource[]): void {
+    new Notice("V500 知识库批量导入已关闭：当前下载接口无法保证接收过程中的内存上限。请打开原始来源网页手动查看。", 10000);
   }
 
   private async openPluginBatchInstaller(pluginIds: string[]): Promise<void> {
