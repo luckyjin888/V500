@@ -653,17 +653,17 @@ export class ResourceHubView extends ItemView {
             const consentButton = card.createEl("button", { text: "授权检查本地插件状态" });
             consentButton.addEventListener("click", () => this.openPluginUpdates());
           } else if (inventory.status === "installed-enabled" || inventory.status === "installed-disabled") {
-            const pathButton = card.createEl("button", { text: "复制插件完整安装路径" });
+            const pathButton = card.createEl("button", { text: "复制插件目录相对路径" });
             pathButton.addEventListener("click", async () => {
               const clipboard = this.containerEl.ownerDocument.defaultView?.navigator.clipboard;
               if (!clipboard?.writeText) {
-                new Notice("当前设备不支持剪贴板 API；插件目录：" + inventory.path, 10000);
+                new Notice("当前设备不支持剪贴板 API；Vault 内插件目录：" + inventory.path, 10000);
                 return;
               }
               try {
-                const fullPath = this.app.vault.adapter.getFullPath(inventory.path);
+                const fullPath = inventory.path;
                 await clipboard.writeText(fullPath);
-                new Notice("已复制插件完整路径：" + fullPath, 8000);
+                new Notice("已复制当前 Vault 内插件目录路径：" + fullPath, 8000);
               } catch {
                 new Notice("复制失败；插件目录：" + inventory.path, 10000);
               }
