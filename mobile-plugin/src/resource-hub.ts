@@ -320,7 +320,7 @@ export class ResourceHubView extends ItemView {
     const installFilter = contentEl.createDiv({ cls: "v500-resource-industry-filter" });
     installFilter.createEl("label", { text: "插件安装状态：" });
     const installStatusSelect = installFilter.createEl("select", { attr: { "aria-label": "按本地插件安装状态筛选" } });
-    const installStatusOptions: Array<[typeof this.installStatusFilter, string]> = [
+    const installStatusOptions: Array<["all" | PluginInventoryRecord["status"], string]> = [
       ["all", "全部状态"],
       ["installed-enabled", "已安装 · 已启用"],
       ["installed-disabled", "已安装 · 未启用"],
@@ -646,13 +646,14 @@ export class ResourceHubView extends ItemView {
           inventoryStatus.setText(
             "本地安装状态：" + labels[inventory.status]
             + (inventory.version ? " · 本地版本 v" + inventory.version : "")
+            + " · 路径：" + inventory.path
             + (inventory.detail ? " · " + inventory.detail : ""),
           );
           if (inventory.status === "permission-required") {
             const consentButton = card.createEl("button", { text: "授权检查本地插件状态" });
             consentButton.addEventListener("click", () => this.openPluginUpdates());
           } else if (inventory.status === "installed-enabled" || inventory.status === "installed-disabled") {
-            const pathButton = card.createEl("button", { text: "复制插件安装目录路径" });
+            const pathButton = card.createEl("button", { text: "复制插件完整安装路径" });
             pathButton.addEventListener("click", async () => {
               const clipboard = this.containerEl.ownerDocument.defaultView?.navigator.clipboard;
               if (!clipboard?.writeText) {
@@ -660,8 +661,9 @@ export class ResourceHubView extends ItemView {
                 return;
               }
               try {
-                await clipboard.writeText(inventory.path);
-                new Notice("已复制插件目录：" + inventory.path, 8000);
+                const fullPath = this.app.vault.adapter.getFullPath(inventory.path);
+                await clipboard.writeText(fullPath);
+                new Notice("已复制插件完整路径：" + fullPath, 8000);
               } catch {
                 new Notice("复制失败；插件目录：" + inventory.path, 10000);
               }
