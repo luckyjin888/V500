@@ -225,11 +225,12 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
     const repo = parts[1];
     const ownerDirectory = RESOURCE_ROOT + "/" + owner;
     const destination = ownerDirectory + "/" + repo;
-    if (activeDownloadDestinations.has(destination)) {
-      new Notice("该项目已经在下载中，请等待当前任务完成。");
+    const downloadLockKey = RESOURCE_ROOT;
+    if (activeDownloadDestinations.has(downloadLockKey)) {
+      new Notice("V500 当前已有源码导入任务，请等待完成后再开始下一个项目。");
       return;
     }
-    activeDownloadDestinations.add(destination);
+    activeDownloadDestinations.add(downloadLockKey);
     button.disabled = true;
     button.setText("正在检查仓库…");
     const createdDirectories: string[] = [];
@@ -395,7 +396,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       button.disabled = false;
       button.setText("获取源码到 V500");
     } finally {
-      activeDownloadDestinations.delete(destination);
+      activeDownloadDestinations.delete(downloadLockKey);
     }
   }
 
