@@ -41,6 +41,8 @@ test("resource hub exposes consent-gated local plugin state and version inventor
   const hub = read("../src/resource-hub.ts");
   assert.match(main, /app\.plugins\.manifests\[pluginId\]/);
   assert.match(main, /app\.plugins\.enabledPlugins\.has\(pluginId\)/);
+  assert.match(main, /community-plugins\.json/);
+  assert.match(main, /enabledValue\.includes\(pluginId\)/);
   assert.match(main, /vault\.adapter\.read\(manifestPath\)/);
   assert.match(main, /permission-required/);
   assert.match(hub, /本地安装状态/);
