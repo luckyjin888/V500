@@ -87,7 +87,7 @@ function normalize(value: unknown): VideoEntry | null {
   let url: URL;
   try { url = new URL(item.html_url); } catch { return null; }
   if (url.protocol !== "https:" || url.hostname !== "github.com"
-      || url.pathname.replace(/\\/$/, "") !== "/" + item.full_name) return null;
+      || url.pathname.replace(/\/$/, "") !== "/" + item.full_name) return null;
   const license = item.license && typeof item.license === "object"
     ? (typeof item.license.spdx_id === "string" && item.license.spdx_id !== "NOASSERTION"
       ? item.license.spdx_id
