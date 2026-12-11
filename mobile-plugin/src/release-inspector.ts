@@ -113,7 +113,7 @@ function inspectReleasePayload(raw: unknown, owner: string, repo: string): Relea
     throw new Error("Release must include both manifest.json and main.js.");
   }
   if (assets.reduce((sum, asset) => sum + asset.size, 0) > MAX_TOTAL_SIZE) {
-    throw new Error("Release assets exceed the 25 MiB total size limit.");
+    throw new Error("Release assets exceed the 5 MiB total size limit.");
   }
   const reasons = assets
     .filter((asset) => !asset.digestVerified)
