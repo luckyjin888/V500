@@ -80,7 +80,7 @@ export async function fetchAutomatedVideoTop100(forceRefresh = false): Promise<V
     '"digital human" OR "lip sync" OR "voice cloning" OR "screen recording" OR "FFmpeg automation" OR FFmpeg',
   ];
   const groups = await Promise.all(queries.map(async (query) => {
-    if (query.length > 256 || (query.match(/\\b(?:AND|OR|NOT)\\b/g) || []).length > 5) {
+    if (query.length > 256 || (query.match(/\b(?:AND|OR|NOT)\b/g) || []).length > 5) {
       throw new Error("视频榜单搜索条件超过 GitHub API 限制。");
     }
     const response = await requestUrl({
