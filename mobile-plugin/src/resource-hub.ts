@@ -191,6 +191,9 @@ export class ResourceHubView extends ItemView {
   private selectedResourceIds = new Set<string>();
   private showComparison = false;
   private readonly refreshingGithub = new Set<string>();
+  private installStatusFilter: "all" | PluginInventoryRecord["status"] = "all";
+  private readonly pluginInventoryCache = new Map<string, PluginInventoryRecord>();
+  private readonly pluginInventoryPending = new Set<string>();
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -314,6 +317,25 @@ export class ResourceHubView extends ItemView {
       this.query = search.value;
       this.renderResults();
     });
+    const installFilter = contentEl.createDiv({ cls: "v500-resource-industry-filter" });
+    installFilter.createEl("label", { text: "插件安装状态：" });
+    const installStatusSelect = installFilter.createEl("select", { attr: { "aria-label": "按本地插件安装状态筛选" } });
+    const installStatusOptions: Array<[typeof this.installStatusFilter, string]> = [
+      ["all", "全部状态"],
+      ["installed-enabled", "已安装 · 已启用"],
+      ["installed-disabled", "已安装 · 未启用"],
+      ["not-installed", "未安装"],
+      ["invalid", "安装异常"],
+      ["error", "状态读取失败"],
+      ["permission-required", "尚未授权检查"],
+    ];
+    for (const [value, label] of installStatusOptions) installStatusSelect.createEl("option", { value, text: label });
+    installStatusSelect.value = this.installStatusFilter;
+    installStatusSelect.addEventListener("change", () => {
+      this.installStatusFilter = installStatusSelect.value as typeof this.installStatusFilter;
+      this.renderResults();
+    });
+
 
     const nav = contentEl.createDiv({ cls: "v500-resource-hub-nav" });
     (Object.keys(labels) as ResourceType[]).forEach((type) => {
@@ -483,6 +505,25 @@ export class ResourceHubView extends ItemView {
     }
   }
 
+  private ensurePluginInventory(pluginId: string): void {
+    if (this.pluginInventoryCache.has(pluginId) || this.pluginInventoryPending.has(pluginId)) return;
+    this.pluginInventoryPending.add(pluginId);
+    void this.readPluginInventory(pluginId).then((inventory) => {
+      this.pluginInventoryCache.set(pluginId, inventory);
+      this.pluginInventoryPending.delete(pluginId);
+      this.renderResults();
+    }).catch((error) => {
+      this.pluginInventoryPending.delete(pluginId);
+      this.pluginInventoryCache.set(pluginId, {
+        status: "error",
+        version: null,
+        path: `${this.app.vault.configDir}/plugins/${pluginId}`,
+        detail: error instanceof Error ? error.message : "状态读取失败。",
+      });
+      this.renderResults();
+    });
+  }
+
   private renderResults(): void {
     const list = this.contentEl.querySelector(".v500-resource-hub-results") as HTMLDivElement | null;
     if (!list) return;
@@ -494,6 +535,16 @@ export class ResourceHubView extends ItemView {
       .filter((item) => this.selectedIndustry === "all" || (this.selectedIndustry === "金融与量化" ? item.industries.some((industry) => ["金融与量化", "金融量化", "加密资产"].includes(industry)) : item.industries.includes(this.selectedIndustry)))
       .filter((item) => this.selectedSubcategory === "all" || (item.subcategories || []).includes(this.selectedSubcategory))
       .filter((item) => !this.showFavorites || this.state.favorites.includes(item.id))
+      .filter((item) => {
+        if (item.type !== "plugin" || this.installStatusFilter === "all") return true;
+        const pluginId = item.id.slice("plugin-".length);
+        const inventory = this.pluginInventoryCache.get(pluginId);
+        if (!inventory) {
+          this.ensurePluginInventory(pluginId);
+          return false;
+        }
+        return inventory.status === this.installStatusFilter;
+      })
       .filter((item) => {
         if (!normalized) return true;
         const haystack = [item.name, item.summary, ...item.industries, ...item.tasks, ...(item.subcategories || [])].join(" ").toLowerCase();
@@ -582,7 +633,7 @@ export class ResourceHubView extends ItemView {
           text: "本地安装状态：正在检查…",
           cls: "setting-item-description",
         });
-        void this.readPluginInventory(pluginId).then((inventory) => {
+        const renderInventory = (inventory: PluginInventoryRecord): void => {
           const labels: Record<PluginInventoryRecord["status"], string> = {
             "permission-required": "尚未授权检查当前 Vault",
             "not-installed": "未安装",
@@ -615,9 +666,10 @@ export class ResourceHubView extends ItemView {
               }
             });
           }
-        }).catch((error) => {
-          inventoryStatus.setText("本地安装状态：检查失败 · " + (error instanceof Error ? error.message : "未知错误"));
-        });
+        };
+        const cachedInventory = this.pluginInventoryCache.get(pluginId);
+        if (cachedInventory) renderInventory(cachedInventory);
+        else this.ensurePluginInventory(pluginId);
       }
 
       const heading = card.createDiv({ cls: "v500-resource-card-heading" });

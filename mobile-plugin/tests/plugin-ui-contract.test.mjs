@@ -69,3 +69,13 @@ test("single-plugin install reports verified asset bytes and transaction stages"
   assert.match(view, /正在备份现有插件文件并提交安装/);
   assert.match(view, /备份已保留，插件启用状态未改变/);
 });
+
+test("resource hub filters plugin cards by consent-gated local installation status", () => {
+  const hub = read("../src/resource-hub.ts");
+  assert.match(hub, /按本地插件安装状态筛选/);
+  assert.match(hub, /installed-enabled/);
+  assert.match(hub, /installed-disabled/);
+  assert.match(hub, /not-installed/);
+  assert.match(hub, /pluginInventoryCache/);
+  assert.match(hub, /ensurePluginInventory/);
+});
