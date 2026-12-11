@@ -60,3 +60,12 @@ test("plugin batch and knowledge-base acquisition expose byte-based progress", (
   assert.match(knowledge, /plan\.progress\.value/);
   assert.match(knowledge, /totalDownloadedBytes/);
 });
+
+test("single-plugin install reports verified asset bytes and transaction stages", () => {
+  const view = read("../src/catalog-view.ts");
+  assert.match(view, /installProgress\.max = event\.totalBytes/);
+  assert.match(view, /event\.downloadedBytes/);
+  assert.match(view, /用户已确认；正在暂存/);
+  assert.match(view, /正在备份现有插件文件并提交安装/);
+  assert.match(view, /备份已保留，插件启用状态未改变/);
+});
