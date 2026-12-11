@@ -51,3 +51,11 @@ test("video source acquisition pins CORS-free per-file downloads to immutable co
   assert.match(source, /不会执行代码、安装插件/);
   assert.match(source, /entry\.fullName/);
 });
+
+test("video leaderboard keeps discovery available but disables buffered source import", () => {
+  const source = read("../src/automated-video-open-source-leaderboard.ts");
+  assert.match(source, /源码导入暂时关闭/);
+  assert.match(source, /const download = actions\.createEl\("button", \{ text: "源码导入暂不可用（安全限制）" \}\)/);
+  assert.match(source, /download\.disabled = true/);
+  assert.doesNotMatch(source, /为兼容桌面和移动端并限制内存占用/);
+});
