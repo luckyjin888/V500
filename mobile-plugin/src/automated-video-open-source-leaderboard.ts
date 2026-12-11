@@ -28,6 +28,9 @@ interface VideoEntry {
   category: string;
 }
 const CACHE_MS = 10 * 60 * 1000;
+const MIN_SEARCH_INTERVAL_MS = 60 * 1000;
+let lastSearchAt = 0;
+let inFlightSearch: Promise<VideoEntry[]> | null = null;
 const MAX_SOURCE_FILES = 500;
 const MAX_SOURCE_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_SOURCE_TOTAL_BYTES = 50 * 1024 * 1024;
@@ -105,6 +108,13 @@ function normalize(value: unknown): VideoEntry | null {
 
 export async function fetchAutomatedVideoTop100(forceRefresh = false): Promise<VideoEntry[]> {
   if (!forceRefresh && cache.length === 100 && Date.now() - cacheAt < CACHE_MS) return cache;
+  if (inFlightSearch) return inFlightSearch;
+  if (Date.now() - lastSearchAt < MIN_SEARCH_INTERVAL_MS) {
+    if (cache.length === 100) return cache;
+    throw new Error("GitHub 搜索刷新过于频繁；请至少间隔 60 秒再试。");
+  }
+  lastSearchAt = Date.now();
+  const pending = (async (): Promise<VideoEntry[]> => {
   // GitHub Search allows at most five boolean operators per query. Split the
   // broad discovery vocabulary into four bounded requests, then merge by repo.
   const queries = [
@@ -140,6 +150,13 @@ export async function fetchAutomatedVideoTop100(forceRefresh = false): Promise<V
   cache = entries;
   cacheAt = Date.now();
   return entries;
+  })();
+  inFlightSearch = pending;
+  try {
+    return await pending;
+  } finally {
+    if (inFlightSearch === pending) inFlightSearch = null;
+  }
 }
 
 export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
