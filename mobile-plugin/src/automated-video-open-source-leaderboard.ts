@@ -12,6 +12,9 @@ interface GithubVideoItem {
   license?: { spdx_id?: unknown; name?: unknown } | null;
 }
 interface GithubVideoPayload { items?: unknown; total_count?: unknown; incomplete_results?: unknown; }
+interface GithubRepository { default_branch: string; archived: boolean; }
+interface GitTreeEntry { path: string; type: string; mode: string; size?: number; sha: string; }
+interface GitTree { truncated: boolean; tree: GitTreeEntry[]; }
 interface VideoEntry {
   fullName: string;
   url: string;
@@ -25,8 +28,39 @@ interface VideoEntry {
   category: string;
 }
 const CACHE_MS = 10 * 60 * 1000;
-const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
+const MAX_SOURCE_FILES = 500;
+const MAX_SOURCE_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_SOURCE_TOTAL_BYTES = 50 * 1024 * 1024;
 const RESOURCE_ROOT = "V500/Resources/Automated-Video-Open-Source";
+const ALLOWED_SOURCE_EXTENSIONS = new Set([
+  ".md", ".mdx", ".txt", ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".xml",
+  ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".html", ".css", ".scss",
+  ".sh", ".bash", ".ps1", ".bat", ".cmd", ".go", ".rs", ".java", ".kt", ".swift",
+  ".c", ".h", ".cpp", ".hpp", ".cs", ".rb", ".php", ".sql", ".ipynb",
+]);
+const API_HEADERS = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+
+function isSafeSourcePath(path: string): boolean {
+  const parts = path.split("/");
+  return parts.length > 0 && parts.every((part) =>
+    Boolean(part) && part !== "." && part !== ".." && !/[\\:*?"<>|]/.test(part),
+  ) && !parts.some((part) => ["node_modules", ".git", "vendor", "dist", "build", "__pycache__"].includes(part.toLowerCase()));
+}
+
+function sourceExtension(path: string): string {
+  const name = path.split("/").pop() || "";
+  const dot = name.lastIndexOf(".");
+  return dot >= 0 ? name.slice(dot).toLowerCase() : "";
+}
+
+async function gitBlobSha(bytes: Uint8Array): Promise<string> {
+  const header = new TextEncoder().encode("blob " + bytes.byteLength + "\0");
+  const payload = new Uint8Array(header.byteLength + bytes.byteLength);
+  payload.set(header);
+  payload.set(bytes, header.byteLength);
+  const digest = await crypto.subtle.digest("SHA-1", payload);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 let cacheAt = 0;
 let cache: VideoEntry[] = [];
 
@@ -119,7 +153,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       cls: "setting-item-description",
     });
     this.contentEl.createEl("p", {
-      text: "下载会保存 ZIP 源码包到当前 Vault 的 V500/Resources/Automated-Video-Open-Source/，不会执行代码、安装插件或修改其他 Vault。模型权重、视频素材和依赖通常不包含在源码 ZIP 中。",
+      text: "获取源码会将可识别的代码、文档和配置文件保存到当前 Vault 的 V500/Resources/Automated-Video-Open-Source/。为兼容桌面和移动端并限制内存占用，V500 逐文件下载并校验 Git SHA-1；单文件最多 2 MB、最多 500 个文件、合计最多 50 MB。不会执行代码或安装插件；模型权重、视频素材和依赖不会自动下载。",
       cls: "setting-item-description",
     });
     const refresh = this.contentEl.createEl("button", { text: "刷新视频自动化排行榜" });
@@ -148,7 +182,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
           const link = actions.createEl("a", { text: "打开项目", href: entry.url });
           link.setAttribute("target", "_blank");
           link.setAttribute("rel", "noopener noreferrer");
-          const download = actions.createEl("button", { text: "下载到 V500 资源中心" });
+          const download = actions.createEl("button", { text: "获取源码到 V500" });
           download.addEventListener("click", () => { void this.downloadRepository(entry, download); });
         });
       } catch (error) {
@@ -164,82 +198,115 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
   }
 
   private async downloadRepository(entry: VideoEntry, button: HTMLButtonElement): Promise<void> {
+    const parts = entry.fullName.split("/");
+    const owner = parts[0];
+    const repo = parts[1];
     const safeName = entry.fullName.replace("/", "__").replace(/[^A-Za-z0-9_.-]/g, "_");
-    const filePath = RESOURCE_ROOT + "/" + safeName + "-" + new Date().toISOString().replace(/[:.]/g, "-") + ".zip";
+    const destination = RESOURCE_ROOT + "/" + safeName;
     const confirmed = window.confirm(
-      "下载 " + entry.fullName + " 的 GitHub ZIP 源码包到当前 Vault：\n"
-      + filePath + "\n\n许可证：" + entry.license + "。未识别许可证不代表允许再分发。下载后请先检查源码、模型权重来源与依赖；V500 不会执行或安装它。继续？",
+      "将从 GitHub 获取 " + entry.fullName + " 的可识别源码、文档和配置文件到当前 Vault：\n"
+      + destination + "\n\n许可证：" + entry.license + "。V500 不会自动下载模型权重、视频素材、依赖或大型二进制文件。"
+      + "仅保存受支持的文本文件，逐文件校验 Git SHA-1；单文件最多 2 MB、最多 500 个文件、合计最多 50 MB。"
+      + "不会执行代码、安装插件或修改其他 Vault。继续？",
     );
     if (!confirmed) return;
     button.disabled = true;
-    button.setText("下载中…");
+    button.setText("正在检查仓库…");
+    const createdDirectories: string[] = [];
+    const createdFiles: string[] = [];
     try {
-      const archiveUrl = "https://api.github.com/repos/" + entry.fullName + "/zipball";
-      // requestUrl buffers the entire response. Use the Web Streams API so the
-      // byte ceiling is enforced while receiving data, before the full archive
-      // can occupy memory or be written into the Vault.
-      const response = await fetch(archiveUrl, {
-        headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      const base = "https://api.github.com/repos/" + owner + "/" + repo;
+      const repositoryResponse = await requestUrl({ url: base, headers: API_HEADERS });
+      if (repositoryResponse.status !== 200) throw new Error("GitHub 仓库信息请求失败（HTTP " + repositoryResponse.status + "）。");
+      const repository = repositoryResponse.json as GithubRepository;
+      if (repository.archived || entry.archived) throw new Error("仓库已归档，停止自动获取源码。");
+      const treeResponse = await requestUrl({
+        url: base + "/git/trees/" + repository.default_branch.split("/").map(encodeURIComponent).join("/") + "?recursive=1",
+        headers: API_HEADERS,
       });
-      if (!response.ok) throw new Error("GitHub 下载返回 HTTP " + response.status);
-      const lengthHeader = response.headers.get("content-length");
-      const expectedBytes = lengthHeader ? Number(lengthHeader) : 0;
-      if (Number.isFinite(expectedBytes) && expectedBytes > MAX_ARCHIVE_BYTES) {
-        throw new Error("源码包超过 50 MB 安全上限；下载已在接收前阻止。");
+      if (treeResponse.status !== 200) throw new Error("GitHub 文件目录读取失败（HTTP " + treeResponse.status + "）。");
+      const tree = treeResponse.json as GitTree;
+      if (tree.truncated) throw new Error("GitHub 文件树不完整；为避免漏文件，已停止获取。");
+      const candidates = tree.tree.filter((file) =>
+        file.type === "blob" && file.mode === "100644" && isSafeSourcePath(file.path)
+        && ALLOWED_SOURCE_EXTENSIONS.has(sourceExtension(file.path)),
+      );
+      const files = candidates.filter((file) =>
+        Number.isSafeInteger(file.size) && (file.size || 0) >= 0 && (file.size || 0) <= MAX_SOURCE_FILE_BYTES,
+      );
+      const omittedLarge = candidates.length - files.length;
+      if (files.length === 0) throw new Error("仓库没有符合大小限制的受支持源码文件。");
+      if (files.length > MAX_SOURCE_FILES) throw new Error("受支持文件超过 " + MAX_SOURCE_FILES + " 个；请在 GitHub 页面查看完整仓库。");
+      const totalBytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
+      if (totalBytes > MAX_SOURCE_TOTAL_BYTES) throw new Error("源码文件合计超过 50 MB 安全上限；未开始下载。");
+      const adapter = this.app.vault.adapter;
+      if (await adapter.exists(destination)) throw new Error("目标目录已存在，为避免覆盖已取消获取：" + destination);
+      const progress = button.parentElement?.createEl("progress", { attr: { max: String(Math.max(totalBytes, 1)), value: "0" } });
+      const progressText = button.parentElement?.createEl("span", { text: "已检查 " + files.length + " 个文件，准备逐个下载和校验…" });
+      button.setText("正在获取源码…");
+      for (const directory of ["V500", "V500/Resources", RESOURCE_ROOT, destination]) {
+        if (!(await adapter.exists(directory))) {
+          await adapter.mkdir(directory);
+          createdDirectories.push(directory);
+        }
       }
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error("当前 Obsidian WebView 不支持安全的流式下载；未使用无上限缓冲方式回退。");
-      const chunks: Uint8Array[] = [];
       let downloadedBytes = 0;
-      const progress = button.parentElement?.createEl("progress", { attr: { max: "100" } });
-      const progressText = button.parentElement?.createEl("span", { text: "正在安全接收 ZIP…" });
-      if (!expectedBytes && progress) progress.removeAttribute("value");
-      try {
-        while (true) {
-          const part = await reader.read();
-          if (part.done) break;
-          if (!part.value) continue;
-          downloadedBytes += part.value.byteLength;
-          if (downloadedBytes > MAX_ARCHIVE_BYTES) {
-            await reader.cancel();
-            throw new Error("源码包超过 50 MB 安全上限；已在下载过程中停止。");
-          }
-          chunks.push(part.value);
-          if (expectedBytes > 0) {
-            if (progress) progress.value = Math.min(99, Math.floor(downloadedBytes / expectedBytes * 100));
-            progressText?.setText("下载中：" + (downloadedBytes / 1024 / 1024).toFixed(2) + " / " + (expectedBytes / 1024 / 1024).toFixed(2) + " MB");
-          } else {
-            progressText?.setText("已下载：" + (downloadedBytes / 1024 / 1024).toFixed(2) + " MB · 总大小未知");
+      let completedFiles = 0;
+      for (const file of files) {
+        const branchPath = repository.default_branch.split("/").map(encodeURIComponent).join("/");
+        const filePath = file.path.split("/").map(encodeURIComponent).join("/");
+        const raw = await requestUrl({
+          url: "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branchPath + "/" + filePath,
+          headers: { Accept: "application/octet-stream" },
+        });
+        if (raw.status !== 200) throw new Error("源码文件下载失败：" + file.path + "（HTTP " + raw.status + "）。");
+        const bytes = new Uint8Array(raw.arrayBuffer);
+        if (bytes.byteLength > MAX_SOURCE_FILE_BYTES || bytes.byteLength !== file.size) {
+          throw new Error("源码文件大小与 GitHub 文件树不一致或超过单文件限制：" + file.path);
+        }
+        if (await gitBlobSha(bytes) !== file.sha) throw new Error("Git SHA-1 校验失败：" + file.path);
+        let parent = destination;
+        for (const segment of file.path.split("/").slice(0, -1)) {
+          parent += "/" + segment;
+          if (!(await adapter.exists(parent))) {
+            await adapter.mkdir(parent);
+            createdDirectories.push(parent);
           }
         }
-      } catch (error) {
-        try { await reader.cancel(); } catch { /* stream already closed */ }
-        throw error;
+        const outputPath = destination + "/" + file.path;
+        createdFiles.push(outputPath);
+        await adapter.writeBinary(outputPath, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+        downloadedBytes += bytes.byteLength;
+        completedFiles += 1;
+        if (progress) progress.value = Math.min(downloadedBytes, totalBytes);
+        progressText?.setText("已下载并校验 " + completedFiles + "/" + files.length + " 个文件 · "
+          + downloadedBytes.toLocaleString() + "/" + totalBytes.toLocaleString() + " 字节");
       }
-      const archiveBuffer = new Uint8Array(downloadedBytes);
-      let offset = 0;
-      for (const chunk of chunks) {
-        archiveBuffer.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      if (progress) progress.value = 100;
-      progressText?.setText("下载完成：" + (downloadedBytes / 1024 / 1024).toFixed(2) + " MB · 正在校验 ZIP…");
-      const bytes = archiveBuffer;
-      if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error("下载内容不是有效 ZIP 文件。");
-      if (bytes.length > MAX_ARCHIVE_BYTES) throw new Error("源码包超过 50 MB 安全上限；请在 GitHub 页面手动查看。");
-      const adapter = this.app.vault.adapter;
-      for (const directory of ["V500", "V500/Resources", RESOURCE_ROOT]) {
-        if (!(await adapter.exists(directory))) await adapter.mkdir(directory);
-      }
-      if (await adapter.exists(filePath)) throw new Error("目标文件已存在，为避免覆盖已取消下载。");
-      await adapter.writeBinary(filePath, archiveBuffer.buffer.slice(archiveBuffer.byteOffset, archiveBuffer.byteOffset + archiveBuffer.byteLength) as ArrayBuffer);
-      new Notice("已保存视频自动化源码包：" + filePath, 8000);
-      button.setText("已下载到 V500");
+      const infoPath = destination + "/V500-SOURCE-INFO.md";
+      createdFiles.push(infoPath);
+      await adapter.write(infoPath,
+        "# " + entry.fullName + "\n\n- GitHub: " + entry.url + "\n- Branch: " + repository.default_branch
+        + "\n- Stars at lookup: " + entry.stars + "\n- License: " + entry.license
+        + "\n- Retrieved: " + new Date().toISOString() + "\n- Verified files: " + completedFiles
+        + "\n- Omitted oversized files: " + omittedLarge
+        + "\n\nV500 saved supported source, documentation, and configuration files only. It did not execute code or fetch model weights, media assets, dependencies, or large binary files.\n");
+      if (progress) progress.value = Math.max(totalBytes, 1);
+      progressText?.setText("源码获取完成：" + completedFiles + " 个文件 · " + (downloadedBytes / 1024 / 1024).toFixed(2)
+        + " MB · 跳过超大文件 " + omittedLarge + " 个。");
+      button.setText("源码已保存到 V500");
+      new Notice("已保存 " + completedFiles + " 个经过校验的源码文件：" + destination, 8000);
     } catch (error) {
+      const adapter = this.app.vault.adapter;
+      for (const file of createdFiles.reverse()) {
+        try { await adapter.remove(file); } catch { /* leave failed cleanup visible for manual recovery */ }
+      }
+      for (const directory of createdDirectories.reverse()) {
+        try { await adapter.rmdir(directory, false); } catch { /* preserve non-empty directories */ }
+      }
       const message = error instanceof Error ? error.message : "未知错误";
-      new Notice("下载失败：" + message, 10000);
+      new Notice("源码获取失败：" + message, 10000);
       button.disabled = false;
-      button.setText("下载到 V500 资源中心");
+      button.setText("获取源码到 V500");
     }
   }
 
