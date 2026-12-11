@@ -46,7 +46,7 @@ test("resource hub exposes consent-gated local plugin state and version inventor
   assert.match(hub, /本地安装状态/);
   assert.match(hub, /已安装 · 已启用/);
   assert.match(hub, /已安装 · 未启用/);
-  assert.match(hub, /复制插件安装目录路径/);
+  assert.match(hub, /复制插件完整安装路径/);
 });
 
 test("plugin batch and knowledge-base acquisition expose byte-based progress", () => {
