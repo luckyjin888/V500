@@ -41,12 +41,12 @@ test("resource hub exposes consent-gated local plugin state and version inventor
   const hub = read("../src/resource-hub.ts");
   assert.match(main, /community-plugins\.json/);
   assert.match(main, /enabledValue\.includes\(pluginId\)/);
-  assert.match(main, /vault\.adapter\.read\(manifestPath\)/);
+  assert.match(main, /adapter\.read\(manifestPath\)/);
   assert.match(main, /permission-required/);
   assert.match(hub, /本地安装状态/);
   assert.match(hub, /已安装 · 已启用/);
   assert.match(hub, /已安装 · 未启用/);
-  assert.match(hub, /复制插件完整安装路径/);
+  assert.match(hub, /复制插件目录相对路径/);
 });
 
 test("plugin batch and knowledge-base acquisition expose byte-based progress", () => {
