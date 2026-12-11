@@ -198,9 +198,18 @@ export default class CrossPlatformPluginManager extends Plugin {
         ? (stored as Record<string, unknown>).resourceHub as Partial<ResourceHubState> | undefined
         : undefined;
       const existing = this.app.workspace.getLeavesOfType(V500_RESOURCE_HUB_VIEW);
-      const leaf = existing[0] ?? this.app.workspace.getRightLeaf(true);
+      const currentRightLeaf = this.app.workspace.getRightLeaf(false);
+      const reusableRightLeaf = currentRightLeaf && existing.includes(currentRightLeaf)
+        ? currentRightLeaf
+        : null;
+      const leaf = reusableRightLeaf ?? this.app.workspace.getRightLeaf(true);
       if (!leaf) throw new Error("Obsidian could not create the V500 right sidebar leaf.");
       await leaf.setViewState({ type: V500_RESOURCE_HUB_VIEW, active: true });
+      if (!reusableRightLeaf) {
+        for (const previousLeaf of existing) {
+          if (previousLeaf !== leaf) previousLeaf.detach();
+        }
+      }
       this.app.workspace.revealLeaf(leaf);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
