@@ -68,6 +68,63 @@ async function gitBlobSha(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-1", payload);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
+
+/**
+ * Read a raw GitHub file as a bounded stream. Fail closed when streaming is
+ * unavailable: requestUrl buffers the complete response and cannot enforce
+ * a receive-time memory limit.
+ */
+async function readBoundedRawFile(url: string, maxBytes: number): Promise<Uint8Array> {
+  const response = await fetch(url, {
+    method: "GET",
+    headers: { Accept: "application/octet-stream" },
+    cache: "no-store",
+    redirect: "error",
+  });
+  if (!response.ok) throw new Error("源码文件下载失败（HTTP " + response.status + "）。");
+  if (!response.body || typeof response.body.getReader !== "function") {
+    throw new Error("当前 Obsidian 环境不支持安全的流式下载；为避免整文件进入内存，已停止下载。");
+  }
+  const contentLength = response.headers.get("content-length");
+  if (contentLength !== null) {
+    const declaredLength = Number(contentLength);
+    if (!Number.isSafeInteger(declaredLength) || declaredLength < 0 || declaredLength > maxBytes) {
+      await response.body.cancel();
+      throw new Error("源码文件声明大小超过单文件安全上限，已在读取前停止下载。");
+    }
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let receivedBytes = 0;
+  try {
+    while (true) {
+      const result = await reader.read();
+      if (result.done) break;
+      const chunk = result.value;
+      receivedBytes += chunk.byteLength;
+      if (receivedBytes > maxBytes) {
+        await reader.cancel("V500 per-file byte limit exceeded");
+        throw new Error("源码文件实际接收大小超过单文件安全上限，已中止下载。");
+      }
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    try { await reader.cancel(); } catch { /* stream already closed */ }
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(receivedBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  chunks.length = 0;
+  return bytes;
+}
 let cacheAt = 0;
 let cache: VideoEntry[] = [];
 
@@ -175,7 +232,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       cls: "setting-item-description",
     });
     this.contentEl.createEl("p", {
-      text: "获取源码会将可识别的代码、文档和配置文件保存到当前 Vault 的 V500/Resources/Automated-Video-Open-Source/。为兼容桌面和移动端并限制内存占用，V500 逐文件下载并校验 Git SHA-1；单文件最多 2 MB、最多 500 个文件、合计最多 50 MB。不会执行代码或安装插件；模型权重、视频素材和依赖不会自动下载。",
+      text: "获取源码会将可识别的代码、文档和配置文件保存到当前 Vault 的 V500/Resources/Automated-Video-Open-Source/。V500 使用可读流逐块接收源码，并在接收过程中执行单文件字节上限；不支持流式读取的环境会停止下载，不会退回整文件缓冲。每个文件下载后校验 Git SHA-1；单文件默认最多 2 MB（用户确认后最多 20 MB）、最多 500 个文件、合计最多 50 MB。不会执行代码或安装插件；模型权重、视频素材和依赖不会自动下载。",
       cls: "setting-item-description",
     });
     const refresh = this.contentEl.createEl("button", { text: "刷新视频自动化排行榜" });
@@ -339,18 +396,15 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       let completedFiles = 0;
       for (const file of files) {
         if (!/^[a-f0-9]{40}$/i.test(file.sha)) throw new Error("GitHub 返回了无效的不可变 Blob SHA：" + file.path);
-        // The tree and every raw-file URL are pinned to the same immutable
-        // commit. This keeps requestUrl CORS-free without downloading from a
-        // mutable branch that could replace a small file with a huge one.
-        const raw = await requestUrl({
-          url: "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + immutableCommitSha + "/"
-            + file.path.split("/").map(encodeURIComponent).join("/"),
-          headers: { Accept: "application/octet-stream" },
-        });
-        if (raw.status !== 200) throw new Error("源码文件下载失败：" + file.path + "（HTTP " + raw.status + "）。");
-        const bytes = new Uint8Array(raw.arrayBuffer);
-        if (bytes.byteLength > selectedPerFileLimit || bytes.byteLength !== file.size) {
-          throw new Error("源码文件大小与不可变提交中的文件树不一致或超过单文件限制：" + file.path);
+        // Pin every raw-file URL to the same immutable commit. Unlike
+        // requestUrl, fetch exposes a readable response stream so the byte
+        // limit is enforced while receiving data, before the whole file is
+        // buffered. Fail closed on environments without stream support.
+        const rawUrl = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + immutableCommitSha + "/"
+          + file.path.split("/").map(encodeURIComponent).join("/");
+        const bytes = await readBoundedRawFile(rawUrl, selectedPerFileLimit);
+        if (bytes.byteLength !== file.size) {
+          throw new Error("源码文件大小与不可变提交中的文件树不一致：" + file.path);
         }
         if (await gitBlobSha(bytes) !== file.sha) throw new Error("Git SHA-1 校验失败：" + file.path);
         let parent = destination;
