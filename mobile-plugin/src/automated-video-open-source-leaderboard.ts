@@ -278,7 +278,11 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
         + "单次最多 500 个文件、总量最多 50 MB。模型权重、视频素材和依赖不在本次源码导入范围内。\\n\\n"
         + "是否只下载上述符合条件的文件？",
       );
-      if (!downloadPlanConfirmed) return;
+      if (!downloadPlanConfirmed) {
+        button.disabled = false;
+        button.setText("获取源码到 V500");
+        return;
+      }
       const adapter = this.app.vault.adapter;
       if (await adapter.exists(destination)) throw new Error("目标目录已存在，为避免覆盖已取消获取：" + destination);
       const progress = button.parentElement?.createEl("progress", { attr: { max: String(Math.max(totalBytes, 1)), value: "0" } });
