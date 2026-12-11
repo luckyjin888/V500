@@ -165,10 +165,12 @@ export class KnowledgeBaseBatchImportModal extends Modal {
       for (let planIndex = 0; planIndex < plans.length; planIndex += 1) {
         const plan = plans[planIndex];
         if (cancelRequested) {
-          for (const remaining of plans.slice(planIndex)) {
+          const notStarted = plans.slice(planIndex);
+          for (const remaining of notStarted) {
             remaining.status.setText("用户取消；此知识库未开始导入。");
             remaining.progressText.setText("未开始。");
           }
+          skipped += notStarted.length;
           break;
         }
         const { source, owner, repo, branch, license, files, destination, status } = plan;
