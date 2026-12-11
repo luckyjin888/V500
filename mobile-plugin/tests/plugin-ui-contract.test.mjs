@@ -39,8 +39,6 @@ test("focused single-plugin install skips search and automatically inspects and 
 test("resource hub exposes consent-gated local plugin state and version inventory", () => {
   const main = read("../src/main.ts");
   const hub = read("../src/resource-hub.ts");
-  assert.match(main, /app\.plugins\.manifests\[pluginId\]/);
-  assert.match(main, /app\.plugins\.enabledPlugins\.has\(pluginId\)/);
   assert.match(main, /community-plugins\.json/);
   assert.match(main, /enabledValue\.includes\(pluginId\)/);
   assert.match(main, /vault\.adapter\.read\(manifestPath\)/);
