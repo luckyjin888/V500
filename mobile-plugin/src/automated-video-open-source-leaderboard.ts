@@ -46,8 +46,9 @@ const API_HEADERS = { Accept: "application/vnd.github+json", "X-GitHub-Api-Versi
 function isSafeSourcePath(path: string): boolean {
   const parts = path.split("/");
   return parts.length > 0 && parts.every((part) =>
-    Boolean(part) && part !== "." && part !== ".." && !/[\\:*?"<>|]/.test(part),
-  ) && !parts.some((part) => ["node_modules", ".git", "vendor", "dist", "build", "__pycache__"].includes(part.toLowerCase()));
+    Boolean(part) && part !== "." && part !== ".." && part.length <= 255 && !/[\\:*?"<>|]/.test(part),
+  ) && path.length <= 1024
+    && !parts.some((part) => ["node_modules", ".git", "vendor", "dist", "build", "__pycache__"].includes(part.toLowerCase()));
 }
 
 function sourceExtension(path: string): string {
@@ -85,7 +86,8 @@ function normalize(value: unknown): VideoEntry | null {
   if (typeof item.html_url !== "string") return null;
   let url: URL;
   try { url = new URL(item.html_url); } catch { return null; }
-  if (url.protocol !== "https:" || url.hostname !== "github.com") return null;
+  if (url.protocol !== "https:" || url.hostname !== "github.com"
+      || url.pathname.replace(/\\/$/, "") !== "/" + item.full_name) return null;
   const license = item.license && typeof item.license === "object"
     ? (typeof item.license.spdx_id === "string" && item.license.spdx_id !== "NOASSERTION"
       ? item.license.spdx_id
@@ -218,8 +220,8 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
     const parts = entry.fullName.split("/");
     const owner = parts[0];
     const repo = parts[1];
-    const safeName = entry.fullName.replace("/", "__").replace(/[^A-Za-z0-9_.-]/g, "_");
-    const destination = RESOURCE_ROOT + "/" + safeName;
+    const ownerDirectory = RESOURCE_ROOT + "/" + owner;
+    const destination = ownerDirectory + "/" + repo;
     const confirmed = window.confirm(
       "将从 GitHub 获取 " + entry.fullName + " 的可识别源码、文档和配置文件到当前 Vault：\n"
       + destination + "\n\n许可证：" + entry.license + "。V500 不会自动下载模型权重、视频素材、依赖或大型二进制文件。"
@@ -246,6 +248,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       if (tree.truncated) throw new Error("GitHub 文件树不完整；为避免漏文件，已停止获取。");
       const candidates = tree.tree.filter((file) =>
         file.type === "blob" && file.mode === "100644" && isSafeSourcePath(file.path)
+        && file.path !== "V500-SOURCE-INFO.md"
         && ALLOWED_SOURCE_EXTENSIONS.has(sourceExtension(file.path)),
       );
       const files = candidates.filter((file) =>
@@ -261,7 +264,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
       const progress = button.parentElement?.createEl("progress", { attr: { max: String(Math.max(totalBytes, 1)), value: "0" } });
       const progressText = button.parentElement?.createEl("span", { text: "已检查 " + files.length + " 个文件，准备逐个下载和校验…" });
       button.setText("正在获取源码…");
-      for (const directory of ["V500", "V500/Resources", RESOURCE_ROOT, destination]) {
+      for (const directory of ["V500", "V500/Resources", RESOURCE_ROOT, ownerDirectory, destination]) {
         if (!(await adapter.exists(directory))) {
           await adapter.mkdir(directory);
           createdDirectories.push(directory);
