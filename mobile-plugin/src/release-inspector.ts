@@ -40,12 +40,14 @@ interface GitHubRelease {
   assets?: unknown;
 }
 
+// Conservative metadata preflight limits. These reject oversized releases
+// before any binary asset request; they do not claim a streaming memory cap.
 const MAX_SIZES: Record<string, number> = {
   "manifest.json": 256 * 1024,
-  "main.js": 20 * 1024 * 1024,
-  "styles.css": 2 * 1024 * 1024,
+  "main.js": 4 * 1024 * 1024,
+  "styles.css": 1 * 1024 * 1024,
 };
-const MAX_TOTAL_SIZE = 25 * 1024 * 1024;
+const MAX_TOTAL_SIZE = 5 * 1024 * 1024;
 const SEMVER = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
