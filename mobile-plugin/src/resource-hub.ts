@@ -90,6 +90,9 @@ export interface ResourceHubState {
 const catalog = resourceData as ResourceCatalog;
 const plugins = (pluginData as PluginCatalog).plugins;
 
+// 用户指定的独立网站入口；网站账号与后台不属于 V500 插件本体。
+const INDEPENDENT_WEBSITE_URL = "http://jars.152.32.221.43.nip.io/";
+
 const labels: Record<ResourceType, string> = {
   all: "综合精选",
   plugin: "插件",
@@ -249,6 +252,13 @@ export class ResourceHubView extends ItemView {
     brandCopy.createEl("strong", { text: "V500" });
     brandCopy.createEl("span", { text: "数字资源中心" });
     const topActions = topbar.createDiv({ cls: "v500-top-actions" });
+    const website = topActions.createEl("button", { text: "独立网站入口", cls: "v500-btn v500-btn-soft" });
+    website.setAttribute("aria-label", "在浏览器中打开独立网站");
+    website.addEventListener("click", () => {
+      const win = this.containerEl.ownerDocument.defaultView;
+      if (win) win.open(INDEPENDENT_WEBSITE_URL, "_blank", "noopener,noreferrer");
+      else new Notice("请在浏览器中打开独立网站入口。");
+    });
     const updates = topActions.createEl("button", { text: "插件更新与版本管理", cls: "v500-btn v500-btn-primary" });
     updates.addEventListener("click", () => this.openPluginUpdates());
     const starsTop = topActions.createEl("button", { text: "GitHub 全球 Stars 前 100", cls: "v500-btn v500-btn-soft" });
