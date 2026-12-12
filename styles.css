@@ -318,3 +318,21 @@
   .v500-personal-actions button { flex:1 1 auto; }
   .v500-section-heading { align-items:flex-start; flex-direction:column; }
 }
+
+
+
+/* Shared dashboard treatment for all V500 dialogs and settings screens. */
+.v500-adminlte-modal { padding:clamp(12px,2vw,22px); }
+.v500-adminlte-modal h2,.v500-adminlte-modal h3 { margin:0 0 12px; font-weight:750; letter-spacing:-.02em; }
+.v500-adminlte-modal h2 { font-size:1.35rem; padding-bottom:12px; border-bottom:1px solid var(--background-modifier-border); }
+.v500-adminlte-modal h3 { font-size:1.05rem; }
+.v500-adminlte-modal p { line-height:1.55; }
+.v500-adminlte-modal button,.v500-settings-panel button { min-height:34px; padding:6px 12px; border-radius:8px; font-weight:600; }
+.v500-adminlte-modal input:not([type=checkbox]):not([type=radio]),.v500-adminlte-modal select,.v500-adminlte-modal textarea { border-radius:8px; }
+.v500-adminlte-modal progress { width:100%; height:10px; overflow:hidden; border-radius:999px; }
+.v500-adminlte-modal table { border-collapse:separate; border-spacing:0; overflow:hidden; border:1px solid var(--background-modifier-border); border-radius:10px; }
+.v500-adminlte-modal th { background:var(--background-secondary); font-weight:700; }
+.v500-adminlte-modal th,.v500-adminlte-modal td { padding:9px 11px; border-bottom:1px solid var(--background-modifier-border); }
+.v500-adminlte-modal .plugin-catalog-item,.v500-adminlte-modal .v500-batch-install-row,.v500-adminlte-modal .v500-github-top100-item { margin:10px 0; padding:13px; border:1px solid var(--background-modifier-border); border-radius:11px; background:var(--background-secondary); }
+.v500-settings-panel { max-width:900px; padding:8px 4px; }
+.v500-settings-panel .setting-item { padding:14px; margin:8px 0; border:1px solid var(--background-modifier-border); border-radius:11px; background:var(--background-secondary); }
