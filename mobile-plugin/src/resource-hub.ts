@@ -84,7 +84,6 @@ export interface ResourceHubState {
   ratings: Record<string, number>;
   notes: Record<string, string>;
   githubStats: Record<string, GithubStats>;
-  referralCode: string;
 }
 
 const catalog = resourceData as ResourceCatalog;
@@ -165,7 +164,6 @@ function normalizeState(value: Partial<ResourceHubState> | null | undefined): Re
     ratings: value?.ratings && typeof value.ratings === "object" ? value.ratings : {},
     notes: value?.notes && typeof value.notes === "object" ? value.notes : {},
     githubStats: value?.githubStats && typeof value.githubStats === "object" ? value.githubStats : {},
-    referralCode: typeof value?.referralCode === "string" && value.referralCode.trim() ? value.referralCode.trim().slice(0, 32) : "SP500",
   };
 }
 
@@ -497,7 +495,7 @@ export class ResourceHubView extends ItemView {
     const normalized = this.query.trim().toLowerCase();
     const matches = resourceRecords
       .filter((item) => this.selectedType === "all" || item.type === this.selectedType)
-      .filter((item) => this.selectedIndustry === "all" || (this.selectedIndustry === "金融与量化" ? item.industries.some((industry) => ["金融与量化", "金融量化", "加密资产"].includes(industry)) : item.industries.includes(this.selectedIndustry)))
+      .filter((item) => this.selectedIndustry === "all" || item.industries.includes(this.selectedIndustry))
       .filter((item) => this.selectedSubcategory === "all" || (item.subcategories || []).includes(this.selectedSubcategory))
       .filter((item) => !this.showFavorites || this.state.favorites.includes(item.id))
       .filter((item) => {
