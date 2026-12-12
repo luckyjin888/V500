@@ -16,6 +16,7 @@ export class V500SettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
+    containerEl.addClass("v500-settings-panel");
 
     new Setting(containerEl)
       .setName("V500 全生态资源中心")
