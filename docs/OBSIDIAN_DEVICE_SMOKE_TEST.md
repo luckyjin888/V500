@@ -1,52 +1,55 @@
 # V500 Obsidian Device Smoke Test
 
-Use a disposable test Vault on each device. Do not test installation, policy restore, or backup workflows in the user's primary Vault.
+Test each supported runtime separately in a disposable Vault. Never use the primary Vault for installation, restore, or destructive testing.
 
 ## Test package
 
-The package tested by the user was the V500 Obsidian test distribution (manifest version 0.1.0). CI artifacts are separate from the physical-device test package and do not replace device results.
+- Release candidate: V500 0.4.0
+- Root distribution files: `main.js`, `manifest.json`, `styles.css`
+- Minimum Obsidian version: 1.13.2
 
 ## Record before testing
 
-For each device, record:
-
 - Device model:
 - OS name and exact version:
+- Architecture:
 - Obsidian version:
-- V500 test package / manifest version:
-- Date:
-- Tester:
+- V500 version:
+- Date and tester:
+- Installation source and package checksum, if available:
 
-## Smoke-test checklist
+## Core user-interface checks
 
-- [ ] Install V500 only in the disposable test Vault using a trusted installation method for that platform.
-- [ ] Enable V500 and confirm Obsidian starts without a plugin error.
-- [ ] Open the command palette and run **Show current device platform**; confirm the reported platform is plausible.
-- [ ] Run **Open plugin compatibility catalogue**; confirm search, risk notes, and all five platform evidence labels render.
-- [ ] Select a catalogue entry and run **Check install eligibility**; unverified entries must remain blocked.
-- [ ] If network access is available, run **Inspect latest release** for a catalogue entry with an upstream URL. Confirm network failures are shown clearly and do not change Vault files.
-- [ ] Run **Preview shared plugin policy (read-only)** and confirm it does not modify files.
-- [ ] In the disposable Vault only, use **Manage shared plugin policy** to save a harmless test entry, create/inspect a backup, and restore it. Confirm the preview reflects the restored state.
-- [ ] Restart Obsidian and confirm V500 loads and the saved test state remains consistent.
-- [ ] Confirm the Vault's notes and unrelated plugin settings were not changed.
-- [ ] Capture any error text and screenshots; do not mark catalogue plugins/platforms verified without plugin-specific evidence.
+- [ ] Install and enable V500 in the disposable Vault; confirm Obsidian starts without plugin errors.
+- [ ] Open V500 from the ribbon and command palette.
+- [ ] Confirm the Binance referral banner remains prominent and separate from the resource catalogue.
+- [ ] Confirm the displayed default invitation code is SP500; verify the registration and Binance official verification links.
+- [ ] Check dashboard counts, category navigation, search, industry filter, sort, plugin inventory filter, and personal-status filter.
+- [ ] Search by name, task, license, price, maintenance status, and evidence text.
+- [ ] Add/remove favorites; set and clear personal usage status; set/clear a rating; add/edit/delete a private note.
+- [ ] Copy personal resource JSON and verify that it contains only the documented local resource preferences and referral code. Treat the clipboard content as private.
+- [ ] Compare up to four resources; confirm the top comparison control updates correctly and removing items works.
+- [ ] Resize the workspace and test narrow/mobile layouts, keyboard focus, and readable labels.
+
+## Plugin management safety checks
+
+- [ ] Review the current-Vault inventory consent explanation before granting access.
+- [ ] Confirm inventory reads only plugin folder names and manifest metadata plus the enabled-ID list; it does not read note bodies, plugin data.json, credentials, or other Vaults.
+- [ ] Confirm unknown or unverified platform evidence blocks installation.
+- [ ] On a disposable Vault, test a verified fixture only; confirm source, stable release, SHA-256, manifest, path, backup, staged write, read-back, and rollback behavior.
+- [ ] Confirm batch installation processes items sequentially and reports per-item outcomes.
+- [ ] Confirm plugin enablement state and private settings are not changed automatically.
+- [ ] Test corrupt downloads, digest mismatch, malformed manifest, path traversal, interrupted writes, backup failure, and rollback failure using test fixtures.
 
 ## Expected safety behavior
 
-The current bundled catalogue has no platform marked `verified`. Therefore third-party plugin installation should be blocked on every device. This is intentional until plugin-specific platform evidence is reviewed. Testing that V500 itself runs on a platform does not prove that every catalogue plugin is compatible there. Do not bypass the gate or manually edit the catalogue to force an install.
-
-The current adapter does not batch-install plugins, enable/disable/uninstall other plugins, back up arbitrary third-party settings, or synchronize plugin binaries/settings across devices.
+- CI success is not a physical-device certification.
+- Upstream claims and `isDesktopOnly=false` are not independent compatibility evidence.
+- A third-party plugin must not be marked `verified` without a recorded test for the exact platform and relevant version.
+- Unknown compatibility should remain blocked rather than being bypassed.
+- Installation may modify only the documented allowlisted runtime files; preserve plugin-private settings and unrelated Vault data.
+- The referral banner is a promotional link, not an endorsement or guarantee. Users should independently verify the destination.
 
 ## Results
 
-The project owner reported on 2026-12-04 that V500 testing was completed on all five target platform families. Exact device models, OS/Obsidian versions, test dates, and evidence links were not included in that report and must be added before these rows are treated as independently auditable Pass records.
-
-| Platform | Device / OS / Obsidian versions | Reported status | Evidence link / notes |
-| --- | --- | --- | --- |
-| macOS | Details pending | Completed per project-owner report (2026-12-04) | Device-level record not yet attached |
-| Windows | Details pending | Completed per project-owner report (2026-12-04) | Device-level record not yet attached |
-| iPhone / iOS | Details pending | Completed per project-owner report (2026-12-04) | Device-level record not yet attached |
-| iPad / iPadOS | Details pending | Completed per project-owner report (2026-12-04) | Device-level record not yet attached |
-| Android | Details pending | Completed per project-owner report (2026-12-04) | Device-level record not yet attached |
-
-Do not infer catalogue-plugin compatibility from these V500 adapter smoke-test reports. Keep catalogue evidence at `unknown` / `declared_unverified` until each plugin's compatibility is separately evidenced.
+Record exact device, OS, Obsidian and V500 versions, date, steps, screenshots/log references, pass/fail, limitations, and tester. Keep separate rows for macOS, Windows, iOS, iPadOS, and Android. Do not infer one platform's result from another platform's test.
