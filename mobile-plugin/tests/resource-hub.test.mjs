@@ -81,7 +81,7 @@ test("resource hub is the sole user-facing entry and plugin cards launch focused
   assert.match(hub, /币安邀请注册/);
   assert.match(hub, /币安官方核验/);
   assert.match(hub, /SP500/);
-  assert.match(hub, /bsmkweb\\.net/);
+  assert.match(hub, /bsmkweb\.net/);
   assert.match(hub, /official-verification/);
   assert.ok(hub.indexOf("v500-referral-banner") < hub.indexOf("v500-hero"), "referral banner must remain prominent above the hero search area");
   assert.match(hub, /noopener,noreferrer/);
