@@ -1,0 +1,202 @@
+.plugin-catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.plugin-catalog-item {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 0.85rem;
+}
+.plugin-catalog-platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.25rem 0.75rem;
+}
+.plugin-catalog-status {
+  margin: 0.15rem 0;
+  color: var(--text-muted);
+}
+.plugin-catalog-release {
+  margin-top: 0.5rem;
+}
+
+.v500-shared-policy-editor,
+.v500-shared-policy-preview,
+.v500-shared-policy-select {
+  width: 100%;
+}
+
+.v500-resource-hub-view {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--size-4-4);
+}
+
+.v500-referral-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  padding: 1rem;
+  margin: 0.8rem 0 1.1rem;
+  border: 1px solid var(--interactive-accent);
+  border-radius: var(--radius-l);
+  background: var(--background-secondary);
+}
+
+.v500-referral-copy { flex: 1 1 22rem; }
+.v500-referral-copy strong { color: var(--text-normal); font-size: var(--font-ui-medium); }
+.v500-referral-copy p { margin: 0.35rem 0 0; }
+.v500-referral-action { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.v500-referral-action code { font-size: 1.1em; padding: 0.45rem 0.65rem; border-radius: var(--radius-s); background: var(--background-primary); }
+.v500-button-primary { background: var(--interactive-accent) !important; color: var(--text-on-accent) !important; font-weight: 700; border-color: var(--interactive-accent) !important; }
+.v500-button-primary:hover { filter: brightness(1.08); }
+.v500-button-secondary { background: var(--background-secondary); color: var(--text-normal); }
+
+.v500-resource-hub-notice {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.v500-resource-hub-notice p {
+  margin-bottom: 0;
+}
+
+.v500-resource-hub-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.v500-resource-filter-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.v500-resource-hub-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.v500-resource-card {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 0.85rem;
+}
+
+.v500-resource-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.v500-resource-card-heading h4 {
+  margin: 0;
+}
+
+.v500-resource-type {
+  color: var(--text-muted);
+  font-size: var(--font-smaller);
+  white-space: nowrap;
+}
+
+.v500-resource-metadata,
+.v500-resource-actions,
+.v500-resource-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.v500-resource-metadata span {
+  color: var(--text-muted);
+  font-size: var(--font-smaller);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  padding: 0.15rem 0.4rem;
+}
+
+.v500-resource-card textarea {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.v500-resource-industry-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.v500-resource-industry-filter select {
+  min-width: 12rem;
+  max-width: 100%;
+}
+
+.v500-resource-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.v500-resource-compare-table th,
+.v500-resource-compare-table td {
+  border: 1px solid var(--background-modifier-border);
+  padding: 0.45rem;
+  min-width: 9rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+
+.v500-github-metrics {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 0.7rem;
+  margin-top: 0.7rem;
+}
+
+.v500-github-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.v500-github-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.4rem;
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+}
+
+.v500-github-metric span {
+  color: var(--text-muted);
+  font-size: var(--font-smaller);
+}
+
+.v500-github-metric strong {
+  overflow-wrap: anywhere;
+}
+
+
+/* V500 primary actions: keep installation actions visually prominent. */
+.v500-resource-bulk-actions button, .v500-resource-actions button { margin: 0.15rem; }
+.v500-resource-actions button:first-child,
+.v500-resource-bulk-actions button[class*="install"] { font-weight: 600; }
+.v500-resource-hub-view button { min-height: 2rem; }

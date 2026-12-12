@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "V500 Resource Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "catalog_version",
+    "generated_at",
+    "ranking_policy",
+    "disclaimer",
+    "resources"
+  ],
+  "properties": {
+    "catalog_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "ranking_policy": {
+      "const": "seed_editorial_order_not_a_quality_score"
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/resource"
+      }
+    }
+  },
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type",
+        "summary",
+        "official_url",
+        "source_url",
+        "industries",
+        "tasks",
+        "editorial_rank",
+        "rank_reason",
+        "license",
+        "pricing",
+        "maintenance_status",
+        "last_verified",
+        "evidence_status",
+        "catalogued_at",
+        "license_url"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "knowledge-base",
+            "obsidian-knowledge-base",
+            "open-source-project",
+            "ai-model-service",
+            "software-tool",
+            "workflow-agent",
+            "dataset",
+            "template-resource"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "official_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "industries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "editorial_rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rank_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string"
+        },
+        "pricing": {
+          "type": "string"
+        },
+        "maintenance_status": {
+          "type": "string"
+        },
+        "last_verified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "evidence_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalogued_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "license_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "subcategories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "github_snapshot": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "stars",
+            "forks",
+            "open_issues",
+            "watchers",
+            "created_at",
+            "updated_at",
+            "pushed_at",
+            "license",
+            "archived",
+            "latest_release",
+            "release_downloads",
+            "release_count_scanned",
+            "collected_at"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+            },
+            "stars": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "forks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "open_issues": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "watchers": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "pushed_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "license": {
+              "type": "string"
+            },
+            "archived": {
+              "type": "boolean"
+            },
+            "latest_release": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "release_downloads": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "release_count_scanned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "collected_at": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      }
+    }
+  }
+}
