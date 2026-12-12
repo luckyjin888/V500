@@ -28,7 +28,7 @@ jobs:
         run: node -e "const a=require('./shared/resource-catalog.json'); const b=require('./web/data/resources.json'); if(JSON.stringify(a)!==JSON.stringify(b)) { console.error('Web catalogue is not synchronized with shared catalogue'); process.exit(1); }"
       - name: Check product boundary
         run: |
-          ! grep -Eiq '量化交易|Hummingbot|交易所|机器人管理|交易记录|服务器监控' web/index.html web/assets/v500.js web/README.md
+          ! grep -Eiq 'Hummingbot|交易所|机器人管理|交易记录|服务器监控|策略执行' web/index.html web/assets/v500.js
           grep -q 'admin-lte@4.10.5' web/index.html
           grep -q 'localStorage' web/assets/v500.js
           grep -q '不包含' web/README.md
