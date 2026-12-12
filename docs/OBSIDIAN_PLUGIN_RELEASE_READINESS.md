@@ -1,118 +1,56 @@
 # V500 Obsidian Distribution — Release Readiness
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-12
 
-## Source-of-truth architecture
+## Source of truth
 
-- The product repository `luckyjin888/V500` remains the only product source of truth.
-- Obsidian runtime source stays in `mobile-plugin/`; the desktop Python manager remains in the repository root.
-- Root `manifest.json`, `versions.json`, `styles.css`, and GitHub Release assets form the Obsidian Community Plugin distribution surface.
-- The repository root exposes `npm run build` for the Community Directory scanner; it builds `mobile-plugin/src/main.ts` and assembles root `main.js`. The generated bundle is ignored by Git and is not committed to the product source.
-- The former adapter repository `ConsistentReturns/ObsidianPluginManager-ObsidianPlugin` remains private and is retained as migration/audit history. Its PR #1 is not merged.
+- `luckyjin888/V500` is the single product repository.
+- Obsidian runtime source is in `mobile-plugin/`; shared catalogues are in `shared/`.
+- Root `manifest.json`, `versions.json`, `styles.css`, and GitHub Release assets are the Community Plugin distribution surface.
+- The root `npm run build` assembles the distribution bundle from the TypeScript adapter.
+- The Python desktop manager remains a separate runtime form in the same repository.
 
-## A/B parity review
+## 0.4.0 scope
 
-The PR #1 adapter source was compared with V500's `mobile-plugin/src/`:
+- Native Obsidian resource hub with AdminLTE-inspired responsive layout.
+- Prominent Binance referral banner retained separately from resource discovery.
+- Cross-category resource catalogue, search, industry/category filters, and community activity snapshots.
+- Local favorites, personal usage status, ratings, private notes, and clipboard JSON export.
+- Search covers names, summaries, tasks, industries, license, pricing, maintenance, and evidence metadata.
+- Side-by-side comparison of up to four resources.
+- Current-Vault plugin inventory only after explicit consent.
+- Stable-release inspection, SHA-256 and manifest verification, staged installation, allowlisted file backup, read-back verification, and rollback attempts.
+- Sequential batch installation with per-plugin outcomes; plugins are not automatically enabled.
+- Shared plugin policy preview/save/backup/restore workflows.
 
-- 11 of 13 TypeScript files have identical Git blob hashes.
-- The two differing files are `catalog-view.ts` and `shared-policy-view.ts`. They contain path/layout-specific differences because V500 imports the catalogue from `../../shared/`, while the standalone adapter imports from `../shared/`. V500's versions are retained; they are not overwritten by B.
-- `main.ts`, install transaction modules, platform detection, release inspection/verification, shared-policy manager/write modules, and the bundled catalogue match.
-- B's CI, release automation, manifest validator, runtime API checker, styles, version mapping, and release-readiness documentation have been adapted to V500's directory and root distribution model rather than copied as a second source tree.
+## Explicit limitations
 
-## Current feature scope
+- Knowledge-base bulk download/import remains disabled because the current public download path cannot guarantee bounded memory use.
+- No global accounts, hosted public ratings, cross-user ranking aggregation, or hosted recommendation backend.
+- No third-party plugin enable/disable/uninstall workflow.
+- No backup or synchronization of arbitrary third-party plugin settings, credentials, or plugin-private data.
+- No cross-device synchronization of plugin binaries, private settings, or enablement state.
+- No claim of physical platform compatibility from CI alone.
 
-Implemented in the current adapter source (subject to CI and device verification):
+## Security gates
 
-- Obsidian lifecycle entry point and platform detection.
-- Searchable bundled plugin catalogue with platform evidence and risk notes.
-- Installation eligibility preflight.
-- GitHub latest stable release inspection.
-- SHA-256 digest and downloaded asset/manifest verification.
-- User-confirmed single-plugin staged installation with backups, read-back verification, rollback attempts, and temporary staging cleanup after success.
-- Current-Vault desired-plugin policy preview, edit, backup, and restore workflows.
+1. Use supported Obsidian APIs and the active Vault's configured `configDir`.
+2. Do not read note bodies, credentials, cookies, API keys, or third-party `data.json`.
+3. Require explicit consent before scanning current-Vault plugin inventory.
+4. Verify canonical source, stable release, manifest identity, compatibility evidence, asset digest, and destination path before writes.
+5. Stage files separately, back up only allowlisted runtime files, verify writes, and attempt conditional rollback.
+6. Stop on path, integrity, permission, backup, or rollback uncertainty.
+7. Never automatically enable a newly installed plugin.
+8. Treat user ratings, notes, and clipboard exports as private data.
+9. Keep Binance promotional content visible but clearly separate from V500 resource assessments.
 
-Not implemented in this adapter and must not be advertised as available:
+## Automated and physical verification
 
-- Complete product-wide ratings, reviews, popularity/reputation, detailed intelligence profiles, and side-by-side comparisons.
-- Batch installation UX.
-- Enable/disable/uninstall of other plugins.
-- Backup/restore of arbitrary third-party plugin settings.
-- Cross-device synchronization of plugin binaries, settings, credentials, or enablement state.
-- Management of other Vaults.
+- Run root release metadata validation and adapter verification.
+- Run CI on Windows, macOS, and Ubuntu.
+- Inspect every job for the exact release-candidate commit.
+- Build the final root distribution and validate the three release assets.
+- Complete `docs/OBSIDIAN_DEVICE_SMOKE_TEST.md` on each claimed platform.
+- Report CI and physical-device evidence separately.
 
-The generic product capabilities above remain owned by V500. Any missing reusable capability must be implemented in V500's shared core before an Obsidian-specific adapter is added.
-
-## Automated CI evidence
-
-For PR #25 head commit `2419e0aba7a7ee30b84a4fa3e2c799d6414cf1c0`, the latest GitHub Actions evidence checked on 2026-12-03 is:
-
-- **Tests** (run [47097133807](https://github.com/luckyjin888/V500/actions/runs/47097133807)): all 12 jobs passed. Obsidian adapter build/package passed on Ubuntu, macOS, and Windows; Python compile/catalogue/manifest/unit-test jobs passed for Python 3.10, 3.11, and 3.12 on Ubuntu, macOS, and Windows.
-- **Obsidian Plugin CI** (run [47097133673](https://github.com/luckyjin888/V500/actions/runs/47097133673)): Ubuntu and Windows jobs passed; macOS job was still queued at the time of review. Do not describe this workflow as fully passed until the macOS job completes successfully.
-- These are CI runner results. They do not replace physical device tests or prove compatibility with every OS release, architecture, or Obsidian build.
-
-## Platform evidence
-
-Use [the physical device smoke-test checklist](./OBSIDIAN_DEVICE_SMOKE_TEST.md) to record repeatable results on each target platform.
-
-| Platform | CI evidence | Physical Obsidian test | Release claim |
-| --- | --- | --- | --- |
-| Windows | Build and helper checks passed on windows-latest | Pending | Not verified |
-| macOS | Build and helper checks passed on macos-latest | Pending | Not verified |
-| iPhone / iOS | No iOS device CI; mobile runtime API checks only | Pending | Not verified |
-| iPad / iPadOS | No iPadOS device CI; mobile runtime API checks only | Pending | Not verified |
-| Android | No Android device CI; mobile runtime API checks only | Pending | Not verified |
-
-Record device model, OS version, Obsidian version, plugin version, exact test steps, and result before marking any platform verified. The manifest's `isDesktopOnly: false` is not a compatibility certification.
-
-## Version 1.0.0 acceptance gates
-
-Version 1.0.0 must not be tagged merely by changing a version string. All gates below must pass:
-
-1. The latest CI for the exact release candidate commit passes on Windows, macOS, and Ubuntu.
-2. Runtime source audit confirms no Node.js/Electron-only runtime dependency.
-3. Obsidian community metadata validator passes, the root `npm run build` command succeeds for Community Directory build verification, and release assets are generated reproducibly.
-4. Installation transaction tests cover corrupt downloads, digest mismatch, path traversal, interrupted writes, backup failure, rollback failure, and existing user data preservation.
-5. Physical smoke tests are completed on Windows, macOS, iPhone, iPad, and Android; unsupported capabilities are explicitly documented. Catalogue entries remain blocked until evidence is reviewed and recorded.
-6. Security review confirms all writes stay within the current Vault's allowed plugin path and require explicit user confirmation.
-7. README, LICENSE, manifest, versions map, and release notes accurately describe only implemented capabilities.
-8. Obsidian Community Directory automated checks pass before submission, including manifest, release assets, source code, and build verification. The display name must not include the Obsidian trademark or the word Plugin.
-
-Until these gates are evidenced, this is a release-candidate foundation, not a completed 1.0.0 and not an approved Community Plugin listing.
-
-## Official release process
-
-1. Update root and adapter version metadata together and update `versions.json`.
-2. Run `python tools/validate_obsidian_release.py`.
-3. Run the plugin CI and inspect all three desktop runner results.
-4. Create a Git tag exactly matching the root manifest version (for example `1.0.0`).
-5. The release workflow runs the repository-root build command and publishes `main.js`, `manifest.json`, and `styles.css`.
-6. Submit the public V500 repository through the Obsidian Community developer dashboard and resolve all automated review findings.
-7. Do not claim approval until Obsidian accepts the listing.
-
-No repository visibility changes, tag pushes, formal releases, PR merges, or Community Directory submissions are performed by this preparation workflow.
-
-
-## V500 0.2.0 resource hub candidate
-
-The 0.2.0 candidate adds a cross-category resource hub to the Obsidian adapter while preserving the existing plugin catalogue and safe-install flow.
-
-Candidate scope:
-- Bundled starter catalogue for knowledge bases, open-source projects, AI models/services, software tools, workflows/agents, datasets, and templates/resources; plugins are surfaced from the existing reviewed plugin catalogue.
-- Resource type and industry filters, search, official/source links, and comparison of up to four resources.
-- Type-specific evaluation criteria are displayed, but records remain “pending evaluation” until evidence-based reviews are completed.
-- Personal favorites, usage state, ratings, and notes are stored in V500's own plugin data for the current Vault only.
-- Personal ratings and notes are not uploaded or aggregated into public rankings.
-
-Release claims that are not permitted for this candidate:
-- Do not call the curated starter ordering a real-time, community, or objectively measured ranking.
-- Do not claim public reviews, cross-user reputation, global ranking aggregation, accounts, or a hosted recommendation backend.
-- Do not claim every resource's license, pricing, maintenance, or security has been independently verified. Unknown values remain unknown.
-- Do not claim CI runner success proves physical Obsidian compatibility on Windows, macOS, iOS, iPadOS, or Android.
-
-Acceptance for 0.2.0:
-1. Root and adapter manifests, package version, and `versions.json` must agree.
-2. Resource catalogue validator and Python tests must pass.
-3. Obsidian adapter typecheck, UI contract tests, build, package, and runtime boundary checks must pass.
-4. Root Community Directory bundle build and metadata validation must pass.
-5. Release assets must contain `main.js`, `manifest.json`, and `styles.css`.
-6. Physical device tests remain a separate evidence requirement; do not infer them from CI.
+A GitHub Release is not the same as approval in the Obsidian Community Plugin Directory. Do not claim directory approval unless independently confirmed.
