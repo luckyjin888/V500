@@ -33,7 +33,7 @@ class ResourceCatalogTests(unittest.TestCase):
 
     def test_github_snapshot_metrics_are_non_negative_and_timestamped(self):
         snapshots = [item["github_snapshot"] for item in self.catalog["resources"] if item.get("github_snapshot")]
-        self.assertGreaterEqual(len(snapshots), 15)
+        self.assertGreaterEqual(len(snapshots), 14)
         for snapshot in snapshots:
             self.assertGreaterEqual(snapshot["stars"], 0)
             self.assertGreaterEqual(snapshot["release_downloads"], 0)
@@ -62,13 +62,15 @@ class ResourceCatalogTests(unittest.TestCase):
         target["github_snapshot"]["watchers"] = None
         self.assertEqual(validator.validate(candidate), [])
 
-    def test_quantitative_finance_resources_are_present_and_license_uncertainty_is_explicit(self):
+    def test_quantitative_trading_resources_are_excluded_from_v500(self):
         by_id = {item["id"]: item for item in self.catalog["resources"]}
-        for resource_id in ("quant-backtesting-py", "quant-vectorbt", "quant-quantlib", "quant-freqtrade", "quant-ccxt"):
-            self.assertIn(resource_id, by_id)
-            self.assertIn("金融量化", by_id[resource_id]["industries"])
-        self.assertIn("NOASSERTION", by_id["quant-vectorbt"]["license"])
-        self.assertIn("NOASSERTION", by_id["quant-quantlib"]["license"])
+        excluded_ids = ("oss-lean", "quant-backtesting-py", "quant-vectorbt", "quant-quantlib", "quant-freqtrade", "quant-ccxt")
+        for resource_id in excluded_ids:
+            self.assertNotIn(resource_id, by_id)
+        serialized = str(self.catalog).lower()
+        self.assertNotIn("金融量化", serialized)
+        self.assertNotIn("量化回测", serialized)
+        self.assertNotIn("algorithmic trading", serialized)
 
     def test_http_and_malformed_urls_are_rejected(self):
         for value in ("http://example.com", "javascript:alert(1)", "https:///missing-host", "https://example.com:abc", "https://example.com:65536"):
