@@ -77,7 +77,13 @@ test("resource hub is the sole user-facing entry and plugin cards launch focused
   assert.match(main, /getRightLeaf\(true\)/);
   assert.doesNotMatch(main, /getLeaf\("tab"\)/);
   assert.match(hub, /extends ItemView/);
-  assert.doesNotMatch(hub, /SP500|v500-referral-banner|浏览量化交易资源|bsmkweb\.net|币安官方核验|official-verification/);
+  assert.match(hub, /v500-referral-banner/);
+  assert.match(hub, /币安邀请注册/);
+  assert.match(hub, /币安官方核验/);
+  assert.match(hub, /SP500/);
+  assert.match(hub, /bsmkweb\\.net/);
+  assert.match(hub, /official-verification/);
+  assert.ok(hub.indexOf("v500-referral-banner") < hub.indexOf("v500-hero"), "referral banner must remain prominent above the hero search area");
   assert.match(hub, /noopener,noreferrer/);
   assert.doesNotMatch(main, /open-plugin-compatibility-catalogue/);
   assert.match(settings, /打开资源中心/);
