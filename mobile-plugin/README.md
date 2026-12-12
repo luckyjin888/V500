@@ -4,19 +4,18 @@ V500 is the Obsidian runtime adapter of the single V500 product. The main reposi
 
 - Plugin ID: `cross-platform-manager`
 - Display name: `V500`
-- Current release version: `0.3.1`
+- Current release version: `0.3.4`
 - License: GPL-3.0-only
 
 ## Features in this adapter
 
-- Open the V500 cross-category resource hub from the left ribbon, Settings, or command palette in a native Obsidian workspace tab (ItemView), not a modal window.
-- Display the owner-provided invitation code `SP500` in a top-of-page referral banner, with a copy action and a registration link supplied by the user (`https://www.bsmkweb.net/register?ref=SP500`). The supplied registration entry uses `bsmkweb.net`, which differs from the commonly recognized `binance.com` main-site domain. Referral links may use dedicated entry or redirect domains; a different domain alone does not establish whether a link is genuine. The banner links directly to Binance's official Binance Verify page so users can check the domain and should rely on the official result and final registration page. The banner makes no promise of rewards or trading returns and does not claim Binance endorsement.
+- Open the V500 cross-category resource hub from the left ribbon, Settings, or command palette in a native Obsidian workspace tab (ItemView), not a modal window.\n- Keep the owner's Binance referral banner prominently at the top of the resource hub, separate from the resource catalogue, with an editable invitation code, registration link, official verification link, and copy-code action.
 - Browse a starter catalogue of knowledge bases, dedicated Obsidian Vaults (with subcategories), open-source projects, AI models/services, software tools, workflows/agents, datasets, and templates/resources.
 - View dated GitHub Stars, Forks, open Issues/PRs, latest Release, Release asset downloads (up to the latest 100 releases), license, archive status, and repository timestamps.
 - Refresh GitHub metrics on demand through Obsidian's public requestUrl API; cache the result in V500's own Vault-local plugin data and sort by Stars, Release downloads, or recent pushes.
 - Browse the existing plugin catalogue as one resource domain without removing its dedicated compatibility and safe-install workflow.
 - Filter resources by type and industry, and search names, summaries, industries, and tasks.
-- View industry-specific resource lists for available sectors such as video production, software development, finance, knowledge management, research, design, and CAD/engineering.
+- View industry-specific resource lists across software development, video production, knowledge management, research, design, and CAD/engineering.
 - View official/source links, editorial ordering rationale, type-specific V500 evaluation criteria, evidence status, and explicit unknown values for license, pricing, and maintenance where these have not been reviewed.
 - Compare up to four selected resources side by side using available metadata; missing or unverified values are not inferred.
 - Save local favorites, usage status, personal 1–5 ratings, and private notes in V500's own plugin data for the current Vault.

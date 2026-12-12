@@ -48,7 +48,7 @@ test("resource hub keeps personal ratings and notes local to V500 plugin data", 
   assert.match(hub, /行业筛选/);
   assert.match(hub, /selectedIndustry/);
   assert.match(hub, /item\.industries\.includes/);
-  assert.match(hub, /金融与量化/);
+  assert.doesNotMatch(hub, /金融与量化|量化交易|QuantitativeOpenSourceLeaderboardModal/);
   assert.match(hub, /renderComparison/);
   assert.match(hub, /我的资源库/);
   assert.match(hub, /this\.showFavorites/);
@@ -77,14 +77,13 @@ test("resource hub is the sole user-facing entry and plugin cards launch focused
   assert.match(main, /getRightLeaf\(true\)/);
   assert.doesNotMatch(main, /getLeaf\("tab"\)/);
   assert.match(hub, /extends ItemView/);
-  assert.match(hub, /SP500/);
   assert.match(hub, /v500-referral-banner/);
-  assert.match(hub, /浏览量化交易资源/);
-  assert.match(hub, /https:\/\/www\.bsmkweb\.net\/register\?ref=/);
-  assert.match(hub, /打开注册页面/);
+  assert.match(hub, /币安邀请注册/);
   assert.match(hub, /币安官方核验/);
+  assert.match(hub, /SP500/);
+  assert.match(hub, /bsmkweb\.net/);
   assert.match(hub, /official-verification/);
-  assert.match(hub, /域名不同本身不能单独判断真伪/);
+  assert.ok(hub.indexOf("v500-referral-banner") < hub.indexOf("v500-hero"), "referral banner must remain prominent above the hero search area");
   assert.match(hub, /noopener,noreferrer/);
   assert.doesNotMatch(main, /open-plugin-compatibility-catalogue/);
   assert.match(settings, /打开资源中心/);
@@ -125,7 +124,7 @@ test("personal resource library can show only the current Vault's favorites", ()
 test("resource hub exposes a live GitHub Stars top-100 leaderboard", () => {
   const hub = read("../src/resource-hub.ts");
   const leaderboard = read("../src/github-stars-leaderboard.ts");
-  assert.match(hub, /查看 GitHub 全球 Stars 前 100/);
+  assert.match(hub, /GitHub 全球 Stars 前 100/);
   assert.match(hub, /GithubStarsLeaderboardModal/);
   assert.match(leaderboard, /sort=stars&order=desc&per_page=100/);
   assert.match(leaderboard, /slice\(0, 100\)/);
@@ -143,4 +142,23 @@ test("resource hub exposes the installed-plugin version dashboard as an internal
   assert.match(main, /new PluginVersionManagerModal/);
   assert.match(manager, /扫描当前 Vault/);
   assert.match(manager, /检查全部已登记插件的最新稳定版本/);
+});
+
+
+test("V500 native UI uses a responsive dashboard layout and excludes quantitative trading UI", () => {
+  const hub = read("../src/resource-hub.ts");
+  const styles = read("../../styles.css");
+  assert.match(hub, /v500-topbar/);
+  assert.match(hub, /v500-hero/);
+  assert.match(hub, /v500-stat-grid/);
+  assert.match(hub, /v500-quick-actions/);
+  assert.match(hub, /v500-toolbar/);
+  assert.match(styles, /\.v500-stat-grid/);
+  assert.match(styles, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles, /@media \(max-width:650px\)/);
+    assert.doesNotMatch(hub, /量化交易|QuantitativeOpenSourceLeaderboardModal|浏览量化交易资源/);
+  assert.match(hub, /v500-referral-banner/);
+  assert.match(hub, /币安邀请注册/);
+  assert.match(hub, /v500-referral-banner/);
+  assert.match(hub, /币安邀请注册/);
 });

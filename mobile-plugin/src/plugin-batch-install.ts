@@ -25,6 +25,7 @@ export class PluginBatchInstallModal extends Modal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.empty();
+    contentEl.addClass("v500-adminlte-modal");
     contentEl.createEl("h2", { text: "V500 批量安装插件" });
     contentEl.createEl("p", { text: `已选择 ${this.selectedIds.length} 个插件。V500 将按顺序逐个检查稳定 Release、平台证据、版本锁定、SHA-256 和 manifest；每个插件独立备份和提交。失败项不会阻止后续项目。插件私有设置、data.json 和启用状态不会被修改。`, cls: "setting-item-description" });
     const runtimeAtOpen = detectRuntimePlatform();

@@ -3,7 +3,6 @@ import resourceData from "../../shared/resource-catalog.json";
 import pluginData from "../../shared/plugin-catalog.json";
 import { GithubStarsLeaderboardModal } from "./github-stars-leaderboard";
 import { AutomatedVideoOpenSourceLeaderboardModal } from "./automated-video-open-source-leaderboard";
-import { QuantitativeOpenSourceLeaderboardModal } from "./quantitative-open-source-leaderboard";
 import { KnowledgeBaseBatchImportModal } from "./knowledge-base-batch-import";
 
 type ResourceType =
@@ -166,7 +165,9 @@ function normalizeState(value: Partial<ResourceHubState> | null | undefined): Re
     ratings: value?.ratings && typeof value.ratings === "object" ? value.ratings : {},
     notes: value?.notes && typeof value.notes === "object" ? value.notes : {},
     githubStats: value?.githubStats && typeof value.githubStats === "object" ? value.githubStats : {},
-    referralCode: typeof value?.referralCode === "string" && value.referralCode.trim() ? value.referralCode.trim().slice(0, 32) : "SP500",
+    referralCode: typeof value?.referralCode === "string" && value.referralCode.trim()
+      ? value.referralCode.trim().slice(0, 32)
+      : "SP500",
   };
 }
 
@@ -238,184 +239,189 @@ export class ResourceHubView extends ItemView {
   private render(): void {
     const { contentEl } = this;
     contentEl.empty();
-    contentEl.createEl("h2", { text: "V500 全生态资源中心" });
+    contentEl.addClass("v500-shell");
+
+    const topbar = contentEl.createDiv({ cls: "v500-topbar" });
+    const brand = topbar.createDiv({ cls: "v500-brand" });
+    brand.createDiv({ cls: "v500-brand-mark", text: "V" });
+    const brandCopy = brand.createDiv({ cls: "v500-brand-copy" });
+    brandCopy.createEl("strong", { text: "V500" });
+    brandCopy.createEl("span", { text: "数字资源中心" });
+    const topActions = topbar.createDiv({ cls: "v500-top-actions" });
+    const updates = topActions.createEl("button", { text: "插件更新与版本管理", cls: "v500-btn v500-btn-primary" });
+    updates.addEventListener("click", () => this.openPluginUpdates());
+    const starsTop = topActions.createEl("button", { text: "GitHub 全球 Stars 前 100", cls: "v500-btn v500-btn-soft" });
+    starsTop.addEventListener("click", () => new GithubStarsLeaderboardModal(this.app).open());
+    const videoTop = topActions.createEl("button", { text: "自动化视频开源 Top 100", cls: "v500-btn v500-btn-soft" });
+    videoTop.addEventListener("click", () => new AutomatedVideoOpenSourceLeaderboardModal(this.app).open());
+    const compareTop = topActions.createEl("button", { text: `资源对比 ${this.compareIds.length}/4`, cls: "v500-btn v500-btn-soft" });
+    compareTop.addEventListener("click", () => { this.showComparison = !this.showComparison; this.render(); });
+
+    // 保留项目维护者的币安邀请推广入口；与量化资源目录完全分离。
     const referral = contentEl.createDiv({ cls: "v500-referral-banner" });
     const referralCopy = referral.createDiv({ cls: "v500-referral-copy" });
-    referralCopy.createEl("strong", { text: "量化交易资源 · 注册邀请" });
-    referralCopy.createEl("p", { text: "探索量化研究、策略回测、风险管理与加密资产工具。邀请码由项目维护者提供；交易存在风险，不保证收益。", cls: "setting-item-description" });
+    referralCopy.createEl("strong", { text: "币安邀请注册 · 项目推广入口" });
+    referralCopy.createEl("p", { text: "通过邀请入口注册前，请先在币安官方验证页面核验注册链接。数字资产交易有风险，请独立判断。" });
     const referralAction = referral.createDiv({ cls: "v500-referral-action" });
-    const referralCodeInput = referralAction.createEl("input", { type: "text", placeholder: "输入你的邀请码", attr: { "aria-label": "注册邀请码", maxlength: "32" } });
+    const referralCodeInput = referralAction.createEl("input", {
+      type: "text",
+      placeholder: "邀请码",
+      attr: { "aria-label": "币安邀请邀请码", maxlength: "32" },
+    });
     referralCodeInput.value = this.state.referralCode;
     referralCodeInput.addEventListener("change", async () => {
-      this.state.referralCode = referralCodeInput.value.trim().slice(0, 32);
+      this.state.referralCode = referralCodeInput.value.trim().slice(0, 32) || "SP500";
+      referralCodeInput.value = this.state.referralCode;
       await this.persist();
     });
-    const openRegistration = referralAction.createEl("button", { text: "打开注册页面" });
-    openRegistration.addClass("v500-button-primary");
+    const openRegistration = referralAction.createEl("button", { text: "币安邀请注册", cls: "v500-button-primary" });
     openRegistration.addEventListener("click", () => {
       const registrationUrl = `https://www.bsmkweb.net/register?ref=${encodeURIComponent(this.state.referralCode)}`;
       const win = this.containerEl.ownerDocument.defaultView;
       if (win) win.open(registrationUrl, "_blank", "noopener,noreferrer");
-      else new Notice("当前环境无法打开外部注册页面，请复制邀请码后手动访问。");
+      else new Notice("请在浏览器中打开币安邀请注册入口。");
     });
-    const verifyReferral = referralAction.createEl("button", { text: "币安官方核验" });
-    verifyReferral.addClass("v500-button-secondary");
+    const verifyReferral = referralAction.createEl("button", { text: "币安官方核验", cls: "v500-button-secondary" });
     verifyReferral.addEventListener("click", () => {
       const win = this.containerEl.ownerDocument.defaultView;
       if (win) win.open("https://www.binance.com/en/official-verification", "_blank", "noopener,noreferrer");
-      else new Notice("请在浏览器中打开币安官方验证页面：https://www.binance.com/en/official-verification");
     });
-    const copyReferral = referralAction.createEl("button", { text: "复制邀请码" });
-    copyReferral.addClass("v500-button-secondary");
+    const copyReferral = referralAction.createEl("button", { text: "复制邀请码", cls: "v500-button-secondary" });
     copyReferral.addEventListener("click", () => {
+      const code = this.state.referralCode;
       const clipboard = this.containerEl.ownerDocument.defaultView?.navigator.clipboard;
-      if (clipboard?.writeText) void clipboard.writeText(this.state.referralCode).then(() => new Notice(`邀请码 ${this.state.referralCode} 已复制。`)).catch(() => new Notice("复制失败，请手动输入 SP500。"));
-      else new Notice(`请手动输入邀请码：${this.state.referralCode}`);
+      if (clipboard?.writeText) {
+        void clipboard.writeText(code).then(() => new Notice(`邀请码 ${code} 已复制。`))
+          .catch(() => new Notice(`请手动复制邀请码：${code}`));
+      } else new Notice(`请手动复制邀请码：${code}`);
     });
-    const quantShortcut = referralAction.createEl("button", { text: "浏览量化交易资源" });
-    quantShortcut.addClass("v500-button-secondary");
-    quantShortcut.addEventListener("click", () => { this.selectedType = "all"; this.selectedIndustry = "金融与量化"; this.showFavorites = false; this.render(); });
-    referralCopy.createEl("p", { text: "此注册链接由项目维护者提供，使用 bsmkweb.net 作为邀请注册入口，与常见的 binance.com 主站域名不同。邀请推广链接可能使用专门入口或跳转域名；域名不同本身不能单独判断真伪。请点击“币安官方核验”，在 Binance Verify 中查询 bsmkweb.net，并以官方核验结果及最终注册页面为准。", cls: "setting-item-description" });
-    const compareButton = contentEl.createEl("button", {
-      text: `对比已选资源（${this.compareIds.length}）`,
-    });
-    compareButton.addEventListener("click", () => {
-      this.showComparison = !this.showComparison;
-      this.render();
-    });
+
     if (this.showComparison) {
+      const hero = contentEl.createDiv({ cls: "v500-page-heading" });
+      hero.createEl("span", { text: "个人工作区", cls: "v500-eyebrow" });
+      hero.createEl("h2", { text: "资源对比" });
       this.renderComparison();
       return;
     }
-    contentEl.createEl("p", {
-      text: "发现插件、知识库、开源项目、AI 模型、软件工具、工作流、数据集与模板。",
-      cls: "setting-item-description",
-    });
 
-    const pluginUpdatesButton = contentEl.createEl("button", { text: "插件更新与版本管理" });
-    pluginUpdatesButton.addEventListener("click", () => this.openPluginUpdates());
-
-    const githubLeaderboardButton = contentEl.createEl("button", { text: "查看 GitHub 全球 Stars 前 100" });
-    githubLeaderboardButton.addEventListener("click", () => new GithubStarsLeaderboardModal(this.app).open());
-
-    const quantitativeLeaderboardButton = contentEl.createEl("button", { text: "全球量化开源项目 Stars Top 100" });
-    quantitativeLeaderboardButton.addEventListener("click", () => new QuantitativeOpenSourceLeaderboardModal(this.app).open());
-
-    const videoLeaderboardButton = contentEl.createEl("button", { text: "全球自动化视频开源项目 Stars Top 100" });
-    videoLeaderboardButton.addEventListener("click", () => new AutomatedVideoOpenSourceLeaderboardModal(this.app).open());
-
-    const notice = contentEl.createDiv({ cls: "v500-resource-hub-notice" });
-    notice.createEl("strong", { text: "排行榜说明" });
-    notice.createEl("p", {
-      text: catalog.disclaimer,
-      cls: "setting-item-description",
-    });
-
-    const search = contentEl.createEl("input", {
+    const hero = contentEl.createDiv({ cls: "v500-hero" });
+    const heroCopy = hero.createDiv({ cls: "v500-hero-copy" });
+    heroCopy.createEl("span", { text: "发现 · 评估 · 管理", cls: "v500-eyebrow" });
+    heroCopy.createEl("h2", { text: "探索值得使用的数字资源" });
+    heroCopy.createEl("p", { text: "从插件、知识库到开源项目与 AI 工具，在一个地方发现、筛选、比较并整理你的资源。" });
+    const heroSearch = hero.createDiv({ cls: "v500-hero-search" });
+    const search = heroSearch.createEl("input", {
       type: "search",
-      placeholder: "搜索名称、用途、行业或任务",
+      placeholder: "搜索资源名称、用途、行业或任务…",
       attr: { "aria-label": "搜索 V500 资源" },
     });
     search.value = this.query;
-    search.addEventListener("input", () => {
-      this.query = search.value;
-      this.renderResults();
-    });
-    const installFilter = contentEl.createDiv({ cls: "v500-resource-industry-filter" });
-    installFilter.createEl("label", { text: "插件安装状态：" });
-    const installStatusSelect = installFilter.createEl("select", { attr: { "aria-label": "按本地插件安装状态筛选" } });
-    const installStatusOptions: Array<["all" | PluginInventoryRecord["status"], string]> = [
-      ["all", "全部状态"],
-      ["installed-enabled", "已安装 · 已启用"],
-      ["installed-disabled", "已安装 · 未启用"],
-      ["not-installed", "未安装"],
-      ["invalid", "安装异常"],
-      ["error", "状态读取失败"],
-      ["permission-required", "尚未授权检查"],
+    search.addEventListener("input", () => { this.query = search.value; this.renderResults(); });
+    const searchHint = heroSearch.createEl("span", { text: "输入关键词即时筛选" });
+    searchHint.addClass("v500-search-hint");
+
+    const stats = contentEl.createDiv({ cls: "v500-stat-grid" });
+    const pluginCount = resourceRecords.filter((item) => item.type === "plugin").length;
+    const knowledgeCount = resourceRecords.filter((item) => item.type === "knowledge-base" || item.type === "obsidian-knowledge-base").length;
+    const statItems = [
+      { label: "资源总数", value: String(resourceRecords.length), icon: "▦", tone: "blue" },
+      { label: "插件目录", value: String(pluginCount), icon: "◇", tone: "violet" },
+      { label: "知识库", value: String(knowledgeCount), icon: "▤", tone: "green" },
+      { label: "我的收藏", value: String(this.state.favorites.length), icon: "☆", tone: "amber" },
     ];
-    for (const [value, label] of installStatusOptions) installStatusSelect.createEl("option", { value, text: label });
-    installStatusSelect.value = this.installStatusFilter;
-    installStatusSelect.addEventListener("change", () => {
-      this.installStatusFilter = installStatusSelect.value as typeof this.installStatusFilter;
-      this.renderResults();
-    });
+    for (const item of statItems) {
+      const tile = stats.createDiv({ cls: `v500-stat-card v500-tone-${item.tone}` });
+      tile.createDiv({ cls: "v500-stat-icon", text: item.icon });
+      const copy = tile.createDiv({ cls: "v500-stat-copy" });
+      copy.createEl("span", { text: item.label });
+      copy.createEl("strong", { text: item.value });
+    }
 
-
-    const nav = contentEl.createDiv({ cls: "v500-resource-hub-nav" });
+    const quick = contentEl.createDiv({ cls: "v500-quick-actions" });
+    const quickTitle = quick.createDiv({ cls: "v500-section-heading" });
+    quickTitle.createEl("h3", { text: "快速入口" });
+    quickTitle.createEl("span", { text: "按资源类别浏览" });
+    const nav = quick.createDiv({ cls: "v500-resource-hub-nav" });
     (Object.keys(labels) as ResourceType[]).forEach((type) => {
-      const button = nav.createEl("button", { text: labels[type] });
-      button.addClass(type === this.selectedType ? "v500-resource-filter-active" : "v500-resource-filter");
+      const button = nav.createEl("button", { text: labels[type], cls: "v500-nav-chip" });
+      if (type === this.selectedType) button.addClass("is-active");
       button.setAttribute("aria-pressed", String(type === this.selectedType));
       button.addEventListener("click", () => {
-        if (this.selectedType === "obsidian-knowledge-base" && type !== "obsidian-knowledge-base") {
-          this.selectedSubcategory = "all";
-        }
+        if (this.selectedType === "obsidian-knowledge-base" && type !== "obsidian-knowledge-base") this.selectedSubcategory = "all";
         this.selectedType = type;
+        this.showFavorites = false;
         this.render();
       });
     });
 
-    const industryFilter = contentEl.createDiv({ cls: "v500-resource-industry-filter" });
-    industryFilter.createEl("label", { text: "行业筛选：" });
-    const industrySelect = industryFilter.createEl("select", { attr: { "aria-label": "按行业筛选资源" } });
+    const tools = contentEl.createDiv({ cls: "v500-toolbar" });
+    const filters = tools.createDiv({ cls: "v500-filter-group" });
+    const industryWrap = filters.createDiv({ cls: "v500-filter-field" });
+    industryWrap.createEl("label", { text: "行业筛选" });
+    const industrySelect = industryWrap.createEl("select", { attr: { "aria-label": "按行业筛选资源" } });
     industrySelect.createEl("option", { value: "all", text: "全部行业" });
     const industries = [...new Set(resourceRecords.flatMap((item) => item.industries))].sort((a, b) => a.localeCompare(b));
-    for (const industry of industries) {
-      industrySelect.createEl("option", { value: industry, text: industry });
-    }
+    for (const industry of industries) industrySelect.createEl("option", { value: industry, text: industry });
     industrySelect.value = this.selectedIndustry;
-    industrySelect.addEventListener("change", () => {
-      this.selectedIndustry = industrySelect.value;
-      this.render();
-    });
+    industrySelect.addEventListener("change", () => { this.selectedIndustry = industrySelect.value; this.render(); });
 
     if (this.selectedType === "obsidian-knowledge-base") {
-      const subcategoryFilter = contentEl.createDiv({ cls: "v500-resource-industry-filter" });
-      subcategoryFilter.createEl("label", { text: "Vault 细分：" });
-      const subcategorySelect = subcategoryFilter.createEl("select", { attr: { "aria-label": "按 Obsidian Vault 类型筛选" } });
+      const subcategoryWrap = filters.createDiv({ cls: "v500-filter-field" });
+      subcategoryWrap.createEl("label", { text: "Vault 类型" });
+      const subcategorySelect = subcategoryWrap.createEl("select", { attr: { "aria-label": "按 Obsidian Vault 类型筛选" } });
       subcategorySelect.createEl("option", { value: "all", text: "全部 Vault 类型" });
       const subcategories = [...new Set(resourceRecords.filter((item) => item.type === "obsidian-knowledge-base").flatMap((item) => item.subcategories || []))].sort((a, b) => a.localeCompare(b));
       for (const subcategory of subcategories) subcategorySelect.createEl("option", { value: subcategory, text: subcategory });
       subcategorySelect.value = this.selectedSubcategory;
-      subcategorySelect.addEventListener("change", () => {
-        this.selectedSubcategory = subcategorySelect.value;
-        this.renderResults();
-      });
+      subcategorySelect.addEventListener("change", () => { this.selectedSubcategory = subcategorySelect.value; this.renderResults(); });
     }
 
-    const sortFilter = contentEl.createDiv({ cls: "v500-resource-industry-filter" });
-    sortFilter.createEl("label", { text: "排序：" });
-    const sortSelect = sortFilter.createEl("select", { attr: { "aria-label": "资源排序方式" } });
+    const sortWrap = filters.createDiv({ cls: "v500-filter-field" });
+    sortWrap.createEl("label", { text: "排序方式" });
+    const sortSelect = sortWrap.createEl("select", { attr: { "aria-label": "资源排序方式" } });
     for (const option of [
-      { value: "editorial", label: "V500 编辑精选顺序" },
-      { value: "stars", label: "GitHub Stars 从高到低" },
-      { value: "downloads", label: "GitHub Release 下载量从高到低" },
-      { value: "recent", label: "GitHub 最近推送优先" },
+      { value: "editorial", label: "编辑精选" },
+      { value: "stars", label: "GitHub Stars" },
+      { value: "downloads", label: "Release 下载量" },
+      { value: "recent", label: "最近更新" },
     ]) sortSelect.createEl("option", { value: option.value, text: option.label });
     sortSelect.value = this.sortMode;
-    sortSelect.addEventListener("change", () => {
-      this.sortMode = sortSelect.value as typeof this.sortMode;
-      this.renderResults();
-    });
+    sortSelect.addEventListener("change", () => { this.sortMode = sortSelect.value as typeof this.sortMode; this.renderResults(); });
 
-    const libraryButton = contentEl.createEl("button", {
-      text: this.showFavorites ? "返回全部资源" : `我的资源库（${this.state.favorites.length}）`,
-    });
-    libraryButton.addEventListener("click", () => {
-      this.showFavorites = !this.showFavorites;
-      this.render();
-    });
+    const installWrap = filters.createDiv({ cls: "v500-filter-field" });
+    installWrap.createEl("label", { text: "插件状态" });
+    const installStatusSelect = installWrap.createEl("select", { attr: { "aria-label": "按本地插件安装状态筛选" } });
+    const installStatusOptions: Array<["all" | PluginInventoryRecord["status"], string]> = [
+      ["all", "全部状态"], ["installed-enabled", "已安装 · 已启用"],
+      ["installed-disabled", "已安装 · 未启用"], ["not-installed", "未安装"],
+      ["invalid", "安装异常"], ["error", "状态读取失败"], ["permission-required", "尚未授权检查"],
+    ];
+    for (const [value, label] of installStatusOptions) installStatusSelect.createEl("option", { value, text: label });
+    installStatusSelect.value = this.installStatusFilter;
+    installStatusSelect.addEventListener("change", () => { this.installStatusFilter = installStatusSelect.value as typeof this.installStatusFilter; this.renderResults(); });
 
-    const heading = this.showFavorites
-      ? "我的资源库"
-      : this.selectedIndustry === "all"
-      ? (this.selectedType === "all" ? "全站综合精选" : `${labels[this.selectedType]}目录`)
-      : `${this.selectedIndustry} · 行业精选`;
-    contentEl.createEl("h3", { text: heading });
-    contentEl.createEl("p", {
-      text: "资源序位是首期人工整理的目录展示顺序，不是实时热度、用户口碑或独立评测分数。未知信息会明确标记。",
-      cls: "setting-item-description",
+    const personalActions = tools.createDiv({ cls: "v500-personal-actions" });
+    const libraryButton = personalActions.createEl("button", {
+      text: this.showFavorites ? "返回全部资源" : `我的收藏（${this.state.favorites.length}）`,
+      cls: "v500-btn v500-btn-soft",
     });
+    libraryButton.addEventListener("click", () => { this.showFavorites = !this.showFavorites; this.render(); });
+    const compareButton = personalActions.createEl("button", {
+      text: `资源对比（${this.compareIds.length}/4）`,
+      cls: "v500-btn v500-btn-soft",
+    });
+    compareButton.addEventListener("click", () => { this.showComparison = true; this.render(); });
+
+    const contentHead = contentEl.createDiv({ cls: "v500-section-heading v500-results-heading" });
+    const heading = this.showFavorites ? "我的收藏" : this.selectedIndustry === "all"
+      ? (this.selectedType === "all" ? "全部资源" : `${labels[this.selectedType]}目录`)
+      : `${this.selectedIndustry} · 资源`;
+    contentHead.createEl("h3", { text: heading });
+    contentHead.createEl("span", { text: "资源信息以来源和证据状态为准；未知信息不会推测补齐。" });
+
+    const notice = contentEl.createDiv({ cls: "v500-resource-hub-notice" });
+    notice.createEl("strong", { text: "目录与评估说明" });
+    notice.createEl("p", { text: catalog.disclaimer, cls: "setting-item-description" });
     contentEl.createDiv({ cls: "v500-resource-hub-results", attr: { "data-v500-results": "true" } });
     this.renderResults();
   }
@@ -536,7 +542,7 @@ export class ResourceHubView extends ItemView {
     const normalized = this.query.trim().toLowerCase();
     const matches = resourceRecords
       .filter((item) => this.selectedType === "all" || item.type === this.selectedType)
-      .filter((item) => this.selectedIndustry === "all" || (this.selectedIndustry === "金融与量化" ? item.industries.some((industry) => ["金融与量化", "金融量化", "加密资产"].includes(industry)) : item.industries.includes(this.selectedIndustry)))
+      .filter((item) => this.selectedIndustry === "all" || item.industries.includes(this.selectedIndustry))
       .filter((item) => this.selectedSubcategory === "all" || (item.subcategories || []).includes(this.selectedSubcategory))
       .filter((item) => !this.showFavorites || this.state.favorites.includes(item.id))
       .filter((item) => {

@@ -283,6 +283,7 @@ export class SharedPolicyPreviewModal extends Modal {
 
   onClose(): void {
     this.contentEl.empty();
+    this.contentEl.addClass("v500-adminlte-modal");
   }
 }
 
@@ -372,5 +373,6 @@ export class SharedPolicyBackupPreviewModal extends Modal {
 
   onClose(): void {
     this.contentEl.empty();
+    this.contentEl.addClass("v500-adminlte-modal");
   }
 }

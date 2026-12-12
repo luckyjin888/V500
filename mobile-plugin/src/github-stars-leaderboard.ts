@@ -65,6 +65,7 @@ export class GithubStarsLeaderboardModal extends Modal {
   constructor(app: App) { super(app); }
   onOpen(): void {
     this.contentEl.empty();
+    this.contentEl.addClass("v500-adminlte-modal");
     this.contentEl.createEl("h2", { text: "GitHub 全球 Stars 前 100" });
     this.contentEl.createEl("p", {
       text: "按 GitHub Search API 返回的公开仓库 Star 数从高到低排序。Stars 代表社区关注度，不代表质量、安全、维护或推荐结论；许可证请逐项核验。榜单包含已归档仓库。",
@@ -100,5 +101,6 @@ export class GithubStarsLeaderboardModal extends Modal {
     refresh.addEventListener("click", () => { void load(true); });
     void load(false);
   }
-  onClose(): void { this.contentEl.empty(); }
+  onClose(): void { this.contentEl.empty();
+    this.contentEl.addClass("v500-adminlte-modal"); }
 }
