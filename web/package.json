@@ -1,8 +1,8 @@
 {
-  "name": "v500-web-preview",
+  "name": "v500-resource-hub-preview",
   "private": true,
   "version": "0.1.0",
-  "description": "V500 AdminLTE 4 web interface preview",
+  "description": "V500 digital resource discovery and management web preview",
   "scripts": {
     "check": "node --check assets/v500.js"
   }
