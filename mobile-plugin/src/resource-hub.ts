@@ -246,6 +246,10 @@ export class ResourceHubView extends ItemView {
     const topActions = topbar.createDiv({ cls: "v500-top-actions" });
     const updates = topActions.createEl("button", { text: "插件更新与版本管理", cls: "v500-btn v500-btn-primary" });
     updates.addEventListener("click", () => this.openPluginUpdates());
+    const starsTop = topActions.createEl("button", { text: "GitHub 全球 Stars 前 100", cls: "v500-btn v500-btn-soft" });
+    starsTop.addEventListener("click", () => new GithubStarsLeaderboardModal(this.app).open());
+    const videoTop = topActions.createEl("button", { text: "自动化视频开源 Top 100", cls: "v500-btn v500-btn-soft" });
+    videoTop.addEventListener("click", () => new AutomatedVideoOpenSourceLeaderboardModal(this.app).open());
     const compareTop = topActions.createEl("button", { text: `资源对比 ${this.compareIds.length}/4`, cls: "v500-btn v500-btn-soft" });
     compareTop.addEventListener("click", () => { this.showComparison = !this.showComparison; this.render(); });
 
@@ -310,7 +314,7 @@ export class ResourceHubView extends ItemView {
     const tools = contentEl.createDiv({ cls: "v500-toolbar" });
     const filters = tools.createDiv({ cls: "v500-filter-group" });
     const industryWrap = filters.createDiv({ cls: "v500-filter-field" });
-    industryWrap.createEl("label", { text: "行业" });
+    industryWrap.createEl("label", { text: "行业筛选" });
     const industrySelect = industryWrap.createEl("select", { attr: { "aria-label": "按行业筛选资源" } });
     industrySelect.createEl("option", { value: "all", text: "全部行业" });
     const industries = [...new Set(resourceRecords.flatMap((item) => item.industries))].sort((a, b) => a.localeCompare(b));
