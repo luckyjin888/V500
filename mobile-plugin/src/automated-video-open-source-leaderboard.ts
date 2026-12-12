@@ -169,6 +169,7 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
 
   onOpen(): void {
     this.contentEl.empty();
+    this.contentEl.addClass("v500-adminlte-modal");
     this.contentEl.createEl("h2", { text: "全球自动化视频开源项目 Stars Top 100" });
     this.contentEl.createEl("p", {
       text: "按 GitHub 公开仓库搜索结果中的 Stars 降序排列。检索范围覆盖 AI 文生视频 / 图生视频、视频生成、自动剪辑、视频 Agent 与工作流、数字人、字幕配音和 FFmpeg 自动化等关键词；类别为基于名称与简介的自动归类。此榜是关键词候选榜，不代表生成效果、商用能力、代码质量或安全审计。请打开项目核验实际功能、模型权重要求和许可证。",
@@ -402,5 +403,6 @@ export class AutomatedVideoOpenSourceLeaderboardModal extends Modal {
     }
   }
 
-  onClose(): void { this.contentEl.empty(); }
+  onClose(): void { this.contentEl.empty();
+    this.contentEl.addClass("v500-adminlte-modal"); }
 }
