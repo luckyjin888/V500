@@ -599,5 +599,6 @@ export class PluginCatalogModal extends Modal {
 
   onClose(): void {
     this.contentEl.empty();
+    this.contentEl.addClass("v500-adminlte-modal");
   }
 }
