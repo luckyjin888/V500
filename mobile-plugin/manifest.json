@@ -1,9 +1,0 @@
-{
-  "id": "cross-platform-manager",
-  "name": "V500",
-  "version": "0.3.3",
-  "minAppVersion": "1.13.2",
-  "description": "Discover open-source resources, explore quantitative and automated-video projects, and manage verified community plugins.",
-  "author": "luckyjin888",
-  "isDesktopOnly": false
-}
