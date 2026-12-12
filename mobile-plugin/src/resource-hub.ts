@@ -188,6 +188,7 @@ export class ResourceHubView extends ItemView {
   private selectedSubcategory = "all";
   private sortMode: "editorial" | "stars" | "downloads" | "recent" = "editorial";
   private showFavorites = false;
+  private personalStatusFilter: "all" | "want-to-try" | "using" | "retired" = "all";
   private query = "";
   private compareIds: string[] = [];
   private selectedResourceIds = new Set<string>();
@@ -254,7 +255,7 @@ export class ResourceHubView extends ItemView {
     starsTop.addEventListener("click", () => new GithubStarsLeaderboardModal(this.app).open());
     const videoTop = topActions.createEl("button", { text: "自动化视频开源 Top 100", cls: "v500-btn v500-btn-soft" });
     videoTop.addEventListener("click", () => new AutomatedVideoOpenSourceLeaderboardModal(this.app).open());
-    const compareTop = topActions.createEl("button", { text: `资源对比 ${this.compareIds.length}/4`, cls: "v500-btn v500-btn-soft" });
+    const compareTop = topActions.createEl("button", { text: `资源对比 ${this.compareIds.length}/4`, cls: "v500-btn v500-btn-soft v500-compare-top-button" });
     compareTop.addEventListener("click", () => { this.showComparison = !this.showComparison; this.render(); });
 
     // 保留项目维护者的币安邀请推广入口；与量化资源目录完全分离。
@@ -322,11 +323,11 @@ export class ResourceHubView extends ItemView {
 
     const stats = contentEl.createDiv({ cls: "v500-stat-grid" });
     const pluginCount = resourceRecords.filter((item) => item.type === "plugin").length;
-    const knowledgeCount = resourceRecords.filter((item) => item.type === "knowledge-base" || item.type === "obsidian-knowledge-base").length;
+    const usingCount = Object.values(this.state.status).filter((value) => value === "using").length;
     const statItems = [
       { label: "资源总数", value: String(resourceRecords.length), icon: "▦", tone: "blue" },
       { label: "插件目录", value: String(pluginCount), icon: "◇", tone: "violet" },
-      { label: "知识库", value: String(knowledgeCount), icon: "▤", tone: "green" },
+      { label: "正在使用", value: String(usingCount), icon: "✓", tone: "green" },
       { label: "我的收藏", value: String(this.state.favorites.length), icon: "☆", tone: "amber" },
     ];
     for (const item of statItems) {
@@ -408,9 +409,39 @@ export class ResourceHubView extends ItemView {
     libraryButton.addEventListener("click", () => { this.showFavorites = !this.showFavorites; this.render(); });
     const compareButton = personalActions.createEl("button", {
       text: `资源对比（${this.compareIds.length}/4）`,
-      cls: "v500-btn v500-btn-soft",
+      cls: "v500-btn v500-btn-soft v500-compare-toolbar-button",
     });
     compareButton.addEventListener("click", () => { this.showComparison = true; this.render(); });
+    const personalStatus = personalActions.createEl("select", { attr: { "aria-label": "按个人使用状态筛选资源" } });
+    for (const option of [
+      { value: "all", label: "全部个人状态" },
+      { value: "want-to-try", label: "准备试用" },
+      { value: "using", label: "正在使用" },
+      { value: "retired", label: "已停止使用" },
+    ]) personalStatus.createEl("option", { value: option.value, text: option.label });
+    personalStatus.value = this.personalStatusFilter;
+    personalStatus.addEventListener("change", () => { this.personalStatusFilter = personalStatus.value as typeof this.personalStatusFilter; this.renderResults(); });
+    const exportPersonal = personalActions.createEl("button", { text: "复制个人资源数据", cls: "v500-btn v500-btn-soft" });
+    exportPersonal.addEventListener("click", () => {
+      const payload = {
+        schemaVersion: 1,
+        product: "V500",
+        exportedAt: new Date().toISOString(),
+        favorites: this.state.favorites,
+        status: this.state.status,
+        ratings: this.state.ratings,
+        notes: this.state.notes,
+        referralCode: this.state.referralCode,
+      };
+      const clipboard = this.containerEl.ownerDocument.defaultView?.navigator.clipboard;
+      if (!clipboard?.writeText) {
+        new Notice("当前设备不支持剪贴板导出。你的个人数据仍保存在当前 Vault 的 V500 插件数据中。", 10000);
+        return;
+      }
+      void clipboard.writeText(JSON.stringify(payload, null, 2))
+        .then(() => new Notice("个人资源数据 JSON 已复制。请妥善保存；其中可能包含你的私人备注。"))
+        .catch(() => new Notice("复制失败。个人数据仍保存在当前 Vault 的 V500 插件数据中。", 8000));
+    });
 
     const contentHead = contentEl.createDiv({ cls: "v500-section-heading v500-results-heading" });
     const heading = this.showFavorites ? "我的收藏" : this.selectedIndustry === "all"
@@ -545,6 +576,7 @@ export class ResourceHubView extends ItemView {
       .filter((item) => this.selectedIndustry === "all" || item.industries.includes(this.selectedIndustry))
       .filter((item) => this.selectedSubcategory === "all" || (item.subcategories || []).includes(this.selectedSubcategory))
       .filter((item) => !this.showFavorites || this.state.favorites.includes(item.id))
+      .filter((item) => this.personalStatusFilter === "all" || this.state.status[item.id] === this.personalStatusFilter)
       .filter((item) => {
         if (this.installStatusFilter === "all") return true;
         if (item.type !== "plugin") return false;
@@ -558,7 +590,7 @@ export class ResourceHubView extends ItemView {
       })
       .filter((item) => {
         if (!normalized) return true;
-        const haystack = [item.name, item.summary, ...item.industries, ...item.tasks, ...(item.subcategories || [])].join(" ").toLowerCase();
+        const haystack = [item.name, item.summary, item.license, item.pricing, item.maintenance_status, item.evidence_status, item.rank_reason, ...item.industries, ...item.tasks, ...(item.subcategories || [])].join(" ").toLowerCase();
         return haystack.includes(normalized);
       })
       .sort((a, b) => {
@@ -818,8 +850,10 @@ export class ResourceHubView extends ItemView {
           return;
         }
         this.renderResults();
-        const button = this.contentEl.querySelector("button");
-        if (button) button.setText(`对比已选资源（${this.compareIds.length}）`);
+        const topCompare = this.contentEl.querySelector(".v500-compare-top-button") as HTMLButtonElement | null;
+        if (topCompare) topCompare.setText(`资源对比 ${this.compareIds.length}/4`);
+        const toolbarCompare = this.contentEl.querySelector(".v500-compare-toolbar-button") as HTMLButtonElement | null;
+        if (toolbarCompare) toolbarCompare.setText(`资源对比（${this.compareIds.length}/4）`);
       });
 
       const favorite = actions.createEl("button", {
