@@ -84,6 +84,7 @@ export interface ResourceHubState {
   ratings: Record<string, number>;
   notes: Record<string, string>;
   githubStats: Record<string, GithubStats>;
+  referralCode: string;
 }
 
 const catalog = resourceData as ResourceCatalog;
@@ -164,6 +165,9 @@ function normalizeState(value: Partial<ResourceHubState> | null | undefined): Re
     ratings: value?.ratings && typeof value.ratings === "object" ? value.ratings : {},
     notes: value?.notes && typeof value.notes === "object" ? value.notes : {},
     githubStats: value?.githubStats && typeof value.githubStats === "object" ? value.githubStats : {},
+    referralCode: typeof value?.referralCode === "string" && value.referralCode.trim()
+      ? value.referralCode.trim().slice(0, 32)
+      : "SP500",
   };
 }
 
@@ -252,6 +256,45 @@ export class ResourceHubView extends ItemView {
     videoTop.addEventListener("click", () => new AutomatedVideoOpenSourceLeaderboardModal(this.app).open());
     const compareTop = topActions.createEl("button", { text: `资源对比 ${this.compareIds.length}/4`, cls: "v500-btn v500-btn-soft" });
     compareTop.addEventListener("click", () => { this.showComparison = !this.showComparison; this.render(); });
+
+    // 保留项目维护者的币安邀请推广入口；与量化资源目录完全分离。
+    const referral = contentEl.createDiv({ cls: "v500-referral-banner" });
+    const referralCopy = referral.createDiv({ cls: "v500-referral-copy" });
+    referralCopy.createEl("strong", { text: "币安邀请注册 · 项目推广入口" });
+    referralCopy.createEl("p", { text: "通过邀请入口注册前，请先在币安官方验证页面核验注册链接。数字资产交易有风险，请独立判断。" });
+    const referralAction = referral.createDiv({ cls: "v500-referral-action" });
+    const referralCodeInput = referralAction.createEl("input", {
+      type: "text",
+      placeholder: "邀请码",
+      attr: { "aria-label": "币安邀请邀请码", maxlength: "32" },
+    });
+    referralCodeInput.value = this.state.referralCode;
+    referralCodeInput.addEventListener("change", async () => {
+      this.state.referralCode = referralCodeInput.value.trim().slice(0, 32) || "SP500";
+      referralCodeInput.value = this.state.referralCode;
+      await this.persist();
+    });
+    const openRegistration = referralAction.createEl("button", { text: "币安邀请注册", cls: "v500-button-primary" });
+    openRegistration.addEventListener("click", () => {
+      const registrationUrl = `https://www.bsmkweb.net/register?ref=${encodeURIComponent(this.state.referralCode)}`;
+      const win = this.containerEl.ownerDocument.defaultView;
+      if (win) win.open(registrationUrl, "_blank", "noopener,noreferrer");
+      else new Notice("请在浏览器中打开币安邀请注册入口。");
+    });
+    const verifyReferral = referralAction.createEl("button", { text: "币安官方核验", cls: "v500-button-secondary" });
+    verifyReferral.addEventListener("click", () => {
+      const win = this.containerEl.ownerDocument.defaultView;
+      if (win) win.open("https://www.binance.com/en/official-verification", "_blank", "noopener,noreferrer");
+    });
+    const copyReferral = referralAction.createEl("button", { text: "复制邀请码", cls: "v500-button-secondary" });
+    copyReferral.addEventListener("click", () => {
+      const code = this.state.referralCode;
+      const clipboard = this.containerEl.ownerDocument.defaultView?.navigator.clipboard;
+      if (clipboard?.writeText) {
+        void clipboard.writeText(code).then(() => new Notice(`邀请码 ${code} 已复制。`))
+          .catch(() => new Notice(`请手动复制邀请码：${code}`));
+      } else new Notice(`请手动复制邀请码：${code}`);
+    });
 
     if (this.showComparison) {
       const hero = contentEl.createDiv({ cls: "v500-page-heading" });
