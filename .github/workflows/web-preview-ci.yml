@@ -1,14 +1,16 @@
-name: V500 Web Preview CI
+name: V500 Resource Hub Preview CI
 
 on:
   pull_request:
     paths:
       - "web/**"
+      - "shared/resource-catalog.json"
       - ".github/workflows/web-preview-ci.yml"
   push:
     branches: [main]
     paths:
       - "web/**"
+      - "shared/resource-catalog.json"
       - ".github/workflows/web-preview-ci.yml"
 
 jobs:
@@ -22,10 +24,11 @@ jobs:
       - name: Check JavaScript syntax
         working-directory: web
         run: node --check assets/v500.js
-      - name: Check preview metadata and pinned AdminLTE version
-        working-directory: web
+      - name: Check shared resource catalogue mirror
+        run: node -e "const a=require('./shared/resource-catalog.json'); const b=require('./web/data/resources.json'); if(JSON.stringify(a)!==JSON.stringify(b)) { console.error('Web catalogue is not synchronized with shared catalogue'); process.exit(1); }"
+      - name: Check product boundary
         run: |
-          node -e "const p=require('./package.json'); if(p.version!=='0.1.0') process.exit(1)"
-          grep -q 'admin-lte@4.10.5' index.html
-          grep -q '演示模式' index.html
-          grep -q '未接入' README.md
+          ! grep -Eiq '量化交易|Hummingbot|交易所|机器人管理|交易记录|服务器监控' web/index.html web/assets/v500.js web/README.md
+          grep -q 'admin-lte@4.10.5' web/index.html
+          grep -q 'localStorage' web/assets/v500.js
+          grep -q '不包含' web/README.md
