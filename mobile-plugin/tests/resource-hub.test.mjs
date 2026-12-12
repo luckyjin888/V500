@@ -156,5 +156,7 @@ test("V500 native UI uses a responsive dashboard layout and excludes quantitativ
   assert.match(styles, /\.v500-stat-grid/);
   assert.match(styles, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(styles, /@media \(max-width:650px\)/);
-  assert.doesNotMatch(hub, /量化交易|QuantitativeOpenSourceLeaderboardModal|浏览量化交易资源/);\n  assert.match(hub, /v500-referral-banner/);\n  assert.match(hub, /币安邀请注册/);
+  assert.doesNotMatch(hub, /量化交易|QuantitativeOpenSourceLeaderboardModal|浏览量化交易资源/);
+  assert.match(hub, /v500-referral-banner/);
+  assert.match(hub, /币安邀请注册/);
 });
